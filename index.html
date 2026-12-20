@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Urlaub-Check">
+<meta name="theme-color" content="#2340d6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Urlaub-Check</title>
+<meta name="description" content="Eine Packliste für den Urlaub in mehreren Seiten: Auf der Titelseite gibt man Reiseziel und Abreise ein und wählt ein Reiseprofil oder Kategorien, die Übersicht zeigt farbige Kacheln mit Fortschrittsringen und einen Countdown. Jede Kategorie hat eine eigene Seite zum Abhaken, abgehakte Sachen rutschen nach unten, nicht benötigte lassen sich entfernen. Ist alles gepackt, erscheint eine Fertig-Seite mit Konfetti. Kofferliste, Reise-Checkliste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3fa,#0d1024);--card:light-dark(#fff,#181c37);--ink:light-dark(#141733,#eef0ff);--mute:light-dark(#6b7090,#9aa0c8);--line:light-dark(#e3e5f0,#283056);--soft:light-dark(#f6f7fc,#13172e);--blue:#2340d6;--coral:#ff6b4a;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.view{display:none;animation:in .35s cubic-bezier(.2,.8,.2,1)}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.in{max-width:680px;margin:0 auto;padding-inline:20px}
+.btn{min-height:52px;padding:0 22px;border-radius:16px;border:0;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn.pri{background:var(--coral);color:#fff;box-shadow:0 8px 20px #ff6b4a55}
+.btn.sec{background:var(--card);border:1px solid var(--line);font-weight:700;font-size:16px}
+.btn.ghost{background:none;color:var(--mute);font-weight:700;font-size:15px;min-height:44px}
+.hero,.top,.ktop{padding-top:calc(env(safe-area-inset-top) + 14px)!important}
+#v-done .in{padding-top:calc(env(safe-area-inset-top) + 40px)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.in{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Titelseite ===== -->
+<style>
+.hero{background:var(--blue);color:#fff;padding:36px 0 90px;background-image:radial-gradient(circle at 85% 0,#5c74ff 0,transparent 50%),radial-gradient(circle at 0 100%,#1a2fa8 0,transparent 55%)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.hero h1{margin:0;font-size:clamp(40px,11vw,64px);line-height:.98;font-weight:900;letter-spacing:-.03em}
+.hero p{margin:12px 0 0;font-size:17px;opacity:.85;max-width:26ch}
+.case{width:clamp(110px,30vw,170px);height:auto}
+.panel{background:var(--card);border-radius:24px;padding:20px;margin-top:-60px;position:relative;box-shadow:0 18px 40px light-dark(#14173322,#0006);border:1px solid var(--line)}
+.panel h2{margin:22px 0 10px;font-size:15px;font-weight:800}
+.panel h2:first-child{margin-top:0}
+.f2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.f2 label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+.f2 input{min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:0 14px;font-size:16px;color:var(--ink);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pf{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:none;font-weight:700;font-size:15px}
+.pf[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.cc{min-height:42px;padding:0 13px 0 9px;border-radius:99px;border:2px solid var(--line);background:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.cc .ic{width:18px;height:18px;color:var(--c)}
+.cc[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.cc[aria-pressed=true] .ic{color:#fff}
+.go{display:grid;gap:6px;margin:22px 0 40px}
+.go .btn.pri{width:100%}
+.hint{font-size:14px;color:var(--mute);text-align:center}
+</style>
+<section class="view" id="v-start">
+ <div class="hero"><div class="in">
+  <div><h1>Urlaub-<br>Check</h1><p>Packen ohne Stress. Wähle aus, was du brauchst, und hak ab.</p></div>
+  <svg class="case" viewBox="0 0 160 170" aria-hidden="true">
+   <rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/>
+   <rect x="14" y="32" width="132" height="122" rx="22" fill="#ff6b4a"/>
+   <rect x="14" y="32" width="132" height="122" rx="22" fill="none" stroke="#141733" stroke-opacity=".12" stroke-width="3"/>
+   <rect x="42" y="32" width="12" height="122" fill="#ffd23f"/><rect x="106" y="32" width="12" height="122" fill="#ffd23f"/>
+   <circle cx="80" cy="78" r="17" fill="#fff"/><path d="M71 78l6 6 11-12" fill="none" stroke="#2340d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+   <rect x="64" y="110" width="32" height="20" rx="5" fill="#fff" transform="rotate(-8 80 120)"/>
+   <circle cx="36" cy="160" r="8" fill="#141733"/><circle cx="124" cy="160" r="8" fill="#141733"/>
+  </svg>
+ </div></div>
+ <div class="in">
+  <div class="panel">
+   <h2>Wohin geht’s?</h2>
+   <div class="f2">
+    <label for="tn">Reiseziel<input id="tn" placeholder="z. B. Riga" autocomplete="off"></label>
+    <label for="td">Abreise<input id="td" type="date"></label>
+   </div>
+   <h2>Was für eine Reise?</h2>
+   <div class="row" id="profiles"></div>
+   <h2>Kategorien anpassen</h2>
+   <div class="row" id="chips"></div>
+  </div>
+  <div class="go">
+   <button class="btn pri" id="startBtn">Los, packen! <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+   <span class="hint" id="startHint"></span>
+  </div>
+ </div>
+</section>
+
+<!-- ===== Übersicht ===== -->
+<style>
+.top{background:var(--blue);color:#fff;padding:14px 0 64px;background-image:radial-gradient(circle at 90% -20%,#5c74ff 0,transparent 55%)}
+.nav{display:flex;align-items:center;gap:8px;min-height:48px}
+.nav .sp{flex:1}
+.nb{width:44px;height:44px;border-radius:14px;border:0;background:#ffffff22;color:#fff;display:grid;place-items:center}
+.nb.txt{width:auto;padding:0 14px;font-weight:700;font-size:15px;gap:6px;display:inline-flex;align-items:center}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
+.big{position:relative;width:118px;height:118px}
+.big svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.big circle{fill:none;stroke-width:11}
+.big .bg{stroke:#ffffff2e}.big .fg{stroke:var(--coral);stroke-linecap:round;transition:stroke-dasharray .6s}
+.big b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:900}
+.sum h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.02;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pill{display:inline-block;margin-top:8px;background:#fff;color:var(--blue);border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px}
+.pill:empty{display:none}
+.left{margin:8px 0 0;font-size:16px;opacity:.9}
+.left b{font-size:20px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:-40px;position:relative}
+.tile{border:0;border-radius:22px;padding:16px 16px 18px;background:var(--card);box-shadow:0 1px 0 var(--line),0 10px 24px light-dark(#14173314,#0005);display:grid;gap:2px;text-align:start;justify-items:start;transition:transform .15s;position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:var(--c);opacity:.9}
+.tile:active{transform:scale(.97)}
+.ring{margin-bottom:10px;position:relative;width:52px;height:52px;display:grid;place-items:center;color:var(--c)}
+.ring svg.r{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .bg{stroke:light-dark(#eceef6,#262b4c)}
+.ring .fg{stroke:var(--c);stroke-linecap:round}
+.tile.ok{background:light-dark(#fafbff,#141830);box-shadow:0 1px 0 var(--line)}
+.tile.ok .ring{background:var(--c);border-radius:50%;color:#fff}
+.tile.ok .ring svg.r{display:none}
+.tn{font-size:17px;font-weight:800;line-height:1.15;hyphens:auto;overflow-wrap:anywhere}
+.ts{font-size:14px;color:var(--mute);font-weight:600}
+.tile.ok .ts{color:var(--c)}
+.gh{font-size:14px;font-weight:800;color:var(--mute);margin:22px 0 10px}
+.foot{display:flex;justify-content:center;margin:26px 0 40px}
+</style>
+<section class="view" id="v-home">
+ <div class="top"><div class="in">
+  <div class="nav"><button class="nb txt" data-go="start"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Reise</button><span class="sp"></span></div>
+  <div class="sum">
+   <div class="big"><svg viewBox="0 0 118 118"><circle class="bg" cx="59" cy="59" r="50"/><circle class="fg" id="bigRing" cx="59" cy="59" r="50" pathLength="100" stroke-dasharray="0 100"/></svg><b id="pct">0%</b></div>
+   <div><h1 id="tt">Mein Urlaub</h1><span class="pill" id="cd"></span><p class="left" id="left"></p></div>
+  </div>
+ </div></div>
+ <div class="in">
+  <div id="tiles"></div>
+  <div class="foot"><button class="btn ghost" id="resetA">Alle Haken zurücksetzen</button></div>
+ </div>
+</section>
+
+<!-- ===== Kategorie ===== -->
+<style>
+.ktop{background:var(--c);color:#fff;padding:14px 0 26px;position:relative;overflow:hidden}
+.ktop .bgic{position:absolute;right:-30px;bottom:-40px;width:200px;height:200px;opacity:.16;stroke-width:1.5}
+.kh{display:flex;align-items:center;gap:14px;margin-top:8px;position:relative}
+.kh .badge{width:56px;height:56px;border-radius:18px;background:#ffffff2e;display:grid;place-items:center}
+.kh .badge .ic{width:30px;height:30px}
+.kh h1{margin:0;font-size:clamp(28px,8vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em}
+.kh p{margin:4px 0 0;font-weight:700;opacity:.9}
+.kbar{height:8px;background:#ffffff38;border-radius:99px;margin-top:16px;overflow:hidden;position:relative}
+.kbar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .4s}
+.list{background:var(--card);border-radius:22px;border:1px solid var(--line);overflow:hidden;margin-top:16px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+.it{flex:1;display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 4px 8px 18px;border:0;background:none;text-align:start;font-size:17px}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;transition:.15s}
+.box svg{width:15px;height:15px;opacity:0}
+li.d .it{color:var(--mute)}
+li.d .t{text-decoration:line-through}
+li.d .box{background:var(--c);border-color:var(--c)}
+li.d .box svg{opacity:1}
+.x{flex:none;width:44px;height:44px;margin-inline-end:6px;border:0;border-radius:12px;background:none;color:var(--mute);display:grid;place-items:center;opacity:.5}
+.x:hover,.x:focus-visible{opacity:1;background:var(--soft)}
+.x .ic{width:18px;height:18px}
+.sep{padding:8px 18px;font-size:13px;color:var(--mute);background:var(--soft);font-weight:800;justify-content:space-between}
+.sep button{border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;min-height:32px;text-decoration:underline}
+.cele{padding:26px 18px;text-align:center;display:grid;gap:12px;justify-items:center}
+.cele b{font-size:22px;font-weight:900;color:var(--c)}
+.skip{margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:18px;overflow:hidden}
+.skip summary{padding:14px 18px;font-size:15px;font-weight:700;color:var(--mute);cursor:pointer}
+.skip li{padding-inline-start:18px;color:var(--mute);border-top:1px solid var(--line);border-bottom:0}
+.skip li span{flex:1;padding:10px 0}
+.back{min-height:40px;margin:4px 8px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:14px;font-weight:700;color:var(--ink)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 40px}
+.pn button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:6px 14px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;text-align:start}
+.pn button:last-child{justify-content:flex-end;text-align:end}
+.pn small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.pn button[hidden]{visibility:hidden;display:flex}
+</style>
+<section class="view" id="v-cat">
+ <div class="ktop" id="ktop"></div>
+ <div class="in">
+  <div class="list"><ul id="items"></ul></div>
+  <div id="skipBox"></div>
+  <div class="pn" id="pn"></div>
+ </div>
+</section>
+
+<!-- ===== Fertig ===== -->
+<style>
+#v-done{background:var(--blue);color:#fff;min-height:100vh;background-image:radial-gradient(circle at 50% 0,#5c74ff 0,transparent 60%)}
+#v-done .in{min-height:100vh;display:grid;align-content:center;justify-items:center;text-align:center;padding-block:40px;gap:14px}
+#v-done svg.case{width:min(56vw,220px);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+#v-done h1{margin:6px 0 0;font-size:clamp(42px,12vw,72px);line-height:.98;font-weight:900;letter-spacing:-.03em}
+#v-done p{margin:0;font-size:19px;opacity:.9}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.stats span{background:#ffffff1f;border-radius:16px;padding:10px 16px;font-weight:600;font-size:15px}
+.stats b{display:block;font-size:26px;font-weight:900}
+.dbtn{display:grid;gap:8px;width:min(100%,360px);margin-top:10px}
+.dbtn .btn.sec{background:#ffffff1f;border:0;color:#fff}
+.dbtn .btn.ghost{color:#ffffffc0}
+</style>
+<section class="view" id="v-done">
+ <div class="in">
+  <svg class="case" viewBox="0 0 160 170" aria-hidden="true">
+   <rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/>
+   <rect x="14" y="32" width="132" height="122" rx="22" fill="#ff6b4a"/>
+   <rect x="42" y="32" width="12" height="122" fill="#ffd23f"/><rect x="106" y="32" width="12" height="122" fill="#ffd23f"/>
+   <circle cx="80" cy="88" r="26" fill="#fff"/><path d="M67 88l9 9 17-18" fill="none" stroke="#2340d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cx="36" cy="160" r="8" fill="#141733"/><circle cx="124" cy="160" r="8" fill="#141733"/>
+  </svg>
+  <h1>Alles gepackt!</h1>
+  <p id="doneTxt">Gute Reise!</p>
+  <div class="stats" id="stats"></div>
+  <div class="dbtn">
+   <button class="btn sec" data-go="home">Zur Übersicht</button>
+   <button class="btn ghost" id="resetB">Neue Reise starten</button>
+  </div>
+ </div>
+</section>
+
+<style>
+#dlg{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:9}
+#dlg.on{display:grid}
+#dlg>div{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;max-width:360px}
+#dlg p{margin:0 0 12px;font-weight:700;font-size:17px}
+#dlg label{display:flex;gap:10px;align-items:center;margin-bottom:16px;font-size:15px;min-height:44px}
+#dlg input{width:22px;height:22px;accent-color:var(--blue)}
+#dlg .row{justify-content:flex-end}
+#dlg .btn{min-height:46px;font-size:15px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20;width:100%;height:100%}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dq"><div><p id="dq">Alle Haken entfernen?</p><label><input type="checkbox" id="rs" checked>Entfernte Einträge zurückholen</label><div class="row"><button class="btn sec" id="no">Abbrechen</button><button class="btn pri" id="yes">Zurücksetzen</button></div></div></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const DATA=[
+["Körperpflege","#1fa9c2",'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',"Seife + Dose|Duschgel|Shampoo|Zahnbürste|Zahnpasta|Zahnbürstenhülle|Ladegerät Zahnbürste|Rasierzeug|Rasierschaum|Bürste / Kamm|Sonnenschutzmittel|After-Sun-Lotion|Mückenschutzmittel|Kleines Handtuch|Großes Handtuch|Sonnenbrille|Brille|Kontaktlinsen-Reiniger|Kontaktlinsen-Spiegel|Kontaktlinsen + Ersatz|Erste Hilfe / Apotheke (Aspirin)|Nagelfeile / Nagelschere|Ohrenstöpsel|Medikamente|Wunddesinfektion / Pflaster|Nasentropfen|Lippenstift|Parfüm|Föhn|Haargel / Haarwachs"],
+["Kleidung","#ff6b4a",'<path d="M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3c-.6 1.5-2 2.5-4 2.5S8.6 5.5 8 4z"/>',"Lange Hose|Hemd, lange Arme|Hemd, kurze Arme|T-Shirts (weiß / bunt)|Unterhosen (kurz / lang)|Socken|Shorts + Gürtel|Jogginghose (dünn)|Badehose / Badeshorts|Turn- / Joggingschuhe|Freizeitschuhe|Sandalen|Hausschuhe|Badeschuhe|Taschentücher|Pullover|Fleece dünn|Fleece dick|Jacke (leicht / normal)|Regencape|Schlafanzug|Cappy|Rucksack (mittel / groß)|Schirm|Sweatshirt|Schuhe|Winterschuhe|Gürtel|Plastiktüten"],
+["Zubehör","#e89a12",'<path d="M7 9a5 5 0 0 1 10 0v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM9.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M9 14h6v3H9z"/>',"Rucksack|Kleiner Tagesrucksack|Rucksack-Regenschutz|Taschenlampe + Batterien|Wasserflasche (klein)|Schlafsack|Laken|Kleines Kissen + Kissenbezug|Bücher / Reiseführer|Wanderbuch / Unterlagen"],
+["Papiere","#2340d6",'<path d="M6 3h12v18H6z"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>',"Dokument-Kopien|Reisepass|Personalausweis|Führerschein|Ticket|BahnCard|Kreditkarte / Debitkarte|Impfpass|Bargeld (Euro / Fremdwährung)"],
+["Sonstiges","#8a5cf6",'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',"Kugelschreiber|Taschenmesser|Nähzeug|Spiele|Feuerzeug|Kopfhörer|Föhn|Beutel für Schmutzwäsche|Fernglas|Handy|Handy-Ladenetzteil|Schirm|Bücher|Zeitschriften|Sportschuhe|Ersatzbrille / Kontaktlinsen|Sportkleidung|Ladegeräte|Powerbank|Akkus|Portemonnaie"],
+["Zelten","#3b9a5c",'<path d="M2 20h20M12 4L3 20M12 4l9 16M12 13l-3 7M12 13l3 7"/>',"Zelt|Kocher + Zubehör|Isomatte|Waschpulver|Geschirrtuch|Schwamm / Spüli|Kochlöffel|Kerzen|Seil|Jugendherbergs-Schlafsack"],
+["Wandern","#8a7a2e",'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',"Funktionsunterwäsche|Wanderjacke|Wanderhose|Wäscheklammern|Getränkeflasche (klein / groß)|Tüten / Gefrierbeutel / Dosen|Wandersocken (Nylon)|Wanderschuhe|Wander-Shirt|Wander-Hemd|Wandergamaschen|Schuhputzzeug|Wanderstöcke|Halstuch / Schal / Buff / Mütze|Handschuhe|Lange Unterhose|Cappy"],
+["Ski","#3a8ff0",'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',"Unterhemden (kurz / lang)|Ski-Socken|Ski-Pulli|Ski-Hose|Ski-Jacke|Ski-Handschuhe|Mütze|Schal|Normale Handschuhe|Ski-Brille|Cappy|Unterhosen (kurz / lang)|Ski-Helm|Buff|Damenbinden (Schienbeinschutz)|Wasserflasche (klein)"],
+["Segeln","#0e7f9e",'<path d="M12 3v13M12 4l7 11h-7M10 7l-5 8h5M3 18h18l-2 3H5z"/>',"Regenhose|Gummistiefel (helle Sohle)|Sportschuhe (helle Sohle, 2×)|Mütze / Cappy|Handschuhe"],
+["Flugzeug","#5b6b8c",'<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>',"Dicke Socken|Fleece|Kulturbeutel (Brille, Kontaktlinsen)"],
+["Ferienwohnung / Hotel","#e0518a",'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',"Geschirrtuch|Schwamm / Spüli|Feuerzeug|Teelichter|Föhn|Korkenzieher|Messer|Kleines scharfes Messer|Schäler|Kaffee|Spültabs|Bettwäsche|Bett-Topper|Wasch-Pods"],
+["On top","#d48300",'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/>',"Bademantel|Badeschlappen|Massageöl|Wasserkocher|Topper|Wärmekissen|Akku-Pumpe|Kaffeedose + Löffel"],
+["Fahrrad","#d9452a",'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5H5.5M15 9l-1-3h-2"/>',"Werkzeug|Ersatzschlauch|Handschuhe|Putzlappen|Fett / Öl|Akku-Pumpe"]
+];
+const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const CATS=DATA.map(([n,c,ic,s])=>({id:slug(n),name:n,c,ic,items:s.split('|').map(t=>({id:slug(n)+'/'+slug(t),t}))}));
+const byId=id=>CATS.find(c=>c.id===id);
+const BASE=['koerperpflege','kleidung','papiere','sonstiges'];
+const PROFILES=[
+ ["Städtetrip",[...BASE,'flugzeug']],
+ ["Skiurlaub",[...BASE,'ski','ferienwohnung-hotel']],
+ ["Wandertour",[...BASE,'zubehoer','wandern']],
+ ["Camping",[...BASE,'zubehoer','zelten']],
+ ["Ferienwohnung",[...BASE,'ferienwohnung-hotel','on-top']],
+ ["Segeltörn",[...BASE,'segeln']],
+ ["Radtour",[...BASE,'zubehoer','fahrrad']]
+];
+const KEY='urlaub-check-v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ico=(p,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24">${p}</svg>`;
+const tick='<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const xIc=ico('<path d="M6 6l12 12M18 6L6 18"/>');
+const okIc=ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+const backIc=ico('<path d="M15 18l-6-6 6-6"/>');
+const fwdIc=ico('<path d="M9 18l6-6-6-6"/>');
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let st={};
+const DEF=()=>({sel:[...BASE],done:{},skip:{},hide:false,name:'',date:'',view:''});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(d){
+ let s=d&&d.sel?d:null;
+ if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ return Object.assign(DEF(),s&&s.sel?s:{});
+}
+const sel=()=>CATS.filter(c=>st.sel.includes(c.id));
+const live=c=>c.items.filter(i=>!st.skip[i.id]);
+const openOf=c=>live(c).filter(i=>!st.done[i.id]);
+const totals=()=>{let a=0,d=0;sel().forEach(c=>live(c).forEach(i=>{a++;if(st.done[i.id])d++}));return{a,d}};
+const allDone=()=>{const t=totals();return t.a>0&&t.a===t.d};
+
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function days(){if(!st.date)return null;const [y,m,d]=st.date.split('-').map(Number);return y?Math.round((new Date(y,m-1,d)-today())/864e5):null}
+function countdown(){const n=days();return n==null?'':n>1?`Noch ${n} Tage`:n===1?'Morgen geht’s los':n===0?'Heute geht’s los!':'Gute Reise!'}
+const title=()=>st.name.trim()||'Mein Urlaub';
+
+/* ---- Routing ---- */
+function curView(){
+ const h=location.hash.slice(1);
+ if(h==='start'||h==='home'||h==='done'||(h.startsWith('k-')&&byId(h.slice(2))&&st.sel.includes(h.slice(2))))return h;
+ return st.view&&st.view!=='start'&&st.sel.length?st.view:'start';
+}
+function go(v){
+ st.view=v;save();
+ if(location.hash!=='#'+v){try{location.hash=v}catch(e){}}
+ show(v);
+}
+function show(v){
+ if(v.startsWith('k-')&&!byId(v.slice(2)))v='home';
+ document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+ const id=v.startsWith('k-')?'v-cat':'v-'+v;
+ $(id).classList.add('on');
+ scrollTo(0,0);
+ render(v);
+}
+addEventListener('hashchange',()=>{const v=curView();if(v!==st.view){st.view=v;save()}show(v)});
+
+/* ---- Seiten zeichnen ---- */
+function render(v=st.view){
+ if(v==='start')renderStart();
+ else if(v==='home')renderHome();
+ else if(v==='done')renderDone();
+ else renderCat(v.slice(2),false);
+}
+function renderStart(){
+ const key=a=>[...a].sort().join();
+ $('profiles').innerHTML=PROFILES.map(([n,s],k)=>`<button class="pf" data-p="${k}" aria-pressed="${key(s)===key(st.sel)}">${n}</button>`).join('');
+ $('chips').innerHTML=CATS.map(c=>`<button class="cc" style="--c:${c.c}" data-c="${c.id}" aria-pressed="${st.sel.includes(c.id)}">${ico(c.ic)}${esc(c.name)}</button>`).join('');
+ const t=totals();
+ $('startBtn').disabled=!st.sel.length;
+ $('startHint').textContent=st.sel.length?`${st.sel.length} Kategorien · ${t.a} Sachen`:'Wähle mindestens eine Kategorie.';
+}
+function renderHome(){
+ const t=totals(),p=t.a?Math.round(t.d/t.a*100):0;
+ $('tt').textContent=title();
+ $('cd').textContent=countdown();
+ $('bigRing').setAttribute('stroke-dasharray',`${p} 100`);
+ $('pct').textContent=p+'%';
+ $('left').innerHTML=t.a===t.d&&t.a?'<b>Alles</b> gepackt':`<b>${t.a-t.d}</b> von ${t.a} Sachen fehlen noch`;
+ const cats=sel(),open=cats.filter(c=>openOf(c).length),fin=cats.filter(c=>!openOf(c).length);
+ const tile=c=>{
+  const l=live(c),o=openOf(c),pp=l.length?(l.length-o.length)/l.length*100:100,ok=!o.length;
+  return `<button class="tile ${ok?'ok':''}" style="--c:${c.c}" data-go="k-${c.id}"><span class="ring"><svg class="r" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" pathLength="100" stroke-dasharray="${pp} 100"/></svg>${ok?okIc:ico(c.ic)}</span><span class="tn">${esc(c.name)}</span><span class="ts">${ok?'Fertig':o.length+' offen'}</span></button>`;
+ };
+ $('tiles').innerHTML=open.map(tile).join('')+(fin.length?`<div class="gh" style="grid-column:1/-1">Fertig gepackt</div>`+fin.map(tile).join(''):'');
+}
+function renderCat(id,anim){
+ const c=byId(id);if(!c)return;
+ const before={};
+ if(anim&&!reduced())document.querySelectorAll('#items li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect().top);
+ const l=live(c),o=openOf(c),dn=l.filter(i=>st.done[i.id]),sk=c.items.filter(i=>st.skip[i.id]),ok=!o.length;
+ document.getElementById('v-cat').style.setProperty('--c',c.c);
+ $('ktop').innerHTML=`${ico(c.ic,'ic bgic')}<div class="in"><div class="nav"><button class="nb txt" data-go="home">${backIc}Übersicht</button><span class="sp"></span></div><div class="kh"><span class="badge">${ico(c.ic)}</span><div><h1>${esc(c.name)}</h1><p>${ok?'Alles eingepackt':o.length+' von '+l.length+' offen'}</p></div></div><div class="kbar"><i style="width:${l.length?(dn.length/l.length*100):100}%"></i></div></div>`;
+ const li=(i,d)=>`<li data-i="${i.id}" class="${d?'d':''}"><button class="it" role="checkbox" aria-checked="${d}"><span class="box">${tick}</span><span class="t">${esc(i.t)}</span></button><button class="x" data-x="${i.id}" aria-label="${esc(i.t)} für diese Reise entfernen" title="Brauche ich nicht">${xIc}</button></li>`;
+ const nxt=nextOpen(c.id);
+ $('items').innerHTML=o.map(i=>li(i,false)).join('')+
+  (ok?`<li class="cele"><b>Alles eingepackt!</b>${nxt?`<button class="btn pri" data-go="k-${nxt.id}">Weiter: ${esc(nxt.name)} ${fwdIc}</button>`:`<button class="btn pri" data-go="${allDone()?'done':'home'}">${allDone()?'Fertig!':'Zur Übersicht'}</button>`}</li>`:'')+
+  (dn.length?`<li class="sep"><span>Eingepackt (${dn.length})</span><button id="hide">${st.hide?'Anzeigen':'Ausblenden'}</button></li>`+(st.hide?'':dn.map(i=>li(i,true)).join('')):'');
+ $('skipBox').innerHTML=sk.length?`<details class="skip"${st.openSkip===c.id?' open':''}><summary>Nicht dabei (${sk.length})</summary><ul>${sk.map(i=>`<li data-i="${i.id}"><span>${esc(i.t)}</span><button class="back" data-b="${i.id}">Wieder rein</button></li>`).join('')}</ul></details>`:'';
+ const cats=sel(),k=cats.findIndex(x=>x.id===id),pv=cats[k-1],nx=cats[k+1];
+ $('pn').innerHTML=`<button data-go="${pv?'k-'+pv.id:''}" ${pv?'':'hidden'}>${backIc}<span><small>Zurück</small>${pv?esc(pv.name):''}</span></button><button data-go="${nx?'k-'+nx.id:''}" ${nx?'':'hidden'}><span><small>Weiter</small>${nx?esc(nx.name):''}</span>${fwdIc}</button>`;
+ if(anim&&!reduced()){
+  document.querySelectorAll('#items li[data-i]').forEach(e=>{
+   const b=before[e.dataset.i];if(b==null)return;
+   const dy=b-e.getBoundingClientRect().top;if(!dy)return;
+   e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
+  });
+ }
+}
+function nextOpen(id){const cats=sel(),k=cats.findIndex(x=>x.id===id);return [...cats.slice(k+1),...cats.slice(0,k)].find(c=>openOf(c).length)}
+function renderDone(){
+ const t=totals(),n=days();
+ $('doneTxt').textContent=(st.name.trim()?`Gute Reise nach ${st.name.trim()}!`:'Gute Reise!')+(n>1?` Noch ${n} Tage.`:n===1?' Morgen geht’s los.':'');
+ $('stats').innerHTML=`<span><b>${t.d}</b>Sachen</span><span><b>${sel().length}</b>Kategorien</span>`;
+}
+
+/* ---- Konfetti ---- */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(x,y,col,n=90){
+ if(reduced())return;
+ cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+ const cols=[col,'#ff6b4a','#2340d6','#ffd23f','#ffffff'];
+ for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=4+Math.random()*9;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-7,r:Math.random()*6,w:5+Math.random()*7,c:cols[k%5],life:80+Math.random()*40})}
+ if(!raf)raf=requestAnimationFrame(tickFx);
+}
+function tickFx(){
+ const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);
+ parts=parts.filter(p=>p.life-->0);
+ for(const p of parts){p.vy+=.35;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.life/30);cx.fillRect(-p.w*d/2,-p.w*d/4,p.w*d,p.w*d/2);cx.restore()}
+ raf=parts.length?requestAnimationFrame(tickFx):0;
+ if(!raf)cx.clearRect(0,0,cv.width,cv.height);
+}
+
+/* ---- Bedienung ---- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&g.dataset.go)go(g.dataset.go)});
+$('startBtn').addEventListener('click',()=>{if(st.sel.length)go(allDone()?'done':'home')});
+$('profiles').addEventListener('click',e=>{const b=e.target.closest('.pf');if(!b)return;st.sel=[...PROFILES[b.dataset.p][1]];save();renderStart()});
+$('chips').addEventListener('click',e=>{
+ const b=e.target.closest('.cc');if(!b)return;const id=b.dataset.c;
+ st.sel=st.sel.includes(id)?st.sel.filter(x=>x!==id):CATS.map(c=>c.id).filter(x=>x===id||st.sel.includes(x));
+ save();renderStart();
+});
+$('tn').addEventListener('input',e=>{st.name=e.target.value;save()});
+$('td').addEventListener('input',e=>{st.date=e.target.value;save()});
+$('v-cat').addEventListener('click',e=>{
+ if(e.target.closest('#hide')){st.hide=!st.hide;save();renderCat(st.view.slice(2),false);return}
+ const li=e.target.closest('li[data-i]');if(!li)return;
+ const id=li.dataset.i,c=byId(st.view.slice(2)),was=openOf(c).length,wasAll=allDone();
+ if(e.target.closest('[data-b]')){delete st.skip[id];st.openSkip=c.id;save();renderCat(c.id,true);return}
+ st.openSkip=null;
+ if(e.target.closest('[data-x]'))st.skip[id]=1,delete st.done[id];
+ else if(e.target.closest('.it')){if(st.done[id])delete st.done[id];else st.done[id]=1}
+ else return;
+ save();renderCat(c.id,true);
+ if(was>0&&!openOf(c).length){
+  const r=$('ktop').getBoundingClientRect();
+  confetti(innerWidth/2,Math.max(80,r.bottom-40),c.c);
+  if(!wasAll&&allDone())setTimeout(()=>{if(st.view==='k-'+c.id){go('done');confetti(innerWidth/2,innerHeight*.35,'#ffd23f',160)}},1300);
+ }
+});
+let afterReset='';
+function askReset(next){afterReset=next;$('dlg').classList.add('on');$('no').focus()}
+$('resetA').addEventListener('click',()=>askReset(''));
+$('resetB').addEventListener('click',()=>askReset('start'));
+$('no').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('yes').addEventListener('click',()=>{st.done={};if($('rs').checked)st.skip={};$('dlg').classList.remove('on');save();if(afterReset)go(afterReset);else render()});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
+
+addEventListener('claude:export',e=>e.detail.setRows('body',sel().flatMap(c=>c.items.map(i=>({Kategorie:c.name,Sache:i.t,Status:st.skip[i.id]?'nicht dabei':st.done[i.id]?'eingepackt':'offen'})))));
+
+const start=d=>{
+ st=load(d);
+ $('tn').value=st.name;$('td').value=st.date;
+ const v=curView();st.view=v;show(v);
+};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
