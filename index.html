@@ -121,6 +121,34 @@ button.tcard:active{transform:scale(.97);transition:none}
 .tcard .pg>div{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
 .tcard .pg i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s var(--ease)}
 .flyw{list-style:none;padding:0}
+/* Geführte Tour */
+#coach{position:fixed;inset:0;z-index:79;display:none;pointer-events:none}
+#coach.on{display:block}
+#coach .spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease),border-radius .35s,opacity .3s;pointer-events:none}
+#coach .spot::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid rgba(255,255,255,.85);animation:spotp 1.8s ease-in-out infinite}
+@keyframes spotp{50%{inset:-9px;opacity:.25}}
+#coach .blk{position:fixed;pointer-events:auto;background:transparent}
+#coach .bub{position:fixed;width:min(320px,calc(100vw - 32px));padding:14px 16px 12px;border-radius:16px;background:var(--cell);box-shadow:0 14px 40px rgba(0,0,0,.3);pointer-events:auto;transition:left .35s var(--ease),top .35s var(--ease),opacity .25s}
+#coach .bub::before{content:"";position:absolute;left:var(--ax,50%);width:16px;height:16px;background:var(--cell);transform:translateX(-50%) rotate(45deg);border-radius:3px}
+#coach .bub.dn::before{top:-6px}
+#coach .bub.up::before{bottom:-6px}
+#coach .bub.mid::before{display:none}
+#coach .bub b{display:block;font-size:17px;font-weight:700;margin-bottom:3px;padding-right:24px}
+#coach .bub span{display:block;font-size:15px;line-height:20px;color:var(--sec);letter-spacing:-.24px}
+#coach .bub .cx{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--sec)}
+#coach .bub .cx .ic{width:16px;height:16px}
+#coach .bub .cb2{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+#coach .bub .cb2 small{color:var(--sec);font-size:13px;font-variant-numeric:tabular-nums}
+#coach .bub .cbtn{min-height:36px;padding:0 16px;border-radius:99px;background:var(--tint);color:#fff;font-weight:600;font-size:15px}
+#coach .bub .cbtn:disabled{opacity:.35}
+#coach .bub.pop{animation:bubp .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bubp{from{transform:scale(.85);opacity:0}}
+.wel{position:fixed;inset:0;z-index:86;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 32px calc(env(safe-area-inset-bottom) + 24px)}
+.wel h1{margin:26px 0 8px;font-size:34px;line-height:40px;font-weight:800;letter-spacing:.37px;animation:obin .6s var(--ease) .15s both}
+.wel p{margin:0 0 34px;font-size:17px;color:var(--sec);max-width:28ch;animation:obin .6s var(--ease) .3s both}
+.wel .fbtn{max-width:340px;animation:obin .6s var(--ease) .45s both}
+.wel .btn.ghost{margin-top:8px;animation:obin .6s var(--ease) .55s both}
+.wel .obicon{animation:appi .9s cubic-bezier(.34,1.56,.64,1) both}
 /* Einführung (interaktiv) */
 #onb{position:fixed;inset:0;z-index:85;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #onb.on{display:flex}
@@ -460,7 +488,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
  <ul class="grp" id="profList"></ul>
  <div class="sh">Listen</div>
  <ul class="grp" id="catList" style="--sx:57px"></ul>
- <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="showOnb" style="justify-content:center">Einführung ansehen</button></div>
+ <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="showOnb" style="justify-content:center">Einführung: neue Reise mit Anleitung</button></div>
  </div>
  <div id="results" hidden></div>
 </section>
@@ -542,6 +570,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
 <div id="undo" role="status"><span id="undoTx"></span><button id="undoBtn">Rückgängig</button></div>
 <div id="ctx"></div>
 <div id="onb" role="dialog" aria-modal="true" aria-labelledby="obT"></div>
+<div id="coach"><div class="spot"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="bub" role="dialog" aria-live="polite"></div></div>
 <div id="toast" role="status" aria-live="polite"><span class="te"></span><div><b></b><span></span></div></div>
 
 <script>
@@ -762,7 +791,7 @@ function show(dir='none'){
  $('tabbar').classList.toggle('off',v==='done'||v==='new');
  document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  save();
- return animate(from,el,dir);
+ const pr=animate(from,el,dir);pr.then(()=>coachEv('view',v));return pr;
 }
 function countUp(el,a,b,dur=700){
  if(reduced()||a===b){el.textContent=b;return}
@@ -1061,7 +1090,7 @@ function addTrip(){
  const t=newTripObj({name:draft.name.trim(),date:draft.date,time:draft.time,emoji:draft.emoji,color:draft.color,sel:f?[...f.sel]:p?CATS().map(c=>c.id).filter(id=>p.cats.includes(id)):BASE.filter(byId),skip:f?{...f.skip}:{},qty:f?{...(f.qty||{})}:{},extra:f?(f.extra||[]).map(i=>({id:VID+'/'+uid('e'),t:i.t})):[],todo:f?(f.todo||[]).map(x=>({id:uid('d'),t:x.t,done:false})):[]});
  S.trips.push(t);S.cur=t.id;draft=null;document.activeElement?.blur();
  stack().pop();S.tab='home';S.stacks.home=['home'];
- show('down').then(()=>{toast(t.emoji,'Reise angelegt',`Countdown für ${t.name} läuft.`);confetti(innerWidth/2,innerHeight*.25,t.color,60)});
+ show('down').then(()=>{toast(t.emoji,'Reise angelegt',`Countdown für ${t.name} läuft.`);confetti(innerWidth/2,innerHeight*.25,t.color,60);coachEv('added')});
 }
 function newCat(){if(busy)return;const c={id:uid('x'),name:'Neue Liste',c:COLORS[(CATS().length*3)%COLORS.length],ic:'case',items:[]};CATS().push(c);if(T()&&!T().sel.includes(c.id))T().sel.push(c.id);save();push('l-'+c.id)}
 function newProf(){if(busy)return;const p={id:'p-'+uid('x'),name:'Neue Reiseart',cats:[...BASE].filter(byId)};S.lib.profiles.push(p);save();push(p.id)}
@@ -1070,7 +1099,7 @@ const ACT={
  editTrip:()=>{if(T())push('start')},
  dupTrip:()=>newTrip(S.cur),
  showOnb:()=>showOnb(),
- cancelNew:()=>{draft=null;document.activeElement?.blur();pop()},
+ cancelNew:()=>{coachEnd();draft=null;document.activeElement?.blur();pop()},
  editCat:()=>push('l-'+top().slice(2)),
  closeDone:()=>pop(),
  hide:()=>{T().hide=!T().hide;save();renderCat(top().slice(2))},
@@ -1100,7 +1129,7 @@ $('startDone').onclick=()=>{if(S.tab==='trips'){S.stacks.trips=['trips'];S.stack
 const formObj=el=>el.closest('#newForm')?draft:el.closest('#startForm')?T():null;
 document.addEventListener('input',e=>{
  const f=e.target.dataset?.f,o=f&&formObj(e.target);if(!o)return;
- o[f]=e.target.value;
+ o[f]=e.target.value;if(o===draft)coachEv('name');
  if(o===draft){$('addTrip').disabled=!draft.name.trim()}else{if(f==='name'){$('startTitle').textContent=tname(o);$('v-start').querySelector('.nt').textContent=tname(o)}save()}
 });
 document.addEventListener('change',e=>{const f=e.target.dataset?.f,o=f&&formObj(e.target);if(o&&o!==draft&&f==='name'&&!o.name.trim()){o.name='Meine Reise';e.target.value=o.name;$('startTitle').textContent=o.name;save()}});
@@ -1118,7 +1147,7 @@ $('fromBox').addEventListener('click',e=>{const b=e.target.closest('[data-from]'
  const pv=$('newForm').querySelector('.tprev');if(pv){pv.textContent=draft.emoji;pv.style.setProperty('--c',draft.color)}
  renderNew()});
 $('newProfiles').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b||!draft)return;const id=b.dataset.np;
- draft.prof=draft.prof===id?null:id;if(draft.prof)draft.from=null;
+ draft.prof=draft.prof===id?null:id;if(draft.prof)draft.from=null;coachEv('profile');
  if(draft.prof&&draft.autoEm&&PEM[id]){draft.emoji=PEM[id];draft.color=PCOL[id]||draft.color}
  const pv=$('newForm').querySelector('.tprev');if(pv){pv.textContent=draft.emoji;pv.style.setProperty('--c',draft.color)}
  $('newForm').querySelectorAll('[data-em]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.em===draft.emoji));
@@ -1150,7 +1179,7 @@ function collapse(li,cb){
  li.animate([{height:h+'px',opacity:1},{height:'0px',opacity:.4}],{duration:340,easing:EASE,fill:'forwards'}).finished.then(()=>{const p=pageEl(top()),st=p.scrollTop;cb();p.scrollTop=st});
 }
 function toggleItem(li){
- const t=T(),c=catOfLi(li),id=li.dataset.i,where=top();if(!c)return;
+ const t=T(),c=catOfLi(li),id=li.dataset.i,where=top();if(!c)return;coachEv('tick');
  const was=openOf(c).length,wasAll=allDone(),wasDone=!!t.done[id];
  if(wasDone)delete t.done[id];else t.done[id]=1;
  save();
@@ -1176,7 +1205,7 @@ function milestones(){
  save();if(hit&&p<100)toast(hit[1],hit[2],hit[3]);
 }
 function skipItem(li){
- const t=T(),c=catOfLi(li),id=li.dataset.i;if(!c)return;
+ const t=T(),c=catOfLi(li),id=li.dataset.i;if(!c)return;coachEv('skip');
  if(li.dataset.gone)return;
  const wasDone=!!t.done[id],tid=t.id;
  if(c.virtual){
@@ -1344,14 +1373,14 @@ function ctxMenu(src,items){
  pv.style.cssText+=`;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform:${src.classList.contains('tile')?'scale(1.06)':'scale(1.035)'}`;
  const m=document.createElement('div');m.className='ctxm';
  m.innerHTML=items.map((it,k)=>`<button data-k="${k}" class="${it.red?'red':''}"><span>${esc(it.t)}</span><svg class="ic" viewBox="0 0 24 24">${MI[it.ic]||''}</svg></button>`).join('');
- C.innerHTML='';C.append(pv,m);C.classList.remove('out');C.classList.add('on');
+ C.innerHTML='';C.append(pv,m);C.classList.remove('out');C.classList.add('on');coachEv('ctx');
  const mh=items.length*44,below=r.bottom+12+mh<innerHeight-20;
  let top=below?r.bottom+12:r.top-12-mh;if(top<20){top=Math.max(20,innerHeight-mh-30)}
  const left=Math.min(Math.max(12,r.left+(src.classList.contains('tile')?0:16)),innerWidth-262);
  m.style.top=top+'px';m.style.left=left+'px';m.style.transformOrigin=below?'top left':'bottom left';
  C.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-k]');closeCtx();if(b)setTimeout(()=>items[+b.dataset.k].fn(),b&&items[+b.dataset.k].wait?0:60)};
 }
-function closeCtx(){const C=$('ctx');if(!C.classList.contains('on'))return;C.classList.add('out');setTimeout(()=>{C.classList.remove('on','out');C.innerHTML=''},180)}
+function closeCtx(){const C=$('ctx');if(!C.classList.contains('on'))return;setTimeout(()=>coachEv('ctxClose'),200);C.classList.add('out');setTimeout(()=>{C.classList.remove('on','out');C.innerHTML=''},180)}
 let lpFired=false;
 function longPress(root,sel,cb){
  let t=0,x0=0,y0=0,el=null;
@@ -1457,84 +1486,75 @@ $('delProf').onclick=async()=>{
 };
 
 /* ---------- Einführung beim ersten Start ---------- */
+const SUITI=`<div class="obicon"><svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/><path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="160" r="8" fill="#1c1c1e"/><circle cx="124" cy="160" r="8" fill="#1c1c1e"/></svg></div>`;
 function showOnb(){
- const O=$('onb'),SUIT=`<svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/><path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="160" r="8" fill="#1c1c1e"/><circle cx="124" cy="160" r="8" fill="#1c1c1e"/></svg>`;
- const row=(t,cls='',act='Nicht dabei')=>`<li class="${cls}"><div class="act">${act}</div><button class="cell"><span class="cb"><i></i></span><span class="tx"><b><span class="st">${t}</span></b></span></button></li>`;
- const dep=new Date(Date.now()+12*864e5+5*36e5+27*6e4);
- const P=[
-  ['','Willkommen bei<br><span style="color:var(--tint)">Urlaub-Check</span>','Wisch durch und probier alles direkt aus.',`<div class="obicon">${SUIT}</div>`],
-  ['cd','Live-Countdown','Jede Reise zählt bis zur Abfahrt runter. Tippe aufs Emoji.',`<button class="tcard" style="--c:#5856d6" id="dmCard" type="button"><span class="em" id="dmEm">🏖️</span><span class="lb">12 von 40 fehlen noch</span><h2>Mallorca</h2><span class="dt">in 12 Tagen</span><div class="cdb" id="dmCd">${['Tage','Std','Min','Sek'].map(l=>`<span><b>0</b><i>${l}</i></span>`).join('')}</div><span class="pg"><div><i style="width:70%"></i></div><span>70 %</span></span></button>`],
-  ['tick','Abhaken','Tippe auf eine Sache. Eingepacktes rutscht nach unten.',`<ul class="items" id="dmTick" style="--c:#ff9500">${row('Reisepass')}${row('Sonnenbrille')}${row('Ladekabel')}${row('Badehose')}</ul>`],
-  ['swipe','Brauchst du nicht?','Wische eine Sache nach links.',`<ul class="items" id="dmSwipe" style="--c:#32ade6">${row('Regenschirm','swp')}${row('Sonnencreme')}</ul>`],
-  ['hold','Mehr Optionen','Halte eine Sache gedrückt.',`<ul class="items" id="dmHold" style="--c:#af52de">${row('T-Shirts')}</ul>`],
-  ['todo','Vor der Abfahrt','Eine eigene Checkliste: Herd aus, Fenster zu.',`<ul class="items" id="dmTodo" style="--c:var(--k)">${['Herd aus','Fenster schließen','Müll rausbringen'].map(t=>`<li><button class="cell"><span class="tb">${TICK}</span><span class="tx"><b><span class="st">${t}</span></b></span></button></li>`).join('')}</ul>`],
-  ['go','Bereit?',S.trips.length?'Viel Spaß beim Packen!':'Leg deine erste Reise an.',`<div class="obicon">${SUIT}</div>`]
- ];
- O.innerHTML=`<div class="obtop"><button class="nbtn" id="obSkip">Überspringen</button></div>
-  <div class="obs" id="obs">${P.map((p,i)=>`<section class="obp${i?'':' cur'}" data-k="${p[0]}"><div class="demo">${p[3]}</div><h2>${p[1]}</h2><p>${p[2]}</p><div class="ok" aria-live="polite"></div></section>`).join('')}</div>
-  <div class="odots" id="obDots">${P.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
-  <div class="obbtn"><button class="fbtn" id="obGo">Weiter</button></div>`;
- O.classList.add('on');if(!reduced())O.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:400,easing:EASE});
- const obs=$('obs'),pages=[...obs.children],last=P.length-1;let cur=0;
- const okMsg=(k,txt)=>{const o=pages[k].querySelector('.ok');o.textContent=txt;o.classList.add('on')};
- const setCur=i=>{if(i===cur)return;cur=i;pages.forEach((p,j)=>p.classList.toggle('cur',j===i));$('obDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i));$('obGo').textContent=i===last?(S.trips.length?'Fertig':'Erste Reise planen'):'Weiter';$('obSkip').style.visibility=i===last?'hidden':''};
- obs.addEventListener('scroll',()=>setCur(Math.round(obs.scrollLeft/obs.clientWidth)),{passive:true});
- const finish=()=>{
-  S.onb=1;save();clearInterval(cdT);
-  const fin=()=>{O.classList.remove('on');O.innerHTML='';O.getAnimations().forEach(a=>a.cancel());if(!S.trips.length){if(S.tab!=='trips'){S.tab='trips';show('none')}setTimeout(()=>newTrip(),80)}};
-  if(reduced())fin();else O.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:450,easing:EASE,fill:'forwards'}).finished.then(fin);
- };
- $('obGo').onclick=()=>{if(cur===last)finish();else obs.scrollTo({left:(cur+1)*obs.clientWidth,behavior:reduced()?'auto':'smooth'})};
- $('obSkip').onclick=finish;
- const hint=(li)=>{const h=document.createElement('span');h.className='thint';h.style.left='5px';h.style.top=(li.offsetTop+li.offsetHeight/2-23)+'px';li.closest('.demo').append(h);return h};
+ const O=$('onb');
+ O.innerHTML=`<div class="wel">${SUITI}<h1 id="obT">Willkommen bei<br><span style="color:var(--tint)">Urlaub-Check</span></h1><p>Ich zeig dir alles, während du deine ${S.trips.length?'nächste':'erste'} Reise anlegst. Dauert eine Minute.</p><button class="fbtn" id="obGo">Los geht’s</button><button class="btn ghost" id="obSkip">Ich schau mich selbst um</button></div>`;
+ O.classList.add('on');O.style.display='block';
+ const close=go=>{S.onb=1;save();
+  const fin=()=>{O.classList.remove('on');O.style.display='';O.innerHTML='';O.getAnimations().forEach(a=>a.cancel());
+   if(go){if(S.tab!=='trips'||stack().length>1){S.tab='trips';S.stacks.trips=['trips'];show('none')}setTimeout(()=>{newTrip();setTimeout(coachStart,620)},60)}};
+  if(reduced())fin();else O.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).finished.then(fin)};
+ $('obGo').onclick=()=>close(true);$('obSkip').onclick=()=>close(false);
+}
 
- // 1 Countdown
- const cdT=setInterval(()=>{const el=$('dmCd');if(!el)return;const ms=Math.max(0,dep-Date.now()),v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
-  el.querySelectorAll('b').forEach((b,i)=>{const x=i?two(v[i]):String(v[i]);if(b.textContent!==x){b.textContent=x;if(!reduced()){b.classList.remove('tk');void b.offsetWidth;b.classList.add('tk')}}})},1000);
- const EMS=['🏖️','⛷️','🏙️','🏕️','⛵','🚲','🏝️'];let ei=0;
- $('dmCard').onclick=()=>{ei=(ei+1)%EMS.length;const e=$('dmEm');e.textContent=EMS[ei];e.animate([{transform:'rotate(12deg) scale(.6)'},{transform:'rotate(-6deg) scale(1.15)'},{transform:'rotate(12deg)'}],{duration:450,easing:EASE});okMsg(1,'✓ Jede Reise bekommt ihr eigenes Symbol')};
-
- // 2 Abhaken
- const T2=$('dmTick');let h2=null;setTimeout(()=>{h2=hint(T2.children[0])},50);
- T2.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;h2?.remove();h2=null;
-  const d=!li.classList.contains('d');li.classList.toggle('d',d);li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
-  const items=[...T2.children],before=new Map(items.map(x=>[x,x.getBoundingClientRect().top]));
-  const open=items.filter(x=>!x.classList.contains('d')),done=items.filter(x=>x.classList.contains('d')&&x!==li);
-  [...open,...(d?[]:[]),...done,...(d?[li]:[])].forEach(x=>T2.append(x));if(!d)T2.prepend(li);
-  if(!reduced())[...T2.children].forEach(x=>{const dy=before.get(x)-x.getBoundingClientRect().top;if(dy)x.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:EASE})});
-  const n=T2.querySelectorAll('li.d').length;
-  if(n===T2.children.length){okMsg(2,'✓ Alles eingepackt!');const r=T2.getBoundingClientRect();confetti(r.left+r.width/2,r.top+20,'#ff9500',60)}else if(n)okMsg(2,`✓ ${n} von ${T2.children.length} eingepackt`)});
-
- // 3 Wischen
- (()=>{const U=$('dmSwipe'),li=U.children[0],cell=li.querySelector('.cell');cell.classList.add('swh');cell.style.touchAction='pan-y';
-  let sx=0,dx=0,on=false,open=false;
-  cell.addEventListener('pointerdown',e=>{cell.classList.remove('swh');sx=e.clientX;dx=0;on=true;cell.style.transition='none';cell.setPointerCapture?.(e.pointerId)});
-  cell.addEventListener('pointermove',e=>{if(!on)return;dx=Math.min(0,(open?-110:0)+e.clientX-sx);cell.style.transform=`translateX(${dx}px)`});
-  const up=()=>{if(!on)return;on=false;cell.style.transition='';
-   if(dx<-160)gone();else if(dx<-50){cell.style.transform='translateX(-110px)';open=true}else{cell.style.transform='';open=false}};
-  cell.addEventListener('pointerup',up);cell.addEventListener('pointercancel',up);
-  li.querySelector('.act').addEventListener('click',gone);
-  function gone(){cell.style.transform=`translateX(-${li.offsetWidth}px)`;okMsg(3,'✓ Weg damit, nur für diese Reise');
-   setTimeout(()=>li.animate([{height:li.offsetHeight+'px'},{height:'0px'}],{duration:320,easing:EASE,fill:'forwards'}).finished.then(()=>{
-    setTimeout(()=>{li.getAnimations().forEach(a=>a.cancel());cell.style.transform='';open=false;cell.classList.add('swh');li.animate([{opacity:0},{opacity:1}],{duration:300})},1400)}),180)}
- })();
-
- // 4 Gedrückt halten
- (()=>{const U=$('dmHold'),li=U.children[0],cell=li.querySelector('.cell');cell.style.touchAction='pan-y';
-  cell.insertAdjacentHTML('beforeend','<svg class="hold" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/></svg>');
-  let t=0,menu=null;
-  const close=()=>{li.classList.remove('lift');menu?.remove();menu=null};
-  cell.addEventListener('pointerdown',()=>{if(menu){close();return}li.classList.add('press');t=setTimeout(()=>{li.classList.remove('press');li.classList.add('lift');
-   menu=document.createElement('div');menu.className='ctxm dmenu';
-   menu.innerHTML=[['Einpacken','check'],['Menge festlegen','num'],['Umbenennen','pen'],['Nicht dabei','hide']].map(([x,ic],k)=>`<button class="${k===3?'red':''}"><span>${x}</span><svg class="ic" viewBox="0 0 24 24">${MI[ic]}</svg></button>`).join('');
-   U.after(menu);menu.onclick=()=>{close();okMsg(4,'✓ Klappt überall in deinen Listen')};okMsg(4,'✓ Genau so! Wähle eine Option')},450)});
-  for(const k of['pointerup','pointercancel','pointerleave'])cell.addEventListener(k,()=>{clearTimeout(t);li.classList.remove('press')});
-  cell.addEventListener('contextmenu',e=>e.preventDefault());
- })();
-
- // 5 Checkliste
- $('dmTodo').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;li.classList.toggle('d');li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
-  const n=$('dmTodo').querySelectorAll('li.d').length;if(n===3){okMsg(5,'✓ Bereit zur Abfahrt!');toast('🔑','Alles erledigt!','So sieht das dann aus.')}else if(n)okMsg(5,`✓ ${n} von 3 erledigt`)});
+/* ---------- Geführte Tour durch die echte App ---------- */
+const coach={i:-1,steps:null,raf:0};
+const qn=sel=>$('newForm')?.querySelector(sel);
+function coachSteps(){return [
+ {title:'Wohin geht’s?',text:'Gib deiner Reise einen Namen, zum Beispiel dein Ziel.',target:()=>qn('[data-f=name]')?.closest('.cell'),btn:'Weiter',ok:()=>!!draft?.name.trim(),on:{name:()=>coachBtn()},enter:()=>setTimeout(()=>qn('[data-f=name]')?.focus(),400)},
+ {title:'Wann geht’s los?',text:'Mit Datum und Uhrzeit läuft dein Countdown auf die Sekunde. Geht auch später.',target:()=>qn('[data-f=date]')?.closest('.grp'),btn:'Weiter',enter:()=>document.activeElement?.blur()},
+ {title:'Such dir ein Symbol aus',text:'Darunter wählst du die Farbe. Daraus wird deine Reise-Karte.',target:()=>qn('.emos'),btn:'Weiter'},
+ {title:'Was für eine Reise?',text:'Die Reiseart wählt passende Packlisten aus. Tippe auf eine.',target:()=>$('newProfiles'),btn:'Ohne Reiseart',on:{profile:()=>600}},
+ {title:'Alles bereit',text:'Tippe auf „Hinzufügen“.',target:()=>$('addTrip'),r:10,pad:4,on:{added:()=>900}},
+ {title:'Deine Reise',text:'Hier läuft der Countdown, und der Balken zeigt, wie viel schon gepackt ist.',target:()=>$('homeBody').querySelector('.tcard'),btn:'Weiter',r:24},
+ {title:'Deine Packlisten',text:'Jede Kachel ist eine Liste. Die Zahl zeigt, was noch fehlt. Tippe auf eine.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
+ {title:'Abhaken',text:'Tippe auf eine Sache, sobald sie im Koffer ist.',target:()=>$('items').querySelector('li[data-i]'),on:{tick:()=>1000}},
+ {title:'Brauchst du nicht?',text:'Wische eine Sache nach links. Mit „Rückgängig“ holst du sie zurück.',target:()=>$('items').querySelector('li[data-i]'),btn:'Überspringen',on:{skip:()=>1000}},
+ {title:'Mehr Optionen',text:'Halte eine Sache gedrückt, zum Beispiel für die Menge.',target:()=>$('items').querySelector('li[data-i]'),btn:'Überspringen',on:{ctx:()=>{coach.hold=1},ctxClose:()=>coach.hold&&500}},
+ {title:'Zurück zur Übersicht',text:'Tippe oben links auf „Packen“.',target:()=>$('v-cat').querySelector('.bk'),r:10,pad:2,on:{view:v=>v==='home'&&400}},
+ {title:'Vor der Abfahrt',text:'Deine Checkliste für Herd, Fenster und Müll. Sie zählt nicht zum Packen.',target:()=>$('homeBody').querySelector('.todoc'),btn:'Weiter',enter:()=>{const t=$('homeBody').querySelector('.todoc');t&&t.scrollIntoView({block:'center',behavior:'smooth'})}},
+ {title:'Geschafft! 🎉',text:'Deine Reise ist angelegt. Viel Spaß beim Packen!',btn:'Los geht’s',end:1}
+]}
+function coachStart(){coach.steps=coachSteps();coach.i=-1;coach.hold=0;$('coach').classList.add('on');coachNext();cancelAnimationFrame(coach.raf);coach.raf=requestAnimationFrame(coachLoop)}
+function coachEnd(){if(!coach.steps)return;coach.steps=null;cancelAnimationFrame(coach.raf);const C=$('coach');if(reduced())C.classList.remove('on');else C.animate([{opacity:1},{opacity:0}],{duration:250}).finished.then(()=>C.classList.remove('on'))}
+function coachNext(){
+ coach.i++;const st=coach.steps?.[coach.i];if(!st){coachEnd();return}
+ coach.scrolled=false;coach.hold=0;
+ const B=$('coach').querySelector('.bub'),n=coach.steps.length;
+ B.innerHTML=`<button class="cx" aria-label="Tour beenden"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${st.title}</b><span>${st.text}</span><div class="cb2"><small>${st.end?'':`${coach.i+1} von ${n-1}`}</small>${st.btn?`<button class="cbtn">${st.btn}</button>`:''}</div>`;
+ B.classList.remove('pop');void B.offsetWidth;B.classList.add('pop');
+ B.querySelector('.cx').onclick=coachEnd;
+ const b=B.querySelector('.cbtn');if(b)b.onclick=()=>{if(st.end){coachEnd();confetti(innerWidth/2,innerHeight*.4,'#007aff',120)}else coachNext()};
+ coachBtn();st.enter?.();
+}
+function coachBtn(){const st=coach.steps?.[coach.i],b=$('coach').querySelector('.cbtn');if(st&&b&&st.ok)b.disabled=!st.ok()}
+function coachEv(name,arg){
+ const st=coach.steps?.[coach.i];if(!st?.on?.[name])return;
+ const r=st.on[name](arg);if(r){const i=coach.i;setTimeout(()=>{if(coach.i===i)coachNext()},r===true?300:r)}
+}
+function coachLoop(){
+ if(!coach.steps)return;coach.raf=requestAnimationFrame(coachLoop);
+ const st=coach.steps[coach.i];if(!st)return;
+ const C=$('coach'),sp=C.querySelector('.spot'),B=C.querySelector('.bub'),bl=C.querySelectorAll('.blk'),W=innerWidth,H=innerHeight;
+ const t=st.target?.();
+ const hidden=st.target&&(!t||busy||!t.offsetParent||$('ctx').classList.contains('on')||$('alert').classList.contains('on'));
+ C.style.visibility=$('ctx').classList.contains('on')?'hidden':'';
+ if(hidden){sp.style.opacity=0;B.style.opacity=0;bl.forEach(x=>x.style.cssText='');return}
+ if(t&&!coach.scrolled){coach.scrolled=true;const r0=t.getBoundingClientRect();if(r0.top<90||r0.bottom>H-140)t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}
+ let r;const pad=st.pad??6;
+ if(t){const q=t.getBoundingClientRect();r={l:q.left-pad,t:q.top-pad,w:q.width+pad*2,h:q.height+pad*2}}else r={l:W/2,t:H/2,w:0,h:0};
+ Object.assign(sp.style,{opacity:1,left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px',borderRadius:(st.r??12)+'px'});
+ // nur der hervorgehobene Bereich ist antippbar
+ const set=(x,l,tp,w,h)=>x.style.cssText=`left:${l}px;top:${tp}px;width:${Math.max(0,w)}px;height:${Math.max(0,h)}px`;
+ set(bl[0],0,0,W,r.t);set(bl[1],0,r.t+r.h,W,H-r.t-r.h);set(bl[2],0,r.t,r.l,r.h);set(bl[3],r.l+r.w,r.t,W-r.l-r.w,r.h);
+ B.style.opacity=1;
+ const bw=B.offsetWidth,bh=B.offsetHeight;
+ let bt,cls;
+ if(!t){bt=H/2-bh/2;cls='mid'}else if(r.t+r.h+14+bh<H-20){bt=r.t+r.h+14;cls='dn'}else if(r.t-14-bh>20){bt=r.t-14-bh;cls='up'}else{bt=Math.max(20,H-bh-30);cls='mid'}
+ const cx=t?r.l+r.w/2:W/2,bl2=Math.min(Math.max(16,cx-bw/2),W-bw-16);
+ B.style.left=bl2+'px';B.style.top=bt+'px';B.className='bub '+cls+(B.classList.contains('pop')?' pop':'');
+ B.style.setProperty('--ax',Math.min(Math.max(22,cx-bl2),bw-22)+'px');
 }
 const start=d=>{S=load(d);cleanStacks();show('none');updBadge();
  if(!S.onb){if(S.trips.length){S.onb=1;save()}else setTimeout(showOnb,150)}
