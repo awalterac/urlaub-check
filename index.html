@@ -12,103 +12,136 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Urlaub-Check</title>
-<meta name="description" content="Eine Packliste für den Urlaub in mehreren Seiten: Auf der Titelseite gibt man Reiseziel und Abreise ein und wählt ein Reiseprofil oder Kategorien, die Übersicht zeigt farbige Kacheln mit Fortschrittsringen und einen Countdown. Jede Kategorie hat eine eigene Seite zum Abhaken, abgehakte Sachen rutschen nach unten, nicht benötigte lassen sich entfernen. Ist alles gepackt, erscheint eine Fertig-Seite mit Konfetti. Kofferliste, Reise-Checkliste.">
+<meta name="description" content="Packliste für den Urlaub: mehrere Reisen speichern, Listen und Reisearten selbst bearbeiten, abhaken, was eingepackt ist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f3fa,#0d1024);--card:light-dark(#fff,#181c37);--ink:light-dark(#141733,#eef0ff);--mute:light-dark(#6b7090,#9aa0c8);--line:light-dark(#e3e5f0,#283056);--soft:light-dark(#f6f7fc,#13172e);--blue:#2340d6;--coral:#ff6b4a;--sun:#ffd23f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .view{display:none;animation:in .35s cubic-bezier(.2,.8,.2,1)}.view.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
-.in{max-width:680px;margin:0 auto;padding-inline:20px}
+.in{max-width:680px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 .btn{min-height:52px;padding:0 22px;border-radius:16px;border:0;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .btn.pri{background:var(--coral);color:#fff;box-shadow:0 8px 20px #ff6b4a55}
 .btn.sec{background:var(--card);border:1px solid var(--line);font-weight:700;font-size:16px}
 .btn.ghost{background:none;color:var(--mute);font-weight:700;font-size:15px;min-height:44px}
-.hero,.top,.ktop{padding-top:calc(env(safe-area-inset-top) + 14px)!important}
-#v-done .in{padding-top:calc(env(safe-area-inset-top) + 40px)}
-body{padding-bottom:env(safe-area-inset-bottom)}
-.in{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.btn.danger{background:none;color:#e5484d;font-weight:700;font-size:15px;min-height:44px}
+.band{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 26px;background-image:radial-gradient(circle at 90% -20%,#5c74ff 0,transparent 55%);position:relative;overflow:hidden}
+.nav{display:flex;align-items:center;gap:8px;min-height:48px;position:relative}
+.nav .sp{flex:1}
+.nb{min-width:44px;height:44px;border-radius:14px;border:0;background:#ffffff26;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-weight:700;font-size:15px}
+.ttl{margin:10px 0 0;font-size:clamp(30px,8vw,46px);line-height:1.02;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere;position:relative}
+.sub{margin:6px 0 0;opacity:.88;font-weight:600;position:relative}
+.gh{font-size:14px;font-weight:800;color:var(--mute);margin:24px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.fld{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+.fld input{min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:0 14px;font-size:16px;color:var(--ink);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cc{min-height:42px;padding:0 13px 0 9px;border-radius:99px;border:2px solid var(--line);background:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.cc .ic{width:18px;height:18px;color:var(--c)}
+.cc[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.cc[aria-pressed=true] .ic{color:#fff}
+.pf{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:none;font-weight:700;font-size:15px}
+.pf[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pf.add{border-style:dashed;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- ===== Titelseite ===== -->
+<!-- ===== Meine Reisen ===== -->
 <style>
-.hero{background:var(--blue);color:#fff;padding:36px 0 90px;background-image:radial-gradient(circle at 85% 0,#5c74ff 0,transparent 50%),radial-gradient(circle at 0 100%,#1a2fa8 0,transparent 55%)}
-.hero .in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
-.hero h1{margin:0;font-size:clamp(40px,11vw,64px);line-height:.98;font-weight:900;letter-spacing:-.03em}
+#v-trips .band{padding-bottom:70px}
+.tl{display:grid;gap:12px;margin-top:-46px;position:relative}
+.trip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:start;border:0;background:var(--card);border-radius:22px;padding:16px;box-shadow:0 1px 0 var(--line),0 10px 24px light-dark(#14173314,#0005);width:100%}
+.trip.cur{outline:3px solid var(--coral)}
+.tbadge{width:52px;height:52px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px}
+.trip.past .tbadge{background:var(--mute)}
+.trip h3{margin:0;font-size:19px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.trip p{margin:2px 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.tbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--coral)}
+.tpct{font-weight:900;font-size:18px;color:var(--blue)}
+.trip.past .tpct{color:var(--mute)}
+.acts{display:grid;gap:8px;margin:22px 0 40px}
+</style>
+<section class="view" id="v-trips">
+ <div class="band"><div class="in">
+  <div class="nav"><span class="sp"></span><button class="nb" data-go="lists"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Listen</button></div>
+  <h1 class="ttl">Meine Reisen</h1><p class="sub" id="tripsSub"></p>
+ </div></div>
+ <div class="in">
+  <div class="tl" id="tripList"></div>
+  <div class="acts"><button class="btn pri" id="newTrip"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Reise</button></div>
+ </div>
+</section>
+
+<!-- ===== Reise einrichten ===== -->
+<style>
+.hero{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 90px;background-image:radial-gradient(circle at 85% 0,#5c74ff 0,transparent 50%),radial-gradient(circle at 0 100%,#1a2fa8 0,transparent 55%)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:8px}
+.hero h1{margin:0;font-size:clamp(38px,10vw,60px);line-height:.98;font-weight:900;letter-spacing:-.03em}
 .hero p{margin:12px 0 0;font-size:17px;opacity:.85;max-width:26ch}
-.case{width:clamp(110px,30vw,170px);height:auto}
+.case{width:clamp(100px,28vw,160px);height:auto}
 .panel{background:var(--card);border-radius:24px;padding:20px;margin-top:-60px;position:relative;box-shadow:0 18px 40px light-dark(#14173322,#0006);border:1px solid var(--line)}
-.panel h2{margin:22px 0 10px;font-size:15px;font-weight:800}
+.panel h2{margin:22px 0 10px;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .panel h2:first-child{margin-top:0}
+.panel h2 button{border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;min-height:36px}
 .f2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
-.f2 label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
-.f2 input{min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:0 14px;font-size:16px;color:var(--ink);width:100%}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.pf{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:none;font-weight:700;font-size:15px}
-.pf[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.cc{min-height:42px;padding:0 13px 0 9px;border-radius:99px;border:2px solid var(--line);background:none;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
-.cc .ic{width:18px;height:18px;color:var(--c)}
-.cc[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
-.cc[aria-pressed=true] .ic{color:#fff}
 .go{display:grid;gap:6px;margin:22px 0 40px}
 .go .btn.pri{width:100%}
 .hint{font-size:14px;color:var(--mute);text-align:center}
 </style>
 <section class="view" id="v-start">
  <div class="hero"><div class="in">
-  <div><h1>Urlaub-<br>Check</h1><p>Packen ohne Stress. Wähle aus, was du brauchst, und hak ab.</p></div>
-  <svg class="case" viewBox="0 0 160 170" aria-hidden="true">
-   <rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/>
-   <rect x="14" y="32" width="132" height="122" rx="22" fill="#ff6b4a"/>
-   <rect x="14" y="32" width="132" height="122" rx="22" fill="none" stroke="#141733" stroke-opacity=".12" stroke-width="3"/>
-   <rect x="42" y="32" width="12" height="122" fill="#ffd23f"/><rect x="106" y="32" width="12" height="122" fill="#ffd23f"/>
-   <circle cx="80" cy="78" r="17" fill="#fff"/><path d="M71 78l6 6 11-12" fill="none" stroke="#2340d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-   <rect x="64" y="110" width="32" height="20" rx="5" fill="#fff" transform="rotate(-8 80 120)"/>
-   <circle cx="36" cy="160" r="8" fill="#141733"/><circle cx="124" cy="160" r="8" fill="#141733"/>
-  </svg>
+  <div class="nav"><button class="nb" data-go="trips"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Meine Reisen</button><span class="sp"></span></div>
+  <div class="hgrid">
+   <div><h1 id="startTitle">Neue Reise</h1><p>Wähle aus, was du brauchst, und hak ab.</p></div>
+   <svg class="case" viewBox="0 0 160 170" aria-hidden="true">
+    <rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/>
+    <rect x="14" y="32" width="132" height="122" rx="22" fill="#ff6b4a"/>
+    <rect x="42" y="32" width="12" height="122" fill="#ffd23f"/><rect x="106" y="32" width="12" height="122" fill="#ffd23f"/>
+    <circle cx="80" cy="78" r="17" fill="#fff"/><path d="M71 78l6 6 11-12" fill="none" stroke="#2340d6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="64" y="110" width="32" height="20" rx="5" fill="#fff" transform="rotate(-8 80 120)"/>
+    <circle cx="36" cy="160" r="8" fill="#141733"/><circle cx="124" cy="160" r="8" fill="#141733"/>
+   </svg>
+  </div>
  </div></div>
  <div class="in">
   <div class="panel">
    <h2>Wohin geht’s?</h2>
    <div class="f2">
-    <label for="tn">Reiseziel<input id="tn" placeholder="z. B. Riga" autocomplete="off"></label>
-    <label for="td">Abreise<input id="td" type="date"></label>
+    <label class="fld" for="tn">Reiseziel<input id="tn" placeholder="z. B. Riga" autocomplete="off"></label>
+    <label class="fld" for="td">Abreise<input id="td" type="date"></label>
    </div>
-   <h2>Was für eine Reise?</h2>
+   <h2>Reiseart <button data-go="lists">Bearbeiten</button></h2>
    <div class="row" id="profiles"></div>
-   <h2>Kategorien anpassen</h2>
+   <h2>Listen <button data-go="lists">Bearbeiten</button></h2>
    <div class="row" id="chips"></div>
   </div>
   <div class="go">
    <button class="btn pri" id="startBtn">Los, packen! <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
    <span class="hint" id="startHint"></span>
+   <button class="btn danger" id="delTrip">Reise löschen</button>
   </div>
  </div>
 </section>
 
 <!-- ===== Übersicht ===== -->
 <style>
-.top{background:var(--blue);color:#fff;padding:14px 0 64px;background-image:radial-gradient(circle at 90% -20%,#5c74ff 0,transparent 55%)}
-.nav{display:flex;align-items:center;gap:8px;min-height:48px}
-.nav .sp{flex:1}
-.nb{width:44px;height:44px;border-radius:14px;border:0;background:#ffffff22;color:#fff;display:grid;place-items:center}
-.nb.txt{width:auto;padding:0 14px;font-weight:700;font-size:15px;gap:6px;display:inline-flex;align-items:center}
+#v-home .band{padding-bottom:64px}
 .sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-top:10px}
-.big{position:relative;width:118px;height:118px}
+.big{position:relative;width:112px;height:112px}
 .big svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .big circle{fill:none;stroke-width:11}
 .big .bg{stroke:#ffffff2e}.big .fg{stroke:var(--coral);stroke-linecap:round;transition:stroke-dasharray .6s}
-.big b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:900}
-.sum h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.02;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
+.big b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;font-weight:900}
+.sum h1{margin:0;font-size:clamp(28px,8vw,44px);line-height:1.02;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
 .pill{display:inline-block;margin-top:8px;background:#fff;color:var(--blue);border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px}
 .pill:empty{display:none}
 .left{margin:8px 0 0;font-size:16px;opacity:.9}
@@ -128,14 +161,13 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .tn{font-size:17px;font-weight:800;line-height:1.15;hyphens:auto;overflow-wrap:anywhere}
 .ts{font-size:14px;color:var(--mute);font-weight:600}
 .tile.ok .ts{color:var(--c)}
-.gh{font-size:14px;font-weight:800;color:var(--mute);margin:22px 0 10px}
 .foot{display:flex;justify-content:center;margin:26px 0 40px}
 </style>
 <section class="view" id="v-home">
- <div class="top"><div class="in">
-  <div class="nav"><button class="nb txt" data-go="start"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Reise</button><span class="sp"></span></div>
+ <div class="band"><div class="in">
+  <div class="nav"><button class="nb" data-go="trips"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Reisen</button><span class="sp"></span><button class="nb" data-go="start"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Reise</button></div>
   <div class="sum">
-   <div class="big"><svg viewBox="0 0 118 118"><circle class="bg" cx="59" cy="59" r="50"/><circle class="fg" id="bigRing" cx="59" cy="59" r="50" pathLength="100" stroke-dasharray="0 100"/></svg><b id="pct">0%</b></div>
+   <div class="big"><svg viewBox="0 0 112 112"><circle class="bg" cx="56" cy="56" r="47"/><circle class="fg" id="bigRing" cx="56" cy="56" r="47" pathLength="100" stroke-dasharray="0 100"/></svg><b id="pct">0%</b></div>
    <div><h1 id="tt">Mein Urlaub</h1><span class="pill" id="cd"></span><p class="left" id="left"></p></div>
   </div>
  </div></div>
@@ -147,16 +179,16 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 
 <!-- ===== Kategorie ===== -->
 <style>
-.ktop{background:var(--c);color:#fff;padding:14px 0 26px;position:relative;overflow:hidden}
+.ktop{background:var(--c);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 26px;position:relative;overflow:hidden}
 .ktop .bgic{position:absolute;right:-30px;bottom:-40px;width:200px;height:200px;opacity:.16;stroke-width:1.5}
 .kh{display:flex;align-items:center;gap:14px;margin-top:8px;position:relative}
-.kh .badge{width:56px;height:56px;border-radius:18px;background:#ffffff2e;display:grid;place-items:center}
+.kh .badge{width:56px;height:56px;border-radius:18px;background:#ffffff2e;display:grid;place-items:center;flex:none}
 .kh .badge .ic{width:30px;height:30px}
-.kh h1{margin:0;font-size:clamp(28px,8vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em}
+.kh h1{margin:0;font-size:clamp(28px,8vw,40px);line-height:1.02;font-weight:900;letter-spacing:-.02em;overflow-wrap:anywhere}
 .kh p{margin:4px 0 0;font-weight:700;opacity:.9}
 .kbar{height:8px;background:#ffffff38;border-radius:99px;margin-top:16px;overflow:hidden;position:relative}
 .kbar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .4s}
-.list{background:var(--card);border-radius:22px;border:1px solid var(--line);overflow:hidden;margin-top:16px}
+.list{margin-top:16px}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 li:last-child{border-bottom:0}
@@ -174,6 +206,7 @@ li.d .box svg{opacity:1}
 .sep button{border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;min-height:32px;text-decoration:underline}
 .cele{padding:26px 18px;text-align:center;display:grid;gap:12px;justify-items:center}
 .cele b{font-size:22px;font-weight:900;color:var(--c)}
+.empty{padding:26px 18px;text-align:center;color:var(--mute);display:block}
 .skip{margin-top:12px;background:var(--card);border:1px dashed var(--line);border-radius:18px;overflow:hidden}
 .skip summary{padding:14px 18px;font-size:15px;font-weight:700;color:var(--mute);cursor:pointer}
 .skip li{padding-inline-start:18px;color:var(--mute);border-top:1px solid var(--line);border-bottom:0}
@@ -183,12 +216,12 @@ li.d .box svg{opacity:1}
 .pn button{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:6px 14px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;text-align:start}
 .pn button:last-child{justify-content:flex-end;text-align:end}
 .pn small{display:block;font-size:12px;color:var(--mute);font-weight:600}
-.pn button[hidden]{visibility:hidden;display:flex}
+.pn button[hidden]{visibility:hidden;display:flex!important}
 </style>
 <section class="view" id="v-cat">
  <div class="ktop" id="ktop"></div>
  <div class="in">
-  <div class="list"><ul id="items"></ul></div>
+  <div class="list card"><ul id="items"></ul></div>
   <div id="skipBox"></div>
   <div class="pn" id="pn"></div>
  </div>
@@ -197,7 +230,7 @@ li.d .box svg{opacity:1}
 <!-- ===== Fertig ===== -->
 <style>
 #v-done{background:var(--blue);color:#fff;min-height:100vh;background-image:radial-gradient(circle at 50% 0,#5c74ff 0,transparent 60%)}
-#v-done .in{min-height:100vh;display:grid;align-content:center;justify-items:center;text-align:center;padding-block:40px;gap:14px}
+#v-done .in{min-height:100vh;display:grid;align-content:center;justify-items:center;text-align:center;padding-top:calc(env(safe-area-inset-top) + 40px);padding-bottom:40px;gap:14px}
 #v-done svg.case{width:min(56vw,220px);animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
 #v-done h1{margin:6px 0 0;font-size:clamp(42px,12vw,72px);line-height:.98;font-weight:900;letter-spacing:-.03em}
@@ -223,47 +256,150 @@ li.d .box svg{opacity:1}
   <div class="stats" id="stats"></div>
   <div class="dbtn">
    <button class="btn sec" data-go="home">Zur Übersicht</button>
-   <button class="btn ghost" id="resetB">Neue Reise starten</button>
+   <button class="btn sec" data-go="trips">Meine Reisen</button>
+   <button class="btn ghost" id="newTrip2">Neue Reise anlegen</button>
   </div>
  </div>
+</section>
+
+<!-- ===== Listen & Reisearten ===== -->
+<style>
+.rows li{border-bottom:1px solid var(--line)}
+.rw{flex:1;display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 16px;border:0;background:none;text-align:start}
+.rw .badge{width:40px;height:40px;border-radius:12px;background:var(--c,var(--blue));color:#fff;display:grid;place-items:center;flex:none}
+.rw b{display:block;font-size:17px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.rw small{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.rw .chev{color:var(--mute);margin-inline-start:auto}
+.addrow{width:100%;justify-content:flex-start;border-radius:0;min-height:56px;color:var(--blue);font-weight:800;font-size:16px;background:none;border:0;display:flex;align-items:center;gap:12px;padding:0 18px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+</style>
+<section class="view" id="v-lists">
+ <div class="band"><div class="in">
+  <div class="nav"><button class="nb" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button><span class="sp"></span></div>
+  <h1 class="ttl">Listen &amp; Reisearten</h1><p class="sub">Änderungen gelten für alle Reisen.</p>
+ </div></div>
+ <div class="in">
+  <div class="gh">Reisearten</div>
+  <div class="card"><ul class="rows" id="profList"></ul><button class="addrow" id="newProf"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Reiseart</button></div>
+  <div class="gh">Listen</div>
+  <div class="card"><ul class="rows" id="catList"></ul><button class="addrow" id="newCat"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Liste</button></div>
+  <div style="height:40px"></div>
+ </div>
+</section>
+
+<!-- ===== Liste bearbeiten ===== -->
+<style>
+.ed{display:grid;gap:18px;margin-top:16px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;background:var(--s);box-shadow:inset 0 0 0 2px var(--card)}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+.icg button{height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.icg button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.lbl{font-size:14px;font-weight:800;color:var(--mute);margin-bottom:8px}
+.ei li{padding-inline-start:14px}
+.ei input{flex:1;border:0;background:none;min-height:52px;font-size:16px;color:var(--ink);padding:0 4px}
+.ei input:focus{outline:none;background:var(--soft);border-radius:10px}
+.ei .mv{flex:none;width:36px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center}
+.ei .mv .ic{width:18px;height:18px}
+.newi{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--soft)}
+.newi input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px;color:var(--ink)}
+.newi button{min-height:48px;border-radius:12px;border:0;background:var(--c);color:#fff;font-weight:800;padding:0 16px}
+.edfoot{display:grid;gap:8px;margin:6px 0 40px}
+</style>
+<section class="view" id="v-ledit">
+ <div class="ktop" id="lhead"></div>
+ <div class="in"><div class="ed">
+  <label class="fld" for="lname">Name der Liste<input id="lname" autocomplete="off"></label>
+  <div><div class="lbl">Farbe</div><div class="sw" id="lcol"></div></div>
+  <div><div class="lbl">Symbol</div><div class="icg" id="lic"></div></div>
+  <div><div class="lbl" id="lcount">Einträge</div>
+   <div class="card"><ul class="ei" id="litems"></ul>
+    <form class="newi" id="newItemF"><input id="newItem" placeholder="Neuer Eintrag" autocomplete="off" enterkeyhint="done"><button type="submit">Hinzufügen</button></form>
+   </div>
+  </div>
+  <div><div class="lbl">In diesen Reisearten</div><div class="row" id="lprof"></div></div>
+  <div class="edfoot"><button class="btn sec" data-back>Fertig</button><button class="btn danger" id="delCat">Liste löschen</button></div>
+ </div></div>
+</section>
+
+<!-- ===== Reiseart bearbeiten ===== -->
+<section class="view" id="v-pedit">
+ <div class="band"><div class="in">
+  <div class="nav"><button class="nb" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button><span class="sp"></span></div>
+  <h1 class="ttl" id="ptitle">Reiseart</h1><p class="sub">Wähle die Listen, die zu dieser Reiseart gehören.</p>
+ </div></div>
+ <div class="in"><div class="ed">
+  <label class="fld" for="pname">Name der Reiseart<input id="pname" autocomplete="off"></label>
+  <div><div class="lbl" id="pcount">Listen</div><div class="row" id="pcats"></div></div>
+  <div class="edfoot"><button class="btn sec" data-back>Fertig</button><button class="btn danger" id="delProf">Reiseart löschen</button></div>
+ </div></div>
 </section>
 
 <style>
 #dlg{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:9}
 #dlg.on{display:grid}
-#dlg>div{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;max-width:360px}
-#dlg p{margin:0 0 12px;font-weight:700;font-size:17px}
+#dlg>div{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;max-width:360px;width:100%}
+#dlg p{margin:0 0 14px;font-weight:700;font-size:17px}
 #dlg label{display:flex;gap:10px;align-items:center;margin-bottom:16px;font-size:15px;min-height:44px}
+#dlg label[hidden]{display:none}
 #dlg input{width:22px;height:22px;accent-color:var(--blue)}
 #dlg .row{justify-content:flex-end}
 #dlg .btn{min-height:46px;font-size:15px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20;width:100%;height:100%}
 </style>
-<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dq"><div><p id="dq">Alle Haken entfernen?</p><label><input type="checkbox" id="rs" checked>Entfernte Einträge zurückholen</label><div class="row"><button class="btn sec" id="no">Abbrechen</button><button class="btn pri" id="yes">Zurücksetzen</button></div></div></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dq"><div><p id="dq"></p><label id="dlab"><input type="checkbox" id="rs" checked><span id="dlt"></span></label><div class="row"><button class="btn sec" id="no">Abbrechen</button><button class="btn pri" id="yes">OK</button></div></div></div>
 <canvas id="fx"></canvas>
 
 <script>
 {
+const ICONS={
+ drop:'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',
+ shirt:'<path d="M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3c-.6 1.5-2 2.5-4 2.5S8.6 5.5 8 4z"/>',
+ bag:'<path d="M7 9a5 5 0 0 1 10 0v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM9.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M9 14h6v3H9z"/>',
+ doc:'<path d="M6 3h12v18H6z"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>',
+ grid:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+ tent:'<path d="M2 20h20M12 4L3 20M12 4l9 16M12 13l-3 7M12 13l3 7"/>',
+ mountain:'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',
+ snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+ sail:'<path d="M12 3v13M12 4l7 11h-7M10 7l-5 8h5M3 18h18l-2 3H5z"/>',
+ plane:'<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>',
+ house:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+ star:'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/>',
+ bike:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5H5.5M15 9l-1-3h-2"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ case:'<path d="M3 8h18v12H3zM8 8V5h8v3M3 13h18"/>',
+ gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',
+ heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+ cup:'<path d="M5 8h12v6a6 6 0 0 1-12 0zM17 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3"/>',
+ music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+ paw:'<circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5-2 3-4 3-4 0-4-3z"/>',
+ car:'<path d="M3 16v-4l2-5h14l2 5v4zM3 16v3h3v-3M18 16v3h3v-3M3 12h18"/><circle cx="7" cy="14" r="1"/><circle cx="17" cy="14" r="1"/>',
+ baby:'<circle cx="12" cy="12" r="8"/><path d="M9 11h.01M15 11h.01M9.5 15a3.5 3.5 0 0 0 5 0"/>',
+ book:'<path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/>'
+};
+const COLORS=['#1fa9c2','#0e7f9e','#3a8ff0','#2340d6','#8a5cf6','#e0518a','#ff6b4a','#d9452a','#e89a12','#d48300','#8a7a2e','#3b9a5c','#14a37f','#5b6b8c'];
 const DATA=[
-["Körperpflege","#1fa9c2",'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',"Seife + Dose|Duschgel|Shampoo|Zahnbürste|Zahnpasta|Zahnbürstenhülle|Ladegerät Zahnbürste|Rasierzeug|Rasierschaum|Bürste / Kamm|Sonnenschutzmittel|After-Sun-Lotion|Mückenschutzmittel|Kleines Handtuch|Großes Handtuch|Sonnenbrille|Brille|Kontaktlinsen-Reiniger|Kontaktlinsen-Spiegel|Kontaktlinsen + Ersatz|Erste Hilfe / Apotheke (Aspirin)|Nagelfeile / Nagelschere|Ohrenstöpsel|Medikamente|Wunddesinfektion / Pflaster|Nasentropfen|Lippenstift|Parfüm|Föhn|Haargel / Haarwachs"],
-["Kleidung","#ff6b4a",'<path d="M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3c-.6 1.5-2 2.5-4 2.5S8.6 5.5 8 4z"/>',"Lange Hose|Hemd, lange Arme|Hemd, kurze Arme|T-Shirts (weiß / bunt)|Unterhosen (kurz / lang)|Socken|Shorts + Gürtel|Jogginghose (dünn)|Badehose / Badeshorts|Turn- / Joggingschuhe|Freizeitschuhe|Sandalen|Hausschuhe|Badeschuhe|Taschentücher|Pullover|Fleece dünn|Fleece dick|Jacke (leicht / normal)|Regencape|Schlafanzug|Cappy|Rucksack (mittel / groß)|Schirm|Sweatshirt|Schuhe|Winterschuhe|Gürtel|Plastiktüten"],
-["Zubehör","#e89a12",'<path d="M7 9a5 5 0 0 1 10 0v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM9.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5M9 14h6v3H9z"/>',"Rucksack|Kleiner Tagesrucksack|Rucksack-Regenschutz|Taschenlampe + Batterien|Wasserflasche (klein)|Schlafsack|Laken|Kleines Kissen + Kissenbezug|Bücher / Reiseführer|Wanderbuch / Unterlagen"],
-["Papiere","#2340d6",'<path d="M6 3h12v18H6z"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>',"Dokument-Kopien|Reisepass|Personalausweis|Führerschein|Ticket|BahnCard|Kreditkarte / Debitkarte|Impfpass|Bargeld (Euro / Fremdwährung)"],
-["Sonstiges","#8a5cf6",'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',"Kugelschreiber|Taschenmesser|Nähzeug|Spiele|Feuerzeug|Kopfhörer|Föhn|Beutel für Schmutzwäsche|Fernglas|Handy|Handy-Ladenetzteil|Schirm|Bücher|Zeitschriften|Sportschuhe|Ersatzbrille / Kontaktlinsen|Sportkleidung|Ladegeräte|Powerbank|Akkus|Portemonnaie"],
-["Zelten","#3b9a5c",'<path d="M2 20h20M12 4L3 20M12 4l9 16M12 13l-3 7M12 13l3 7"/>',"Zelt|Kocher + Zubehör|Isomatte|Waschpulver|Geschirrtuch|Schwamm / Spüli|Kochlöffel|Kerzen|Seil|Jugendherbergs-Schlafsack"],
-["Wandern","#8a7a2e",'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',"Funktionsunterwäsche|Wanderjacke|Wanderhose|Wäscheklammern|Getränkeflasche (klein / groß)|Tüten / Gefrierbeutel / Dosen|Wandersocken (Nylon)|Wanderschuhe|Wander-Shirt|Wander-Hemd|Wandergamaschen|Schuhputzzeug|Wanderstöcke|Halstuch / Schal / Buff / Mütze|Handschuhe|Lange Unterhose|Cappy"],
-["Ski","#3a8ff0",'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',"Unterhemden (kurz / lang)|Ski-Socken|Ski-Pulli|Ski-Hose|Ski-Jacke|Ski-Handschuhe|Mütze|Schal|Normale Handschuhe|Ski-Brille|Cappy|Unterhosen (kurz / lang)|Ski-Helm|Buff|Damenbinden (Schienbeinschutz)|Wasserflasche (klein)"],
-["Segeln","#0e7f9e",'<path d="M12 3v13M12 4l7 11h-7M10 7l-5 8h5M3 18h18l-2 3H5z"/>',"Regenhose|Gummistiefel (helle Sohle)|Sportschuhe (helle Sohle, 2×)|Mütze / Cappy|Handschuhe"],
-["Flugzeug","#5b6b8c",'<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>',"Dicke Socken|Fleece|Kulturbeutel (Brille, Kontaktlinsen)"],
-["Ferienwohnung / Hotel","#e0518a",'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',"Geschirrtuch|Schwamm / Spüli|Feuerzeug|Teelichter|Föhn|Korkenzieher|Messer|Kleines scharfes Messer|Schäler|Kaffee|Spültabs|Bettwäsche|Bett-Topper|Wasch-Pods"],
-["On top","#d48300",'<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/>',"Bademantel|Badeschlappen|Massageöl|Wasserkocher|Topper|Wärmekissen|Akku-Pumpe|Kaffeedose + Löffel"],
-["Fahrrad","#d9452a",'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h6l3.5 7.5M9 9l3 7.5H5.5M15 9l-1-3h-2"/>',"Werkzeug|Ersatzschlauch|Handschuhe|Putzlappen|Fett / Öl|Akku-Pumpe"]
+["Körperpflege","#1fa9c2","drop","Seife + Dose|Duschgel|Shampoo|Zahnbürste|Zahnpasta|Zahnbürstenhülle|Ladegerät Zahnbürste|Rasierzeug|Rasierschaum|Bürste / Kamm|Sonnenschutzmittel|After-Sun-Lotion|Mückenschutzmittel|Kleines Handtuch|Großes Handtuch|Sonnenbrille|Brille|Kontaktlinsen-Reiniger|Kontaktlinsen-Spiegel|Kontaktlinsen + Ersatz|Erste Hilfe / Apotheke (Aspirin)|Nagelfeile / Nagelschere|Ohrenstöpsel|Medikamente|Wunddesinfektion / Pflaster|Nasentropfen|Lippenstift|Parfüm|Föhn|Haargel / Haarwachs"],
+["Kleidung","#ff6b4a","shirt","Lange Hose|Hemd, lange Arme|Hemd, kurze Arme|T-Shirts (weiß / bunt)|Unterhosen (kurz / lang)|Socken|Shorts + Gürtel|Jogginghose (dünn)|Badehose / Badeshorts|Turn- / Joggingschuhe|Freizeitschuhe|Sandalen|Hausschuhe|Badeschuhe|Taschentücher|Pullover|Fleece dünn|Fleece dick|Jacke (leicht / normal)|Regencape|Schlafanzug|Cappy|Rucksack (mittel / groß)|Schirm|Sweatshirt|Schuhe|Winterschuhe|Gürtel|Plastiktüten"],
+["Zubehör","#e89a12","bag","Rucksack|Kleiner Tagesrucksack|Rucksack-Regenschutz|Taschenlampe + Batterien|Wasserflasche (klein)|Schlafsack|Laken|Kleines Kissen + Kissenbezug|Bücher / Reiseführer|Wanderbuch / Unterlagen"],
+["Papiere","#2340d6","doc","Dokument-Kopien|Reisepass|Personalausweis|Führerschein|Ticket|BahnCard|Kreditkarte / Debitkarte|Impfpass|Bargeld (Euro / Fremdwährung)"],
+["Sonstiges","#8a5cf6","grid","Kugelschreiber|Taschenmesser|Nähzeug|Spiele|Feuerzeug|Kopfhörer|Föhn|Beutel für Schmutzwäsche|Fernglas|Handy|Handy-Ladenetzteil|Schirm|Bücher|Zeitschriften|Sportschuhe|Ersatzbrille / Kontaktlinsen|Sportkleidung|Ladegeräte|Powerbank|Akkus|Portemonnaie"],
+["Zelten","#3b9a5c","tent","Zelt|Kocher + Zubehör|Isomatte|Waschpulver|Geschirrtuch|Schwamm / Spüli|Kochlöffel|Kerzen|Seil|Jugendherbergs-Schlafsack"],
+["Wandern","#8a7a2e","mountain","Funktionsunterwäsche|Wanderjacke|Wanderhose|Wäscheklammern|Getränkeflasche (klein / groß)|Tüten / Gefrierbeutel / Dosen|Wandersocken (Nylon)|Wanderschuhe|Wander-Shirt|Wander-Hemd|Wandergamaschen|Schuhputzzeug|Wanderstöcke|Halstuch / Schal / Buff / Mütze|Handschuhe|Lange Unterhose|Cappy"],
+["Ski","#3a8ff0","snow","Unterhemden (kurz / lang)|Ski-Socken|Ski-Pulli|Ski-Hose|Ski-Jacke|Ski-Handschuhe|Mütze|Schal|Normale Handschuhe|Ski-Brille|Cappy|Unterhosen (kurz / lang)|Ski-Helm|Buff|Damenbinden (Schienbeinschutz)|Wasserflasche (klein)"],
+["Segeln","#0e7f9e","sail","Regenhose|Gummistiefel (helle Sohle)|Sportschuhe (helle Sohle, 2×)|Mütze / Cappy|Handschuhe"],
+["Flugzeug","#5b6b8c","plane","Dicke Socken|Fleece|Kulturbeutel (Brille, Kontaktlinsen)"],
+["Ferienwohnung / Hotel","#e0518a","house","Geschirrtuch|Schwamm / Spüli|Feuerzeug|Teelichter|Föhn|Korkenzieher|Messer|Kleines scharfes Messer|Schäler|Kaffee|Spültabs|Bettwäsche|Bett-Topper|Wasch-Pods"],
+["On top","#d48300","star","Bademantel|Badeschlappen|Massageöl|Wasserkocher|Topper|Wärmekissen|Akku-Pumpe|Kaffeedose + Löffel"],
+["Fahrrad","#d9452a","bike","Werkzeug|Ersatzschlauch|Handschuhe|Putzlappen|Fett / Öl|Akku-Pumpe"]
 ];
 const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const CATS=DATA.map(([n,c,ic,s])=>({id:slug(n),name:n,c,ic,items:s.split('|').map(t=>({id:slug(n)+'/'+slug(t),t}))}));
-const byId=id=>CATS.find(c=>c.id===id);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const BASE=['koerperpflege','kleidung','papiere','sonstiges'];
-const PROFILES=[
+const DEF_PROFILES=[
  ["Städtetrip",[...BASE,'flugzeug']],
  ["Skiurlaub",[...BASE,'ski','ferienwohnung-hotel']],
  ["Wandertour",[...BASE,'zubehoer','wandern']],
@@ -272,99 +408,168 @@ const PROFILES=[
  ["Segeltörn",[...BASE,'segeln']],
  ["Radtour",[...BASE,'zubehoer','fahrrad']]
 ];
-const KEY='urlaub-check-v1';
+const defLib=()=>({
+ cats:DATA.map(([n,c,ic,s])=>({id:slug(n),name:n,c,ic,items:s.split('|').map(t=>({id:slug(n)+'/'+slug(t),t}))})),
+ profiles:DEF_PROFILES.map(([n,cats])=>({id:'p-'+slug(n),name:n,cats}))
+});
+const newTripObj=(o={})=>Object.assign({id:uid('t'),name:'',date:'',sel:[...BASE],done:{},skip:{},hide:false,created:Date.now()},o);
+
+const KEY1='urlaub-check-v1',KEY='urlaub-check-v2';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ico=(p,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24">${p}</svg>`;
+const ico=(k,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24">${ICONS[k]||ICONS.case}</svg>`;
+const raw=(p,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24">${p}</svg>`;
 const tick='<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
-const xIc=ico('<path d="M6 6l12 12M18 6L6 18"/>');
-const okIc=ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
-const backIc=ico('<path d="M15 18l-6-6 6-6"/>');
-const fwdIc=ico('<path d="M9 18l6-6-6-6"/>');
+const xIc=raw('<path d="M6 6l12 12M18 6L6 18"/>');
+const okIc=raw('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+const backIc=raw('<path d="M15 18l-6-6 6-6"/>');
+const fwdIc=raw('<path d="M9 18l6-6-6-6"/>');
+const penIc=raw('<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>');
+const upIc=raw('<path d="M6 15l6-6 6 6"/>');
+const trashIc=raw('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>');
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-let st={};
-const DEF=()=>({sel:[...BASE],done:{},skip:{},hide:false,name:'',date:'',view:''});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+/* ---- Speicher ---- */
+let S;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(d){
- let s=d&&d.sel?d:null;
- if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- return Object.assign(DEF(),s&&s.sel?s:{});
+ if(d&&d.v===2&&d.trips)return d;
+ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2&&s.trips)return s}catch(e){}
+ const st={v:2,lib:defLib(),trips:[],cur:'',view:''};
+ try{ // alte Version übernehmen
+  const o=JSON.parse(localStorage.getItem(KEY1));
+  if(o&&o.sel){const t=newTripObj({name:o.name||'',date:o.date||'',sel:o.sel,done:o.done||{},skip:o.skip||{},hide:!!o.hide});st.trips.push(t);st.cur=t.id;st.view=o.view||''}
+ }catch(e){}
+ if(!st.trips.length){const t=newTripObj();st.trips.push(t);st.cur=t.id}
+ return st;
 }
-const sel=()=>CATS.filter(c=>st.sel.includes(c.id));
-const live=c=>c.items.filter(i=>!st.skip[i.id]);
-const openOf=c=>live(c).filter(i=>!st.done[i.id]);
-const totals=()=>{let a=0,d=0;sel().forEach(c=>live(c).forEach(i=>{a++;if(st.done[i.id])d++}));return{a,d}};
+const T=()=>S.trips.find(t=>t.id===S.cur)||S.trips[0];
+const CATS=()=>S.lib.cats;
+const byId=id=>CATS().find(c=>c.id===id);
+const prof=id=>S.lib.profiles.find(p=>p.id===id);
+const selOf=t=>CATS().filter(c=>t.sel.includes(c.id));
+const sel=()=>selOf(T());
+const liveT=(t,c)=>c.items.filter(i=>!t.skip[i.id]);
+const live=c=>liveT(T(),c);
+const openOf=c=>live(c).filter(i=>!T().done[i.id]);
+const totalsT=t=>{let a=0,d=0;selOf(t).forEach(c=>liveT(t,c).forEach(i=>{a++;if(t.done[i.id])d++}));return{a,d}};
+const totals=()=>totalsT(T());
 const allDone=()=>{const t=totals();return t.a>0&&t.a===t.d};
 
-function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
-function days(){if(!st.date)return null;const [y,m,d]=st.date.split('-').map(Number);return y?Math.round((new Date(y,m-1,d)-today())/864e5):null}
-function countdown(){const n=days();return n==null?'':n>1?`Noch ${n} Tage`:n===1?'Morgen geht’s los':n===0?'Heute geht’s los!':'Gute Reise!'}
-const title=()=>st.name.trim()||'Mein Urlaub';
+function dayDiff(date){if(!date)return null;const [y,m,d]=date.split('-').map(Number);if(!y)return null;const n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
+function countdown(date){const n=dayDiff(date);return n==null?'':n>1?`Noch ${n} Tage`:n===1?'Morgen geht’s los':n===0?'Heute geht’s los!':'Vorbei'}
+function fmtDate(date){if(!date)return '';const [y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}
+const tname=t=>t.name.trim()||'Ohne Ziel';
+
+/* ---- Dialog ---- */
+let dlgRes=null;
+function ask(msg,ok,check){
+ $('dq').textContent=msg;$('yes').textContent=ok;
+ $('dlab').hidden=!check;if(check){$('dlt').textContent=check;$('rs').checked=true}
+ $('dlg').classList.add('on');$('no').focus();
+ return new Promise(r=>dlgRes=r);
+}
+function closeDlg(v){$('dlg').classList.remove('on');dlgRes&&dlgRes(v);dlgRes=null}
+$('no').addEventListener('click',()=>closeDlg(null));
+$('yes').addEventListener('click',()=>closeDlg({checked:$('rs').checked}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('dlg').classList.contains('on'))closeDlg(null)});
 
 /* ---- Routing ---- */
-function curView(){
- const h=location.hash.slice(1);
- if(h==='start'||h==='home'||h==='done'||(h.startsWith('k-')&&byId(h.slice(2))&&st.sel.includes(h.slice(2))))return h;
- return st.view&&st.view!=='start'&&st.sel.length?st.view:'start';
+const VIEWS={trips:'v-trips',start:'v-start',home:'v-home',done:'v-done',lists:'v-lists'};
+function valid(v){
+ if(VIEWS[v])return true;
+ if(v.startsWith('k-'))return !!byId(v.slice(2))&&T().sel.includes(v.slice(2));
+ if(v.startsWith('l-'))return !!byId(v.slice(2));
+ if(v.startsWith('p-'))return !!prof(v);
+ return false;
 }
+function curView(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h&&valid(h))return h;
+ if(S.view&&valid(S.view))return S.view;
+ return T().sel.length&&T().name?'home':'start';
+}
+let navCount=0;
 function go(v){
- st.view=v;save();
+ if(!valid(v))v='home';
+ navCount++;S.view=v;save();
  if(location.hash!=='#'+v){try{location.hash=v}catch(e){}}
  show(v);
 }
+function goBack(){if(navCount>0&&history.length>1){navCount--;history.back()}else go('home')}
 function show(v){
- if(v.startsWith('k-')&&!byId(v.slice(2)))v='home';
  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
- const id=v.startsWith('k-')?'v-cat':'v-'+v;
+ const id=VIEWS[v]||(v.startsWith('k-')?'v-cat':v.startsWith('l-')?'v-ledit':'v-pedit');
  $(id).classList.add('on');
  scrollTo(0,0);
  render(v);
 }
-addEventListener('hashchange',()=>{const v=curView();if(v!==st.view){st.view=v;save()}show(v)});
+addEventListener('hashchange',()=>{const v=curView();S.view=v;save();show(v)});
 
-/* ---- Seiten zeichnen ---- */
-function render(v=st.view){
- if(v==='start')renderStart();
+/* ---- Seiten ---- */
+function render(v=S.view){
+ if(v==='trips')renderTrips();
+ else if(v==='start')renderStart();
  else if(v==='home')renderHome();
  else if(v==='done')renderDone();
- else renderCat(v.slice(2),false);
+ else if(v==='lists')renderLists();
+ else if(v.startsWith('k-'))renderCat(v.slice(2),false);
+ else if(v.startsWith('l-'))renderLEdit(v.slice(2));
+ else if(v.startsWith('p-'))renderPEdit(v);
 }
+
+function renderTrips(){
+ const ts=[...S.trips].sort((a,b)=>{const da=dayDiff(a.date),db=dayDiff(b.date);const ka=da==null?1e6:da<0?2e6-da:da,kb=db==null?1e6:db<0?2e6-db:db;return ka-kb||b.created-a.created});
+ $('tripsSub').textContent=S.trips.length===1?'1 Reise':S.trips.length+' Reisen';
+ $('tripList').innerHTML=ts.map(t=>{
+  const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,n=dayDiff(t.date);
+  const meta=[fmtDate(t.date),countdown(t.date)].filter(Boolean).join(' · ')||'Kein Datum';
+  return `<button class="trip ${t.id===S.cur?'cur':''} ${n!=null&&n<0?'past':''}" data-trip="${t.id}"><span class="tbadge">${esc(tname(t).charAt(0).toUpperCase())}</span><span><h3>${esc(tname(t))}</h3><p>${esc(meta)}</p><span class="tbar" style="display:block"><i style="width:${p}%"></i></span></span><span class="tpct">${p}%</span></button>`
+ }).join('');
+}
+
 function renderStart(){
- const key=a=>[...a].sort().join();
- $('profiles').innerHTML=PROFILES.map(([n,s],k)=>`<button class="pf" data-p="${k}" aria-pressed="${key(s)===key(st.sel)}">${n}</button>`).join('');
- $('chips').innerHTML=CATS.map(c=>`<button class="cc" style="--c:${c.c}" data-c="${c.id}" aria-pressed="${st.sel.includes(c.id)}">${ico(c.ic)}${esc(c.name)}</button>`).join('');
- const t=totals();
- $('startBtn').disabled=!st.sel.length;
- $('startHint').textContent=st.sel.length?`${st.sel.length} Kategorien · ${t.a} Sachen`:'Wähle mindestens eine Kategorie.';
+ const t=T(),key=a=>[...a].sort().join();
+ $('tn').value=t.name;$('td').value=t.date;
+ $('startTitle').textContent=t.name.trim()?t.name.trim():'Neue Reise';
+ $('profiles').innerHTML=S.lib.profiles.map(p=>`<button class="pf" data-p="${p.id}" aria-pressed="${key(p.cats.filter(byId))===key(t.sel)}">${esc(p.name)}</button>`).join('')+`<button class="pf add" id="addProfS">+ Reiseart</button>`;
+ $('chips').innerHTML=CATS().map(c=>`<button class="cc" style="--c:${c.c}" data-c="${c.id}" aria-pressed="${t.sel.includes(c.id)}">${ico(c.ic)}${esc(c.name)}</button>`).join('')+`<button class="pf add" id="addCatS">+ Liste</button>`;
+ const x=totals();
+ $('startBtn').disabled=!t.sel.length;
+ $('startHint').textContent=t.sel.length?`${t.sel.length} Listen · ${x.a} Sachen`:'Wähle mindestens eine Liste.';
+ $('delTrip').hidden=S.trips.length<2;
 }
+
 function renderHome(){
- const t=totals(),p=t.a?Math.round(t.d/t.a*100):0;
- $('tt').textContent=title();
- $('cd').textContent=countdown();
+ const t=T(),x=totals(),p=x.a?Math.round(x.d/x.a*100):0;
+ $('tt').textContent=tname(t)==='Ohne Ziel'?'Meine Reise':tname(t);
+ $('cd').textContent=countdown(t.date);
  $('bigRing').setAttribute('stroke-dasharray',`${p} 100`);
  $('pct').textContent=p+'%';
- $('left').innerHTML=t.a===t.d&&t.a?'<b>Alles</b> gepackt':`<b>${t.a-t.d}</b> von ${t.a} Sachen fehlen noch`;
+ $('left').innerHTML=x.a===x.d&&x.a?'<b>Alles</b> gepackt':`<b>${x.a-x.d}</b> von ${x.a} Sachen fehlen noch`;
  const cats=sel(),open=cats.filter(c=>openOf(c).length),fin=cats.filter(c=>!openOf(c).length);
  const tile=c=>{
   const l=live(c),o=openOf(c),pp=l.length?(l.length-o.length)/l.length*100:100,ok=!o.length;
-  return `<button class="tile ${ok?'ok':''}" style="--c:${c.c}" data-go="k-${c.id}"><span class="ring"><svg class="r" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" pathLength="100" stroke-dasharray="${pp} 100"/></svg>${ok?okIc:ico(c.ic)}</span><span class="tn">${esc(c.name)}</span><span class="ts">${ok?'Fertig':o.length+' offen'}</span></button>`;
+  return `<button class="tile ${ok?'ok':''}" style="--c:${c.c}" data-go="k-${c.id}"><span class="ring"><svg class="r" viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" pathLength="100" stroke-dasharray="${pp} 100"/></svg>${ok?okIc:ico(c.ic)}</span><span class="tn">${esc(c.name)}</span><span class="ts">${ok?(l.length?'Fertig':'Leer'):o.length+' offen'}</span></button>`;
  };
  $('tiles').innerHTML=open.map(tile).join('')+(fin.length?`<div class="gh" style="grid-column:1/-1">Fertig gepackt</div>`+fin.map(tile).join(''):'');
 }
+
+function nextOpen(id){const cats=sel(),k=cats.findIndex(x=>x.id===id);return [...cats.slice(k+1),...cats.slice(0,k)].find(c=>openOf(c).length)}
 function renderCat(id,anim){
- const c=byId(id);if(!c)return;
+ const c=byId(id);if(!c)return;const t=T();
  const before={};
  if(anim&&!reduced())document.querySelectorAll('#items li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect().top);
- const l=live(c),o=openOf(c),dn=l.filter(i=>st.done[i.id]),sk=c.items.filter(i=>st.skip[i.id]),ok=!o.length;
- document.getElementById('v-cat').style.setProperty('--c',c.c);
- $('ktop').innerHTML=`${ico(c.ic,'ic bgic')}<div class="in"><div class="nav"><button class="nb txt" data-go="home">${backIc}Übersicht</button><span class="sp"></span></div><div class="kh"><span class="badge">${ico(c.ic)}</span><div><h1>${esc(c.name)}</h1><p>${ok?'Alles eingepackt':o.length+' von '+l.length+' offen'}</p></div></div><div class="kbar"><i style="width:${l.length?(dn.length/l.length*100):100}%"></i></div></div>`;
+ const l=live(c),o=openOf(c),dn=l.filter(i=>t.done[i.id]),sk=c.items.filter(i=>t.skip[i.id]),ok=!o.length;
+ $('v-cat').style.setProperty('--c',c.c);
+ $('ktop').innerHTML=`${ico(c.ic,'ic bgic')}<div class="in"><div class="nav"><button class="nb" data-go="home">${backIc}Übersicht</button><span class="sp"></span><button class="nb" data-go="l-${c.id}">${penIc}Liste bearbeiten</button></div><div class="kh"><span class="badge">${ico(c.ic)}</span><div><h1>${esc(c.name)}</h1><p>${!l.length?'Noch keine Einträge':ok?'Alles eingepackt':o.length+' von '+l.length+' offen'}</p></div></div><div class="kbar"><i style="width:${l.length?(dn.length/l.length*100):0}%"></i></div></div>`;
  const li=(i,d)=>`<li data-i="${i.id}" class="${d?'d':''}"><button class="it" role="checkbox" aria-checked="${d}"><span class="box">${tick}</span><span class="t">${esc(i.t)}</span></button><button class="x" data-x="${i.id}" aria-label="${esc(i.t)} für diese Reise entfernen" title="Brauche ich nicht">${xIc}</button></li>`;
  const nxt=nextOpen(c.id);
- $('items').innerHTML=o.map(i=>li(i,false)).join('')+
+ $('items').innerHTML=!l.length?`<li class="empty">Diese Liste ist leer. Über „Liste bearbeiten“ fügst du Einträge hinzu.</li>`:
+  o.map(i=>li(i,false)).join('')+
   (ok?`<li class="cele"><b>Alles eingepackt!</b>${nxt?`<button class="btn pri" data-go="k-${nxt.id}">Weiter: ${esc(nxt.name)} ${fwdIc}</button>`:`<button class="btn pri" data-go="${allDone()?'done':'home'}">${allDone()?'Fertig!':'Zur Übersicht'}</button>`}</li>`:'')+
-  (dn.length?`<li class="sep"><span>Eingepackt (${dn.length})</span><button id="hide">${st.hide?'Anzeigen':'Ausblenden'}</button></li>`+(st.hide?'':dn.map(i=>li(i,true)).join('')):'');
- $('skipBox').innerHTML=sk.length?`<details class="skip"${st.openSkip===c.id?' open':''}><summary>Nicht dabei (${sk.length})</summary><ul>${sk.map(i=>`<li data-i="${i.id}"><span>${esc(i.t)}</span><button class="back" data-b="${i.id}">Wieder rein</button></li>`).join('')}</ul></details>`:'';
+  (dn.length?`<li class="sep"><span>Eingepackt (${dn.length})</span><button id="hide">${t.hide?'Anzeigen':'Ausblenden'}</button></li>`+(t.hide?'':dn.map(i=>li(i,true)).join('')):'');
+ $('skipBox').innerHTML=sk.length?`<details class="skip"${openSkip===c.id?' open':''}><summary>Nicht dabei (${sk.length})</summary><ul>${sk.map(i=>`<li data-i="${i.id}"><span>${esc(i.t)}</span><button class="back" data-b="${i.id}">Wieder rein</button></li>`).join('')}</ul></details>`:'';
  const cats=sel(),k=cats.findIndex(x=>x.id===id),pv=cats[k-1],nx=cats[k+1];
  $('pn').innerHTML=`<button data-go="${pv?'k-'+pv.id:''}" ${pv?'':'hidden'}>${backIc}<span><small>Zurück</small>${pv?esc(pv.name):''}</span></button><button data-go="${nx?'k-'+nx.id:''}" ${nx?'':'hidden'}><span><small>Weiter</small>${nx?esc(nx.name):''}</span>${fwdIc}</button>`;
  if(anim&&!reduced()){
@@ -375,11 +580,39 @@ function renderCat(id,anim){
   });
  }
 }
-function nextOpen(id){const cats=sel(),k=cats.findIndex(x=>x.id===id);return [...cats.slice(k+1),...cats.slice(0,k)].find(c=>openOf(c).length)}
+
 function renderDone(){
- const t=totals(),n=days();
- $('doneTxt').textContent=(st.name.trim()?`Gute Reise nach ${st.name.trim()}!`:'Gute Reise!')+(n>1?` Noch ${n} Tage.`:n===1?' Morgen geht’s los.':'');
- $('stats').innerHTML=`<span><b>${t.d}</b>Sachen</span><span><b>${sel().length}</b>Kategorien</span>`;
+ const t=T(),x=totals(),n=dayDiff(t.date);
+ $('doneTxt').textContent=(t.name.trim()?`Gute Reise nach ${t.name.trim()}!`:'Gute Reise!')+(n>1?` Noch ${n} Tage.`:n===1?' Morgen geht’s los.':'');
+ $('stats').innerHTML=`<span><b>${x.d}</b>Sachen</span><span><b>${sel().length}</b>Listen</span>`;
+}
+
+function renderLists(){
+ $('profList').innerHTML=S.lib.profiles.map(p=>{
+  const cs=p.cats.map(byId).filter(Boolean);
+  return `<li><button class="rw" data-go="${p.id}"><span><b>${esc(p.name)}</b><small>${cs.length} Listen</small><span class="dots">${cs.map(c=>`<i style="--c:${c.c}"></i>`).join('')}</span></span>${raw('<path d="M9 18l6-6-6-6"/>','ic chev')}</button></li>`
+ }).join('');
+ $('catList').innerHTML=CATS().map(c=>`<li><button class="rw" style="--c:${c.c}" data-go="l-${c.id}"><span class="badge">${ico(c.ic)}</span><span><b>${esc(c.name)}</b><small>${c.items.length} Einträge</small></span>${raw('<path d="M9 18l6-6-6-6"/>','ic chev')}</button></li>`).join('');
+}
+
+function renderLEdit(id,keepFocus){
+ const c=byId(id);if(!c)return;
+ $('v-ledit').style.setProperty('--c',c.c);
+ $('lhead').innerHTML=`${ico(c.ic,'ic bgic')}<div class="in"><div class="nav"><button class="nb" data-back>${backIc}Zurück</button><span class="sp"></span></div><div class="kh"><span class="badge">${ico(c.ic)}</span><div><h1 id="lhname">${esc(c.name)}</h1><p>Liste bearbeiten</p></div></div></div>`;
+ if(!keepFocus)$('lname').value=c.name;
+ $('lcol').innerHTML=COLORS.map(k=>`<button style="--s:${k}" data-col="${k}" aria-pressed="${k===c.c}" aria-label="Farbe ${k}"></button>`).join('');
+ $('lic').innerHTML=Object.keys(ICONS).map(k=>`<button data-ic="${k}" aria-pressed="${k===c.ic}" aria-label="Symbol ${k}">${ico(k)}</button>`).join('');
+ $('lcount').textContent=`Einträge (${c.items.length})`;
+ $('litems').innerHTML=c.items.map((i,k)=>`<li data-e="${esc(i.id)}"><input value="${esc(i.t)}" aria-label="Eintrag"><button class="mv" data-up ${k?'':'disabled style="opacity:.25"'} aria-label="Nach oben">${upIc}</button><button class="x" data-del aria-label="${esc(i.t)} löschen">${trashIc}</button></li>`).join('');
+ $('lprof').innerHTML=S.lib.profiles.map(p=>`<button class="cc" style="--c:var(--blue)" data-lp="${p.id}" aria-pressed="${p.cats.includes(c.id)}">${esc(p.name)}</button>`).join('')||'<span class="hint">Noch keine Reisearten.</span>';
+}
+
+function renderPEdit(id){
+ const p=prof(id);if(!p)return;
+ $('ptitle').textContent=p.name||'Reiseart';
+ $('pname').value=p.name;
+ $('pcount').textContent=`Listen (${p.cats.filter(byId).length})`;
+ $('pcats').innerHTML=CATS().map(c=>`<button class="cc" style="--c:${c.c}" data-pc="${c.id}" aria-pressed="${p.cats.includes(c.id)}">${ico(c.ic)}${esc(c.name)}</button>`).join('');
 }
 
 /* ---- Konfetti ---- */
@@ -399,49 +632,120 @@ function tickFx(){
  if(!raf)cx.clearRect(0,0,cv.width,cv.height);
 }
 
-/* ---- Bedienung ---- */
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&g.dataset.go)go(g.dataset.go)});
-$('startBtn').addEventListener('click',()=>{if(st.sel.length)go(allDone()?'done':'home')});
-$('profiles').addEventListener('click',e=>{const b=e.target.closest('.pf');if(!b)return;st.sel=[...PROFILES[b.dataset.p][1]];save();renderStart()});
+/* ---- Aktionen ---- */
+let openSkip=null;
+function newTrip(){const t=newTripObj();S.trips.push(t);S.cur=t.id;go('start')}
+function newCat(){const c={id:uid('x'),name:'Neue Liste',c:COLORS[(CATS().length*5)%COLORS.length],ic:'case',items:[]};CATS().push(c);T().sel.includes(c.id)||T().sel.push(c.id);go('l-'+c.id);setTimeout(()=>{$('lname').focus();$('lname').select()},50)}
+function newProf(){const p={id:'p-'+uid('x'),name:'Neue Reiseart',cats:[...BASE].filter(byId)};S.lib.profiles.push(p);go(p.id);setTimeout(()=>{$('pname').focus();$('pname').select()},50)}
+
+document.addEventListener('click',e=>{
+ if($('dlg').contains(e.target))return;
+ const b=e.target.closest('[data-back]');if(b){goBack();return}
+ const g=e.target.closest('[data-go]');if(g&&g.dataset.go)go(g.dataset.go);
+});
+$('newTrip').addEventListener('click',newTrip);
+$('newTrip2').addEventListener('click',newTrip);
+$('tripList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-trip]');if(!b)return;
+ S.cur=b.dataset.trip;const t=T();
+ go(!t.sel.length?'start':allDone()?'done':'home');
+});
+$('startBtn').addEventListener('click',()=>{if(T().sel.length)go(allDone()?'done':'home')});
+$('profiles').addEventListener('click',e=>{
+ if(e.target.closest('#addProfS')){newProf();return}
+ const b=e.target.closest('.pf');if(!b)return;const p=prof(b.dataset.p);
+ T().sel=CATS().map(c=>c.id).filter(id=>p.cats.includes(id));save();renderStart();
+});
 $('chips').addEventListener('click',e=>{
- const b=e.target.closest('.cc');if(!b)return;const id=b.dataset.c;
- st.sel=st.sel.includes(id)?st.sel.filter(x=>x!==id):CATS.map(c=>c.id).filter(x=>x===id||st.sel.includes(x));
+ if(e.target.closest('#addCatS')){newCat();return}
+ const b=e.target.closest('.cc');if(!b)return;const id=b.dataset.c,t=T();
+ t.sel=t.sel.includes(id)?t.sel.filter(x=>x!==id):CATS().map(c=>c.id).filter(x=>x===id||t.sel.includes(x));
  save();renderStart();
 });
-$('tn').addEventListener('input',e=>{st.name=e.target.value;save()});
-$('td').addEventListener('input',e=>{st.date=e.target.value;save()});
+$('tn').addEventListener('input',e=>{T().name=e.target.value;$('startTitle').textContent=e.target.value.trim()||'Neue Reise';save()});
+$('td').addEventListener('input',e=>{T().date=e.target.value;save()});
+$('delTrip').addEventListener('click',async()=>{
+ if(S.trips.length<2)return;
+ if(!await ask(`Reise „${tname(T())}“ löschen?`,'Löschen'))return;
+ S.trips=S.trips.filter(t=>t.id!==S.cur);S.cur=S.trips[0].id;go('trips');
+});
+$('resetA').addEventListener('click',async()=>{
+ const r=await ask('Alle Haken dieser Reise entfernen?','Zurücksetzen','Entfernte Einträge zurückholen');if(!r)return;
+ T().done={};if(r.checked)T().skip={};save();render();
+});
+
 $('v-cat').addEventListener('click',e=>{
- if(e.target.closest('#hide')){st.hide=!st.hide;save();renderCat(st.view.slice(2),false);return}
+ const t=T(),c=byId(S.view.slice(2));if(!c)return;
+ if(e.target.closest('#hide')){t.hide=!t.hide;save();renderCat(c.id,false);return}
  const li=e.target.closest('li[data-i]');if(!li)return;
- const id=li.dataset.i,c=byId(st.view.slice(2)),was=openOf(c).length,wasAll=allDone();
- if(e.target.closest('[data-b]')){delete st.skip[id];st.openSkip=c.id;save();renderCat(c.id,true);return}
- st.openSkip=null;
- if(e.target.closest('[data-x]'))st.skip[id]=1,delete st.done[id];
- else if(e.target.closest('.it')){if(st.done[id])delete st.done[id];else st.done[id]=1}
+ const id=li.dataset.i,was=openOf(c).length,wasAll=allDone();
+ if(e.target.closest('[data-b]')){delete t.skip[id];openSkip=c.id;save();renderCat(c.id,true);return}
+ openSkip=null;
+ if(e.target.closest('[data-x]')){t.skip[id]=1;delete t.done[id]}
+ else if(e.target.closest('.it')){if(t.done[id])delete t.done[id];else t.done[id]=1}
  else return;
  save();renderCat(c.id,true);
  if(was>0&&!openOf(c).length){
   const r=$('ktop').getBoundingClientRect();
   confetti(innerWidth/2,Math.max(80,r.bottom-40),c.c);
-  if(!wasAll&&allDone())setTimeout(()=>{if(st.view==='k-'+c.id){go('done');confetti(innerWidth/2,innerHeight*.35,'#ffd23f',160)}},1300);
+  if(!wasAll&&allDone())setTimeout(()=>{if(S.view==='k-'+c.id){go('done');confetti(innerWidth/2,innerHeight*.35,'#ffd23f',160)}},1300);
  }
 });
-let afterReset='';
-function askReset(next){afterReset=next;$('dlg').classList.add('on');$('no').focus()}
-$('resetA').addEventListener('click',()=>askReset(''));
-$('resetB').addEventListener('click',()=>askReset('start'));
-$('no').addEventListener('click',()=>$('dlg').classList.remove('on'));
-$('yes').addEventListener('click',()=>{st.done={};if($('rs').checked)st.skip={};$('dlg').classList.remove('on');save();if(afterReset)go(afterReset);else render()});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
 
-addEventListener('claude:export',e=>e.detail.setRows('body',sel().flatMap(c=>c.items.map(i=>({Kategorie:c.name,Sache:i.t,Status:st.skip[i.id]?'nicht dabei':st.done[i.id]?'eingepackt':'offen'})))));
+$('newCat').addEventListener('click',newCat);
+$('newProf').addEventListener('click',newProf);
 
-const start=d=>{
- st=load(d);
- $('tn').value=st.name;$('td').value=st.date;
- const v=curView();st.view=v;show(v);
-};
-window.claude?.hot?.snapshot?.(()=>st);
+/* Liste bearbeiten */
+const LC=()=>byId(S.view.slice(2));
+$('lname').addEventListener('input',e=>{const c=LC();if(!c)return;c.name=e.target.value;$('lhname').textContent=c.name||'Ohne Namen';save()});
+$('lname').addEventListener('change',e=>{const c=LC();if(c&&!c.name.trim()){c.name='Neue Liste';e.target.value=c.name;$('lhname').textContent=c.name;save()}});
+$('lcol').addEventListener('click',e=>{const b=e.target.closest('[data-col]'),c=LC();if(!b||!c)return;c.c=b.dataset.col;save();renderLEdit(c.id,true)});
+$('lic').addEventListener('click',e=>{const b=e.target.closest('[data-ic]'),c=LC();if(!b||!c)return;c.ic=b.dataset.ic;save();renderLEdit(c.id,true)});
+$('litems').addEventListener('input',e=>{const li=e.target.closest('li[data-e]'),c=LC();if(!li||!c)return;const it=c.items.find(i=>i.id===li.dataset.e);if(it){it.t=e.target.value;save()}});
+$('litems').addEventListener('change',e=>{const li=e.target.closest('li[data-e]'),c=LC();if(!li||!c)return;const it=c.items.find(i=>i.id===li.dataset.e);if(it&&!it.t.trim()){c.items=c.items.filter(i=>i!==it);save();renderLEdit(c.id,true)}});
+$('litems').addEventListener('click',e=>{
+ const li=e.target.closest('li[data-e]'),c=LC();if(!li||!c)return;
+ const k=c.items.findIndex(i=>i.id===li.dataset.e);if(k<0)return;
+ if(e.target.closest('[data-del]')){c.items.splice(k,1);save();renderLEdit(c.id,true)}
+ else if(e.target.closest('[data-up]')&&k>0){[c.items[k-1],c.items[k]]=[c.items[k],c.items[k-1]];save();renderLEdit(c.id,true)}
+});
+$('newItemF').addEventListener('submit',e=>{
+ e.preventDefault();const c=LC(),v=$('newItem').value.trim();if(!c||!v)return;
+ c.items.push({id:c.id+'/'+uid('i'),t:v});$('newItem').value='';save();renderLEdit(c.id,true);$('newItem').focus();
+ $('litems').lastElementChild?.scrollIntoView({block:'nearest'});
+});
+$('lprof').addEventListener('click',e=>{
+ const b=e.target.closest('[data-lp]'),c=LC();if(!b||!c)return;const p=prof(b.dataset.lp);
+ p.cats=p.cats.includes(c.id)?p.cats.filter(x=>x!==c.id):[...p.cats,c.id];save();renderLEdit(c.id,true);
+});
+$('delCat').addEventListener('click',async()=>{
+ const c=LC();if(!c)return;
+ if(!await ask(`Liste „${c.name}“ mit ${c.items.length} Einträgen löschen? Sie verschwindet aus allen Reisen.`,'Löschen'))return;
+ S.lib.cats=CATS().filter(x=>x!==c);
+ S.lib.profiles.forEach(p=>p.cats=p.cats.filter(x=>x!==c.id));
+ S.trips.forEach(t=>t.sel=t.sel.filter(x=>x!==c.id));
+ save();go('lists');
+});
+
+/* Reiseart bearbeiten */
+const PC=()=>prof(S.view);
+$('pname').addEventListener('input',e=>{const p=PC();if(!p)return;p.name=e.target.value;$('ptitle').textContent=p.name||'Reiseart';save()});
+$('pname').addEventListener('change',e=>{const p=PC();if(p&&!p.name.trim()){p.name='Neue Reiseart';e.target.value=p.name;$('ptitle').textContent=p.name;save()}});
+$('pcats').addEventListener('click',e=>{
+ const b=e.target.closest('[data-pc]'),p=PC();if(!b||!p)return;const id=b.dataset.pc;
+ p.cats=p.cats.includes(id)?p.cats.filter(x=>x!==id):CATS().map(c=>c.id).filter(x=>x===id||p.cats.includes(x));
+ save();renderPEdit(p.id);
+});
+$('delProf').addEventListener('click',async()=>{
+ const p=PC();if(!p)return;
+ if(!await ask(`Reiseart „${p.name}“ löschen? Deine Listen bleiben erhalten.`,'Löschen'))return;
+ S.lib.profiles=S.lib.profiles.filter(x=>x!==p);save();go('lists');
+});
+
+addEventListener('claude:export',e=>e.detail.setRows('body',sel().flatMap(c=>c.items.map(i=>({Kategorie:c.name,Sache:i.t,Status:T().skip[i.id]?'nicht dabei':T().done[i.id]?'eingepackt':'offen'})))));
+
+const start=d=>{S=load(d);save();const v=curView();S.view=v;show(v)};
+window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
