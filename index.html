@@ -121,9 +121,40 @@ button.tcard:active{transform:scale(.97);transition:none}
 .tcard .pg>div{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
 .tcard .pg i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s var(--ease)}
 .flyw{list-style:none;padding:0}
-/* Einführung */
-#onb{position:fixed;inset:0;z-index:85;background:var(--bg);overflow-y:auto;display:none;padding:calc(env(safe-area-inset-top) + 22px) 0 calc(env(safe-area-inset-bottom) + 110px)}
-#onb.on{display:block}
+/* Einführung (interaktiv) */
+#onb{position:fixed;inset:0;z-index:85;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#onb.on{display:flex}
+.obtop{display:flex;justify-content:flex-end;height:44px;padding:0 8px}
+.obs{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.obs::-webkit-scrollbar{display:none}
+.obp{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px 10px;text-align:center;overflow-y:auto}
+.obp h2{margin:26px 0 6px;font-size:28px;line-height:34px;font-weight:800;letter-spacing:.36px}
+.obp>p{margin:0;font-size:17px;color:var(--sec);max-width:30ch}
+.obp .ok{height:24px;margin-top:12px;color:var(--green);font-weight:600;font-size:15px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
+.obp .ok.on{opacity:1;transform:none}
+.demo{width:100%;max-width:380px;text-align:left;position:relative}
+.demo .items{margin:0}
+.demo .tcard{width:100%;margin:0}
+.demo .tcard .em{cursor:pointer;pointer-events:auto}
+.odots{display:flex;gap:7px;justify-content:center;margin:6px 0 14px}
+.odots i{width:7px;height:7px;border-radius:9px;background:var(--ter);transition:width .35s var(--ease),background-color .3s}
+.odots i.on{width:20px;background:var(--tint)}
+.demo .obicon{margin:0 auto}
+.obbtn{display:flex;justify-content:center;padding:0 32px}
+.obbtn .fbtn{max-width:376px}
+.thint{position:absolute;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--tint) 22%,transparent);border:2px solid color-mix(in srgb,var(--tint) 60%,transparent);pointer-events:none;animation:thint 1.6s ease-out infinite;z-index:3}
+@keyframes thint{0%{transform:scale(.5);opacity:0}25%{opacity:1;transform:scale(1)}55%{transform:scale(.82)}100%{transform:scale(1.35);opacity:0}}
+.demo .cell.swh{animation:swh 2.6s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes swh{0%,18%{transform:none}42%,62%{transform:translateX(-96px)}86%,100%{transform:none}}
+.demo li.lift>.cell{transform:scale(1.04);box-shadow:0 14px 30px rgba(0,0,0,.2);border-radius:12px;position:relative;z-index:2;transition:transform .35s var(--ease),box-shadow .35s}
+.demo .dmenu{margin:10px 0 0 16px;width:230px}
+.demo .dmenu.ctxm{position:relative}
+.hold{position:absolute;right:16px;top:50%;margin-top:-15px;width:30px;height:30px;pointer-events:none}
+.hold circle{fill:none;stroke:var(--tint);stroke-width:3;stroke-dasharray:0 100;transform:rotate(-90deg);transform-origin:center}
+.demo li.press .hold circle{stroke-dasharray:100 100;transition:stroke-dasharray .45s linear}
+.obicon{width:110px;height:110px;border-radius:26px;background:linear-gradient(150deg,#5c74ff,#2340d6);display:grid;place-items:center;box-shadow:0 18px 40px rgba(35,64,214,.35)}
+.obicon svg{width:76px;height:auto}
+.obp.cur .obicon{animation:appi .9s cubic-bezier(.34,1.56,.64,1) both}
 .ob{max-width:440px;margin:0 auto;padding:0 32px}
 .ob .appi{width:78px;height:78px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(150deg,#5c74ff,#2340d6);display:grid;place-items:center;box-shadow:0 14px 30px rgba(35,64,214,.35);animation:appi .9s cubic-bezier(.34,1.56,.64,1) both}
 .ob .appi svg{width:54px;height:auto}
@@ -1427,25 +1458,83 @@ $('delProf').onclick=async()=>{
 
 /* ---------- Einführung beim ersten Start ---------- */
 function showOnb(){
- const F=[
-  ['#007aff','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>','Countdown bis zur Abfahrt','Jede Reise bekommt Emoji, Farbe und einen Live-Countdown auf die Sekunde.'],
-  ['#ff9500','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>','Packen mit Listen','Hak ab, was im Koffer ist. Erledigtes rutscht nach unten, offene Sachen bleiben oben.'],
-  ['#af52de','<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v8M14 11.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 8-7 8-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.6L8 15"/>','Wischen und gedrückt halten','Nach links wischen für „Nicht dabei“, gedrückt halten für Menge, Umbenennen und mehr.'],
-  ['#5856d6','<path d="M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17"/><path d="M8.5 13l2 2 4-4.5"/>','Vor der Abfahrt','Herd aus, Fenster zu, Müll raus: eine eigene Checkliste für jede Reise.']
+ const O=$('onb'),SUIT=`<svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/><path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="160" r="8" fill="#1c1c1e"/><circle cx="124" cy="160" r="8" fill="#1c1c1e"/></svg>`;
+ const row=(t,cls='',act='Nicht dabei')=>`<li class="${cls}"><div class="act">${act}</div><button class="cell"><span class="cb"><i></i></span><span class="tx"><b><span class="st">${t}</span></b></span></button></li>`;
+ const dep=new Date(Date.now()+12*864e5+5*36e5+27*6e4);
+ const P=[
+  ['','Willkommen bei<br><span style="color:var(--tint)">Urlaub-Check</span>','Wisch durch und probier alles direkt aus.',`<div class="obicon">${SUIT}</div>`],
+  ['cd','Live-Countdown','Jede Reise zählt bis zur Abfahrt runter. Tippe aufs Emoji.',`<button class="tcard" style="--c:#5856d6" id="dmCard" type="button"><span class="em" id="dmEm">🏖️</span><span class="lb">12 von 40 fehlen noch</span><h2>Mallorca</h2><span class="dt">in 12 Tagen</span><div class="cdb" id="dmCd">${['Tage','Std','Min','Sek'].map(l=>`<span><b>0</b><i>${l}</i></span>`).join('')}</div><span class="pg"><div><i style="width:70%"></i></div><span>70 %</span></span></button>`],
+  ['tick','Abhaken','Tippe auf eine Sache. Eingepacktes rutscht nach unten.',`<ul class="items" id="dmTick" style="--c:#ff9500">${row('Reisepass')}${row('Sonnenbrille')}${row('Ladekabel')}${row('Badehose')}</ul>`],
+  ['swipe','Brauchst du nicht?','Wische eine Sache nach links.',`<ul class="items" id="dmSwipe" style="--c:#32ade6">${row('Regenschirm','swp')}${row('Sonnencreme')}</ul>`],
+  ['hold','Mehr Optionen','Halte eine Sache gedrückt.',`<ul class="items" id="dmHold" style="--c:#af52de">${row('T-Shirts')}</ul>`],
+  ['todo','Vor der Abfahrt','Eine eigene Checkliste: Herd aus, Fenster zu.',`<ul class="items" id="dmTodo" style="--c:var(--k)">${['Herd aus','Fenster schließen','Müll rausbringen'].map(t=>`<li><button class="cell"><span class="tb">${TICK}</span><span class="tx"><b><span class="st">${t}</span></b></span></button></li>`).join('')}</ul>`],
+  ['go','Bereit?',S.trips.length?'Viel Spaß beim Packen!':'Leg deine erste Reise an.',`<div class="obicon">${SUIT}</div>`]
  ];
- const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
- $('onb').innerHTML=`<div class="ob"><div class="appi"><svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/><path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="160" r="8" fill="#1c1c1e"/><circle cx="124" cy="160" r="8" fill="#1c1c1e"/></svg></div>
-  <h1 id="obT">Willkommen bei<br><span>Urlaub-Check</span></h1>
-  ${F.map((f,i)=>`<div class="fr" style="--c:${f[0]};animation-delay:${.3+i*.12}s"><span class="fi"><svg class="ic" viewBox="0 0 24 24">${f[1]}</svg></span><div><b>${f[2]}</b><span>${f[3]}</span></div></div>`).join('')}
-  ${ios&&!standalone?`<div class="tip" style="animation-delay:.8s"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg><span>Tipp: In Safari auf <b style="color:var(--label);font-weight:600">Teilen → Zum Home-Bildschirm</b> tippen, dann startet die App wie eine echte App.</span></div>`:''}
- </div><div class="obf"><button class="fbtn" id="obGo">${S.trips.length?'Fertig':'Erste Reise planen'}</button></div>`;
- const O=$('onb');O.scrollTop=0;O.classList.add('on');
- if(!reduced())O.animate([{opacity:0},{opacity:1}],{duration:250});
- $('obGo').onclick=()=>{
-  S.onb=1;save();
+ O.innerHTML=`<div class="obtop"><button class="nbtn" id="obSkip">Überspringen</button></div>
+  <div class="obs" id="obs">${P.map((p,i)=>`<section class="obp${i?'':' cur'}" data-k="${p[0]}"><div class="demo">${p[3]}</div><h2>${p[1]}</h2><p>${p[2]}</p><div class="ok" aria-live="polite"></div></section>`).join('')}</div>
+  <div class="odots" id="obDots">${P.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+  <div class="obbtn"><button class="fbtn" id="obGo">Weiter</button></div>`;
+ O.classList.add('on');if(!reduced())O.animate([{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{duration:400,easing:EASE});
+ const obs=$('obs'),pages=[...obs.children],last=P.length-1;let cur=0;
+ const okMsg=(k,txt)=>{const o=pages[k].querySelector('.ok');o.textContent=txt;o.classList.add('on')};
+ const setCur=i=>{if(i===cur)return;cur=i;pages.forEach((p,j)=>p.classList.toggle('cur',j===i));$('obDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i));$('obGo').textContent=i===last?(S.trips.length?'Fertig':'Erste Reise planen'):'Weiter';$('obSkip').style.visibility=i===last?'hidden':''};
+ obs.addEventListener('scroll',()=>setCur(Math.round(obs.scrollLeft/obs.clientWidth)),{passive:true});
+ const finish=()=>{
+  S.onb=1;save();clearInterval(cdT);
   const fin=()=>{O.classList.remove('on');O.innerHTML='';O.getAnimations().forEach(a=>a.cancel());if(!S.trips.length){if(S.tab!=='trips'){S.tab='trips';show('none')}setTimeout(()=>newTrip(),80)}};
   if(reduced())fin();else O.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:450,easing:EASE,fill:'forwards'}).finished.then(fin);
  };
+ $('obGo').onclick=()=>{if(cur===last)finish();else obs.scrollTo({left:(cur+1)*obs.clientWidth,behavior:reduced()?'auto':'smooth'})};
+ $('obSkip').onclick=finish;
+ const hint=(li)=>{const h=document.createElement('span');h.className='thint';h.style.left='5px';h.style.top=(li.offsetTop+li.offsetHeight/2-23)+'px';li.closest('.demo').append(h);return h};
+
+ // 1 Countdown
+ const cdT=setInterval(()=>{const el=$('dmCd');if(!el)return;const ms=Math.max(0,dep-Date.now()),v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
+  el.querySelectorAll('b').forEach((b,i)=>{const x=i?two(v[i]):String(v[i]);if(b.textContent!==x){b.textContent=x;if(!reduced()){b.classList.remove('tk');void b.offsetWidth;b.classList.add('tk')}}})},1000);
+ const EMS=['🏖️','⛷️','🏙️','🏕️','⛵','🚲','🏝️'];let ei=0;
+ $('dmCard').onclick=()=>{ei=(ei+1)%EMS.length;const e=$('dmEm');e.textContent=EMS[ei];e.animate([{transform:'rotate(12deg) scale(.6)'},{transform:'rotate(-6deg) scale(1.15)'},{transform:'rotate(12deg)'}],{duration:450,easing:EASE});okMsg(1,'✓ Jede Reise bekommt ihr eigenes Symbol')};
+
+ // 2 Abhaken
+ const T2=$('dmTick');let h2=null;setTimeout(()=>{h2=hint(T2.children[0])},50);
+ T2.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;h2?.remove();h2=null;
+  const d=!li.classList.contains('d');li.classList.toggle('d',d);li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
+  const items=[...T2.children],before=new Map(items.map(x=>[x,x.getBoundingClientRect().top]));
+  const open=items.filter(x=>!x.classList.contains('d')),done=items.filter(x=>x.classList.contains('d')&&x!==li);
+  [...open,...(d?[]:[]),...done,...(d?[li]:[])].forEach(x=>T2.append(x));if(!d)T2.prepend(li);
+  if(!reduced())[...T2.children].forEach(x=>{const dy=before.get(x)-x.getBoundingClientRect().top;if(dy)x.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:EASE})});
+  const n=T2.querySelectorAll('li.d').length;
+  if(n===T2.children.length){okMsg(2,'✓ Alles eingepackt!');const r=T2.getBoundingClientRect();confetti(r.left+r.width/2,r.top+20,'#ff9500',60)}else if(n)okMsg(2,`✓ ${n} von ${T2.children.length} eingepackt`)});
+
+ // 3 Wischen
+ (()=>{const U=$('dmSwipe'),li=U.children[0],cell=li.querySelector('.cell');cell.classList.add('swh');cell.style.touchAction='pan-y';
+  let sx=0,dx=0,on=false,open=false;
+  cell.addEventListener('pointerdown',e=>{cell.classList.remove('swh');sx=e.clientX;dx=0;on=true;cell.style.transition='none';cell.setPointerCapture?.(e.pointerId)});
+  cell.addEventListener('pointermove',e=>{if(!on)return;dx=Math.min(0,(open?-110:0)+e.clientX-sx);cell.style.transform=`translateX(${dx}px)`});
+  const up=()=>{if(!on)return;on=false;cell.style.transition='';
+   if(dx<-160)gone();else if(dx<-50){cell.style.transform='translateX(-110px)';open=true}else{cell.style.transform='';open=false}};
+  cell.addEventListener('pointerup',up);cell.addEventListener('pointercancel',up);
+  li.querySelector('.act').addEventListener('click',gone);
+  function gone(){cell.style.transform=`translateX(-${li.offsetWidth}px)`;okMsg(3,'✓ Weg damit, nur für diese Reise');
+   setTimeout(()=>li.animate([{height:li.offsetHeight+'px'},{height:'0px'}],{duration:320,easing:EASE,fill:'forwards'}).finished.then(()=>{
+    setTimeout(()=>{li.getAnimations().forEach(a=>a.cancel());cell.style.transform='';open=false;cell.classList.add('swh');li.animate([{opacity:0},{opacity:1}],{duration:300})},1400)}),180)}
+ })();
+
+ // 4 Gedrückt halten
+ (()=>{const U=$('dmHold'),li=U.children[0],cell=li.querySelector('.cell');cell.style.touchAction='pan-y';
+  cell.insertAdjacentHTML('beforeend','<svg class="hold" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/></svg>');
+  let t=0,menu=null;
+  const close=()=>{li.classList.remove('lift');menu?.remove();menu=null};
+  cell.addEventListener('pointerdown',()=>{if(menu){close();return}li.classList.add('press');t=setTimeout(()=>{li.classList.remove('press');li.classList.add('lift');
+   menu=document.createElement('div');menu.className='ctxm dmenu';
+   menu.innerHTML=[['Einpacken','check'],['Menge festlegen','num'],['Umbenennen','pen'],['Nicht dabei','hide']].map(([x,ic],k)=>`<button class="${k===3?'red':''}"><span>${x}</span><svg class="ic" viewBox="0 0 24 24">${MI[ic]}</svg></button>`).join('');
+   U.after(menu);menu.onclick=()=>{close();okMsg(4,'✓ Klappt überall in deinen Listen')};okMsg(4,'✓ Genau so! Wähle eine Option')},450)});
+  for(const k of['pointerup','pointercancel','pointerleave'])cell.addEventListener(k,()=>{clearTimeout(t);li.classList.remove('press')});
+  cell.addEventListener('contextmenu',e=>e.preventDefault());
+ })();
+
+ // 5 Checkliste
+ $('dmTodo').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;li.classList.toggle('d');li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
+  const n=$('dmTodo').querySelectorAll('li.d').length;if(n===3){okMsg(5,'✓ Bereit zur Abfahrt!');toast('🔑','Alles erledigt!','So sieht das dann aus.')}else if(n)okMsg(5,`✓ ${n} von 3 erledigt`)});
 }
 const start=d=>{S=load(d);cleanStacks();show('none');updBadge();
  if(!S.onb){if(S.trips.length){S.onb=1;save()}else setTimeout(showOnb,150)}
