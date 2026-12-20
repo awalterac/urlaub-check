@@ -873,7 +873,15 @@ function milestones(){
 function skipItem(li){
  const t=T(),c=byId(top().slice(2)),id=li.dataset.i;if(!c)return;
  t.skip[id]=1;delete t.done[id];save();
- li.animate([{height:li.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:reduced()?0:300,easing:EASE}).finished.then(()=>renderCat(c.id,true));
+ if(li.dataset.gone)return;li.dataset.gone=1;
+ const h=li.offsetHeight,rest=[...li.parentElement.children].filter(x=>x!==li&&x.compareDocumentPosition(li)&Node.DOCUMENT_POSITION_PRECEDING);
+ if(reduced()){renderCat(c.id,false);return}
+ // Zeile zusammenklappen, nachfolgende Zeilen gleiten mit, dann ohne Sprung neu zeichnen
+ li.style.height=h+'px';li.style.overflow='hidden';
+ li.animate([{height:h+'px'},{height:'0px'}],{duration:320,easing:EASE,fill:'forwards'}).finished.then(()=>{
+  const el=$('v-cat'),st=el.scrollTop;renderCat(c.id,false);el.scrollTop=st;
+  const sk=$('catMore').querySelector('.skipl');if(sk)sk.lastElementChild?.animate([{opacity:0},{opacity:1}],{duration:250});
+ });
 }
 (()=>{
  let li=null,cell=null,sx=0,sy=0,dx=0,mode='',base=0,openLi=null,suppress=false;
@@ -928,18 +936,22 @@ $('litems').addEventListener('click',e=>{
  const k=c.items.findIndex(i=>i.id===li.dataset.e);if(k<0)return;
  if(e.target.closest('[data-del]')){
   c.items.splice(k,1);save();
-  li.animate([{height:li.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:reduced()?0:260,easing:EASE}).finished.then(()=>renderLEdit(c.id));
+  li.animate([{height:li.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:reduced()?0:260,easing:EASE,fill:'forwards'}).finished.then(()=>renderLEdit(c.id));
  }else if(e.target.closest('[data-up]')&&k>0){
   [c.items[k-1],c.items[k]]=[c.items[k],c.items[k-1]];save();
   const h=li.offsetHeight;renderLEdit(c.id);
   if(!reduced()){const r=$('litems').children;r[k-1].animate([{transform:`translateY(${h}px)`},{transform:'none'}],{duration:320,easing:EASE});r[k].animate([{transform:`translateY(${-h}px)`},{transform:'none'}],{duration:320,easing:EASE})}
  }
 });
-$('litems').addEventListener('submit',e=>{
- e.preventDefault();const c=LC(),v=$('newItem').value.trim();if(!c||!v)return;
- c.items.push({id:c.id+'/'+uid('i'),t:v});save();renderLEdit(c.id);$('newItem').focus();
+function addItem(refocus){
+ const c=LC(),inp=$('newItem'),v=inp?.value.trim();if(!c||!v)return;
+ inp.value='';c.items.push({id:c.id+'/'+uid('i'),t:v});save();renderLEdit(c.id);
+ if(refocus)$('newItem').focus();
  const r=$('litems').children;r[r.length-2]?.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:260,easing:EASE});
-});
+}
+$('litems').addEventListener('submit',e=>{e.preventDefault();addItem(true)});
+// Tastatur geschlossen oder woanders hingetippt: Text trotzdem übernehmen
+$('litems').addEventListener('focusout',e=>{if(e.target.id==='newItem')addItem(false)});
 $('lprof').addEventListener('click',e=>{const b=e.target.closest('[data-lp]'),c=LC();if(!b||!c)return;const p=prof(b.dataset.lp);
  p.cats=p.cats.includes(c.id)?p.cats.filter(x=>x!==c.id):[...p.cats,c.id];save();renderLEdit(c.id)});
 $('delCat').onclick=async()=>{
