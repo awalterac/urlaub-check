@@ -907,7 +907,10 @@ function renderStart(){
 function renderNew(){
  if(!draft)return;
  if(!$('newForm').contains(document.activeElement))$('newForm').innerHTML=tripForm(draft);
- $('newProfiles').innerHTML=S.lib.profiles.map(p=>`<li><button class="cell" data-np="${p.id}"><span class="tx"><b>${esc(p.name)}</b></span>${draft.prof===p.id?check:''}</button></li>`).join('');
+ const lnames=ids=>ids.map(byId).filter(Boolean).map(c=>c.name).join(', ');
+ const noneOn=!draft.prof&&!draft.from;
+ $('newProfiles').innerHTML=`<li><button class="cell" data-np=""><span class="tx"><b>Ohne Reiseart</b><small>${esc(lnames(BASE))}</small></span>${noneOn?check:''}</button></li>`+
+  S.lib.profiles.map(p=>`<li><button class="cell" data-np="${p.id}"><span class="tx"><b>${esc(p.name)}</b><small>${esc(lnames(p.cats))||'Keine Listen'}</small></span>${draft.prof===p.id?check:''}</button></li>`).join('');
  $('fromBox').innerHTML=S.trips.length?`<div class="sh">Wie eine frühere Reise</div><ul class="grp">${S.trips.map(t=>`<li><button class="cell" data-from="${t.id}" style="--c:${t.color};--sx:68px"><span class="emb">${esc(t.emoji)}</span><span class="tx"><b>${esc(tname(t))}</b><small>${selOf(t).length} Listen${Object.keys(t.skip).length?` · ${Object.keys(t.skip).length} nicht dabei`:''}</small></span>${draft.from===t.id?check:''}</button></li>`).join('')}</ul><div class="sf">Übernimmt Listen, Mengen und „Nicht dabei“. Haken werden nicht übernommen.</div>`:'';
  $('addTrip').disabled=!draft.name.trim();
 }
@@ -1146,8 +1149,8 @@ $('fromBox').addEventListener('click',e=>{const b=e.target.closest('[data-from]'
  draft.from=draft.from===id?null:id;if(draft.from){draft.prof=null;if(draft.autoEm&&f){draft.emoji=f.emoji;draft.color=f.color}}
  const pv=$('newForm').querySelector('.tprev');if(pv){pv.textContent=draft.emoji;pv.style.setProperty('--c',draft.color)}
  renderNew()});
-$('newProfiles').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b||!draft)return;const id=b.dataset.np;
- draft.prof=draft.prof===id?null:id;if(draft.prof)draft.from=null;coachEv('profile');
+$('newProfiles').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b||!draft)return;const id=b.dataset.np;if(!id&&draft.autoEm){draft.emoji='🧳';draft.color='#007aff'}
+ draft.prof=id||null;if(!id)draft.from=null;if(draft.prof)draft.from=null;coachEv('profile');
  if(draft.prof&&draft.autoEm&&PEM[id]){draft.emoji=PEM[id];draft.color=PCOL[id]||draft.color}
  const pv=$('newForm').querySelector('.tprev');if(pv){pv.textContent=draft.emoji;pv.style.setProperty('--c',draft.color)}
  $('newForm').querySelectorAll('[data-em]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.em===draft.emoji));
@@ -1498,6 +1501,12 @@ function showOnb(){
  $('obGo').onclick=()=>close(true);$('obSkip').onclick=()=>close(false);
 }
 
+/* iOS schiebt beim Tippen die ganze Seite hoch; wir halten sie oben, die Seiten scrollen selbst */
+function keepTop(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0}}
+window.visualViewport?.addEventListener('scroll',keepTop);window.visualViewport?.addEventListener('resize',keepTop);
+addEventListener('scroll',keepTop,{passive:true});
+document.addEventListener('focusin',e=>{if(e.target.matches('input')){setTimeout(keepTop,60);setTimeout(keepTop,400)}});
+
 /* ---------- Geführte Tour durch die echte App ---------- */
 const coach={i:-1,steps:null,raf:0};
 const qn=sel=>$('newForm')?.querySelector(sel);
@@ -1505,15 +1514,17 @@ function coachSteps(){return [
  {title:'Wohin geht’s?',text:'Gib deiner Reise einen Namen, zum Beispiel dein Ziel.',target:()=>qn('[data-f=name]')?.closest('.cell'),btn:'Weiter',ok:()=>!!draft?.name.trim(),on:{name:()=>coachBtn()},enter:()=>setTimeout(()=>qn('[data-f=name]')?.focus(),400)},
  {title:'Wann geht’s los?',text:'Mit Datum und Uhrzeit läuft dein Countdown auf die Sekunde. Geht auch später.',target:()=>qn('[data-f=date]')?.closest('.grp'),btn:'Weiter',enter:()=>document.activeElement?.blur()},
  {title:'Such dir ein Symbol aus',text:'Darunter wählst du die Farbe. Daraus wird deine Reise-Karte.',target:()=>qn('.emos'),btn:'Weiter'},
- {title:'Was für eine Reise?',text:'Die Reiseart wählt passende Packlisten aus. Tippe auf eine.',target:()=>$('newProfiles'),btn:'Ohne Reiseart',on:{profile:()=>600}},
+ {title:'Was für eine Reise?',text:'Jede Reiseart bringt passende Packlisten mit: Skiurlaub die Ski-Liste, Camping die Zelt-Liste. Darunter steht, welche Listen dabei sind. „Ohne Reiseart“ nimmt nur die Grundlisten.',target:()=>$('newProfiles'),btn:'Weiter',on:{profile:()=>900}},
  {title:'Alles bereit',text:'Tippe auf „Hinzufügen“.',target:()=>$('addTrip'),r:10,pad:4,on:{added:()=>900}},
  {title:'Deine Reise',text:'Hier läuft der Countdown, und der Balken zeigt, wie viel schon gepackt ist.',target:()=>$('homeBody').querySelector('.tcard'),btn:'Weiter',r:24},
- {title:'Deine Packlisten',text:'Jede Kachel ist eine Liste. Die Zahl zeigt, was noch fehlt. Tippe auf eine.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
+ {title:'Deine Packlisten',text:'Jede Kachel ist eine Liste aus deiner Reiseart. Die Zahl zeigt, was noch fehlt. Tippe auf eine.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
  {title:'Abhaken',text:'Tippe auf eine Sache, sobald sie im Koffer ist.',target:()=>$('items').querySelector('li[data-i]'),on:{tick:()=>1000}},
  {title:'Brauchst du nicht?',text:'Wische eine Sache nach links. Mit „Rückgängig“ holst du sie zurück.',target:()=>$('items').querySelector('li[data-i]'),btn:'Überspringen',on:{skip:()=>1000}},
  {title:'Mehr Optionen',text:'Halte eine Sache gedrückt, zum Beispiel für die Menge.',target:()=>$('items').querySelector('li[data-i]'),btn:'Überspringen',on:{ctx:()=>{coach.hold=1},ctxClose:()=>coach.hold&&500}},
  {title:'Zurück zur Übersicht',text:'Tippe oben links auf „Packen“.',target:()=>$('v-cat').querySelector('.bk'),r:10,pad:2,on:{view:v=>v==='home'&&400}},
  {title:'Vor der Abfahrt',text:'Deine Checkliste für Herd, Fenster und Müll. Sie zählt nicht zum Packen.',target:()=>$('homeBody').querySelector('.todoc'),btn:'Weiter',enter:()=>{const t=$('homeBody').querySelector('.todoc');t&&t.scrollIntoView({block:'center',behavior:'smooth'})}},
+ {title:'Reise bearbeiten',text:'Hier änderst du Name, Datum, Symbol und welche Listen zu dieser Reise gehören.',target:()=>$('v-home').querySelector('[data-act=editTrip]'),r:10,pad:2,btn:'Weiter',enter:()=>$('v-home').scrollTo({top:0,behavior:reduced()?'auto':'smooth'})},
+ {title:'Listen und Reisearten',text:'Unter „Listen“ bearbeitest du Packlisten und Reisearten für alle Reisen, und du kannst neue anlegen.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Weiter'},
  {title:'Geschafft! 🎉',text:'Deine Reise ist angelegt. Viel Spaß beim Packen!',btn:'Los geht’s',end:1}
 ]}
 function coachStart(){coach.steps=coachSteps();coach.i=-1;coach.hold=0;$('coach').classList.add('on');coachNext();cancelAnimationFrame(coach.raf);coach.raf=requestAnimationFrame(coachLoop)}
