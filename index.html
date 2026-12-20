@@ -121,6 +121,20 @@ button.tcard:active{transform:scale(.97);transition:none}
 .tcard .pg>div{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
 .tcard .pg i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s var(--ease)}
 .flyw{list-style:none;padding:0}
+.srch{display:flex;align-items:center;margin:2px 16px 4px}
+.sbox{flex:1;display:flex;align-items:center;gap:6px;height:36px;border-radius:10px;background:var(--fill);padding:0 8px;color:var(--sec)}
+.sbox .ic{width:18px;height:18px;stroke-width:2.2}
+.sbox input{flex:1;border:0;background:none;outline:none;font-size:17px;color:var(--label);-webkit-appearance:none;appearance:none;padding:0;min-width:0}
+.sbox input::placeholder{color:var(--sec)}
+.sbox input::-webkit-search-cancel-button{display:none}
+.qx{width:22px;height:22px;display:grid;place-items:center;flex:none}
+.qx svg{width:17px;height:17px;fill:var(--sec)}
+.qc{color:var(--tint);max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width .35s var(--ease),opacity .25s,padding .35s var(--ease);padding-left:0;height:36px}
+.srch.on .qc{max-width:120px;opacity:1;padding-left:12px}
+mark{background:none;color:var(--tint);font-weight:600}
+#results .sq{width:29px;height:29px}
+.flash>.cell{animation:flash 1.9s ease-in-out}
+@keyframes flash{0%,100%{background:var(--cell)}12%,45%{background:color-mix(in srgb,var(--tint) 24%,var(--cell))}28%{background:color-mix(in srgb,var(--tint) 10%,var(--cell))}}
 .tcard .msg{display:block;margin-top:12px;font-size:15px;font-weight:600}
 .emb{width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--c) 20%,transparent);display:grid;place-items:center;font-size:23px;flex:none}
 .tprev{width:92px;height:92px;border-radius:50%;margin:10px auto 0;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));display:grid;place-items:center;font-size:50px;box-shadow:0 10px 24px color-mix(in srgb,var(--c) 40%,transparent);transition:background .3s}
@@ -315,10 +329,14 @@ li.pop .cb{animation:pop .3s var(--ease)}
 <section class="page" id="v-lists">
  <header class="nb"><div class="nbi"><span></span><span class="nt">Listen</span><span class="nr"></span></div></header>
  <div class="lt"><h1>Listen</h1><p>Änderungen gelten für alle Reisen.</p></div>
+ <div class="srch" id="srch"><label class="sbox"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Reisearten, Listen, Sachen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Suchen"><button id="qx" class="qx" hidden aria-label="Suche löschen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/></svg></button></label><button id="qc" class="qc">Abbrechen</button></div>
+ <div id="listsMain">
  <div class="sh">Reisearten</div>
  <ul class="grp" id="profList"></ul>
  <div class="sh">Listen</div>
  <ul class="grp" id="catList" style="--sx:57px"></ul>
+ </div>
+ <div id="results" hidden></div>
 </section>
 
 <!-- Liste bearbeiten -->
@@ -510,13 +528,15 @@ function fmtDate(date){if(!date)return '';const [y,m,d]=date.split('-').map(Numb
 const tname=t=>t?.name.trim()||'Neue Reise';
 function depart(t){if(!t?.date)return null;const [y,m,d]=t.date.split('-').map(Number);if(!y)return null;const [h,mi]=(t.time||'0:0').split(':').map(Number);return new Date(y,m-1,d,h||0,mi||0)}
 const two=n=>String(n).padStart(2,'0');
-function cdHTML(t){if(!depart(t))return `<div class="nod">Noch kein Datum. Leg eins fest, dann zählt die Uhr runter.</div>`;return `<div class="cdb" data-cd="${t.id}">${['Tage','Std','Min','Sek'].map(l=>`<span><b>0</b><i>${l}</i></span>`).join('')}</div>`}
+function cdv(t){const ms=Math.max(0,depart(t)-Date.now());return [Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60]}
+function miniCD(t){const dep=depart(t);if(!dep)return '';if(dep<=Date.now())return dayDiff(t.date)<0?'':'Unterwegs';const v=cdv(t);return (v[0]?v[0]+' T ':'')+two(v[1])+':'+two(v[2])+':'+two(v[3])}
+function cdHTML(t){if(!depart(t))return `<div class="nod">Noch kein Datum. Leg eins fest, dann zählt die Uhr runter.</div>`;const v=cdv(t);return `<div class="cdb" data-cd="${t.id}">${['Tage','Std','Min','Sek'].map((l,i)=>`<span><b>${i?two(v[i]):v[i]}</b><i>${l}</i></span>`).join('')}</div>`}
 function tickCD(){
  const now=Date.now();
  document.querySelectorAll('[data-cd]').forEach(el=>{
   if(!el.offsetParent)return;const t=S.trips.find(x=>x.id===el.dataset.cd),dep=depart(t);if(!dep)return;
   const ms=Math.max(0,dep-now),v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
-  if(el.classList.contains('mcd')){el.textContent=dep<=now?(dayDiff(t.date)<0?'':'Unterwegs'):(v[0]?v[0]+' T ':'')+two(v[1])+':'+two(v[2])+':'+two(v[3]);return}
+  if(el.classList.contains('mcd')){el.textContent=miniCD(t);return}
   el.querySelectorAll('b').forEach((b,i)=>{const x=i?two(v[i]):String(v[i]);if(b.textContent!==x){b.textContent=x;if(!reduced()&&!el.dataset.init){b.classList.remove('tk');void b.offsetWidth;b.classList.add('tk')}}});
   delete el.dataset.init;
  });
@@ -577,7 +597,7 @@ let shown=null,busy=false;
 function animate(from,to,dir){
  const A=$('app'),W=A.clientWidth,dur=reduced()?0:(dir==='fade'?200:440);
  to.classList.add('on');onScroll(to);tickCD();
- if(!from||from===to||!dur||dir==='none'){if(from&&from!==to)from.classList.remove('on');if(from===to&&dur&&dir!=='none')to.animate([{opacity:.3},{opacity:1}],{duration:220});return Promise.resolve()}
+ if(!from||from===to||!dur||dir==='none'){if(pendingHL&&top().startsWith('l-'))setTimeout(flashItem,60);if(from&&from!==to)from.classList.remove('on');if(from===to&&dur&&dir!=='none')to.animate([{opacity:.3},{opacity:1}],{duration:220});return Promise.resolve()}
  busy=true;
  const sh=$('shade');let a1;
  if(dir==='push'){to.style.zIndex=10;from.style.zIndex=1;sh.style.display='block';
@@ -596,7 +616,7 @@ function animate(from,to,dir){
   a1=to.animate([{opacity:0,transform:'scale(.985) translateY(6px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});
   from.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'forwards'});
  }
- return a1.finished.then(()=>{from.classList.remove('on');from.getAnimations().forEach(a=>a.cancel());to.style.zIndex=from.style.zIndex='';sh.style.display='none';busy=false});
+ return a1.finished.then(()=>{if(pendingHL&&top().startsWith('l-'))flashItem();from.classList.remove('on');from.getAnimations().forEach(a=>a.cancel());to.style.zIndex=from.style.zIndex='';sh.style.display='none';busy=false});
 }
 function show(dir='none'){
  cleanStacks();
@@ -701,7 +721,7 @@ function renderTrips(){
  past.sort((a,b)=>dayDiff(b.date)-dayDiff(a.date));
  const next=up[0],rest=up.slice(1);
  const row=t=>{const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,meta=[fmtDate(t.date),p+' % gepackt'].filter(Boolean).join(' · ');
-  return `<li><button class="cell" data-trip="${t.id}" style="--sx:68px;--c:${t.color}"><span class="emb">${esc(t.emoji)}</span><span class="tx"><b>${esc(tname(t))}</b><small>${esc(meta)}</small></span><span class="tr"><span class="mcd" data-cd="${t.id}"></span>${chev}</span></button></li>`};
+  return `<li><button class="cell" data-trip="${t.id}" style="--sx:68px;--c:${t.color}"><span class="emb">${esc(t.emoji)}</span><span class="tx"><b>${esc(tname(t))}</b><small>${esc(meta)}</small></span><span class="tr"><span class="mcd" data-cd="${t.id}">${miniCD(t)}</span>${chev}</span></button></li>`};
  $('tripBody').innerHTML=(next?tcard(next,'',1).replace('<span class="lb"></span>',''):'')+
   (rest.length?`<div class="sh">Weitere Reisen</div><ul class="grp">${rest.map(row).join('')}</ul>`:'')+
   (past.length?`<div class="sh">Vergangen</div><ul class="grp">${past.map(row).join('')}</ul>`:'')+
@@ -797,7 +817,50 @@ function renderDone(){
  $('doneStats').innerHTML=`<div class="cell"><span class="tx"><b>Eingepackt</b></span><span class="tr">${x.d} Sachen</span></div><div class="cell"><span class="tx"><b>Listen</b></span><span class="tr">${sel().length}</span></div>`;
 }
 
+let query='',pendingHL=null;
+const fold=c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function hlite(text,q){
+ // findet q ohne Rücksicht auf Groß/Klein und Akzente und hebt den Treffer hervor
+ let norm='',map=[];[...text].forEach((ch,i)=>{const f=fold(ch);for(const x of f){norm+=x;map.push(i)}});
+ const chars=[...text],k=norm.indexOf(fold(q));if(k<0||!q)return esc(text);
+ const a=map[k],b=map[k+fold(q).length-1]+1;
+ return esc(chars.slice(0,a).join(''))+'<mark>'+esc(chars.slice(a,b).join(''))+'</mark>'+esc(chars.slice(b).join(''));
+}
+function renderResults(){
+ const q=query.trim(),f=fold(q),R=$('results');
+ const has=x=>fold(x).includes(f);
+ const ps=S.lib.profiles.filter(p=>has(p.name));
+ const cs=CATS().filter(c=>has(c.name));
+ const its=[];for(const c of CATS())for(const i of c.items)if(has(i.t))its.push([c,i]);
+ if(!ps.length&&!cs.length&&!its.length){R.innerHTML=`<div class="emp" style="padding-top:50px"><b>Keine Treffer</b>Für „${esc(q)}“ wurde nichts gefunden.</div>`;return}
+ R.innerHTML=(ps.length?`<div class="sh">Reisearten</div><ul class="grp" style="--sx:57px">${ps.map(p=>{const n=p.cats.filter(byId).length;return `<li><button class="cell" data-push="${p.id}"><span class="sq" style="--c:var(--tint)">${ico('case')}</span><span class="tx"><b>${hlite(p.name,q)}</b><small>Reiseart · ${n} ${n===1?'Liste':'Listen'}</small></span>${chev}</button></li>`}).join('')}</ul>`:'')+
+  (cs.length?`<div class="sh">Listen</div><ul class="grp" style="--sx:57px">${cs.map(c=>`<li><button class="cell" style="--c:${c.c}" data-push="l-${c.id}"><span class="sq">${ico(c.ic)}</span><span class="tx"><b>${hlite(c.name,q)}</b><small>Liste · ${c.items.length} ${c.items.length===1?'Eintrag':'Einträge'}</small></span>${chev}</button></li>`).join('')}</ul>`:'')+
+  (its.length?`<div class="sh">Sachen (${its.length})</div><ul class="grp" style="--sx:57px">${its.slice(0,80).map(([c,i])=>`<li><button class="cell" style="--c:${c.c}" data-hit="${esc(c.id)}" data-item="${esc(i.id)}"><span class="sq">${ico(c.ic)}</span><span class="tx"><b>${hlite(i.t,q)}</b><small>in ${esc(c.name)}</small></span>${chev}</button></li>`).join('')}</ul>${its.length>80?'<div class="sf">Nur die ersten 80 Treffer. Tippe weiter, um genauer zu suchen.</div>':''}`:'');
+}
+function setSearch(v){
+ query=v;const on=!!v.trim();
+ $('qx').hidden=!v;$('listsMain').hidden=on;$('results').hidden=!on;
+ if(on)renderResults();
+}
+$('q').addEventListener('input',e=>setSearch(e.target.value));
+$('q').addEventListener('focus',()=>$('srch').classList.add('on'));
+$('q').addEventListener('blur',()=>{if(!query)$('srch').classList.remove('on')});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('qx').addEventListener('click',e=>{e.preventDefault();$('q').value='';setSearch('');$('q').focus()});
+$('qc').addEventListener('click',()=>{$('q').value='';setSearch('');$('q').blur();$('srch').classList.remove('on')});
+$('results').addEventListener('click',e=>{
+ const b=e.target.closest('[data-hit]');if(!b)return;
+ $('q').blur();pendingHL=b.dataset.item;push('l-'+b.dataset.hit);
+});
+function flashItem(){
+ if(!pendingHL)return;const id=pendingHL;pendingHL=null;
+ const li=[...$('litems').querySelectorAll('li[data-e]')].find(l=>l.dataset.e===id);if(!li)return;
+ const pg=$('v-ledit'),r=li.getBoundingClientRect(),pr=pg.getBoundingClientRect();
+ pg.scrollTo({top:pg.scrollTop+r.top-pr.top-pr.height/2+r.height/2,behavior:reduced()?'auto':'smooth'});
+ setTimeout(()=>{li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),2000)},reduced()?0:380);
+}
 function renderLists(){
+ if(query.trim())renderResults();
  $('profList').innerHTML=S.lib.profiles.map(p=>{const cs=p.cats.map(byId).filter(Boolean);
   return `<li><button class="cell" data-push="${p.id}"><span class="tx"><b>${esc(p.name)}</b><span class="dots">${cs.map(c=>`<i style="--c:${c.c}"></i>`).join('')}</span></span><span class="tr">${cs.length}${chev}</span></button></li>`}).join('')+
   `<li><button class="cell tint" data-act="newProf">${plus}<span class="tx"><b>Neue Reiseart</b></span></button></li>`;
