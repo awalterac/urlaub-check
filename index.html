@@ -156,8 +156,9 @@ li.d .tb{background:var(--k);border-color:var(--k)}
 li.d .tb svg{transform:scale(1)}
 li.pop .tb{animation:pop .3s var(--ease)}
 #v-todo .items .act{background:var(--red)}
-.sugg{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px}
-.sugg button{padding:8px 13px;border-radius:99px;background:var(--cell);font-size:15px;transition:transform .2s var(--ease)}
+.sugg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 4px;scroll-padding:16px;-webkit-overflow-scrolling:touch}
+.sugg::-webkit-scrollbar{display:none}
+.sugg button{flex:none;padding:8px 13px;border-radius:99px;background:var(--cell);font-size:15px;white-space:nowrap;transition:transform .2s var(--ease),opacity .2s;-webkit-touch-callout:none}
 .sugg button:active{transform:scale(.93)}
 .sugg button::before{content:"+ ";color:var(--k);font-weight:600}
 .srch{display:flex;align-items:center;margin:2px 16px 4px}
@@ -551,6 +552,7 @@ function load(d){
  }
  if(!s.c1){s.trips=s.trips.filter(t=>t.name.trim()||Object.keys(t.done||{}).length);s.c1=1} // automatisch angelegte leere Reisen entfernen
  s.trips.forEach(t=>{t.emoji??='🧳';t.color??='#007aff';t.time??='';t.ms??={};t.qty??={};t.extra??=[];t.todo??=[];if(!t.name.trim())t.name='Meine Reise'});
+ if(!s.lib.todoHist){const seen=new Set();s.lib.todoHist=[];s.trips.forEach(t=>(t.todo||[]).forEach(x=>{const k=x.t.trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);s.lib.todoHist.push(x.t.trim())}}))}
  if(!s.trips.some(t=>t.id===s.cur))s.cur=s.trips[0]?.id||'';
  if(!s.stacks)s.stacks={trips:['trips'],home:['home'],lists:['lists']};
  if(!s.tab)s.tab=s.trips.length?'home':'trips';
@@ -1152,7 +1154,7 @@ $('items').addEventListener('submit',e=>{if(e.target.id==='vAddF'){e.preventDefa
 $('items').addEventListener('focusout',e=>{if(e.target.id==='vAdd')addExtra(false)});
 
 /* ---------- Checkliste vor der Abfahrt ---------- */
-const SUGG=['Herd und Backofen aus','Fenster schließen','Heizung runterdrehen','Stecker ziehen','Kühlschrank leeren','Müll rausbringen','Pflanzen gießen','Wasser abdrehen','Licht aus','Haustür abschließen','Nachbarn Bescheid geben','Briefkasten leeren lassen','Handy laden','Tickets aufs Handy laden','Online einchecken','Auto tanken','Abwesenheitsnotiz einschalten','Bargeld abheben'];
+function remember(text){const v=text.trim();if(!v)return;const h=S.lib.todoHist,f=fold(v);const k=h.findIndex(x=>fold(x)===f);if(k>=0)h.splice(k,1);h.unshift(v);if(h.length>60)h.length=60}
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function renderTodo(anim,tog){
  const t=T();if(!t)return;const el=$('v-todo');
@@ -1164,10 +1166,10 @@ function renderTodo(anim,tog){
  $('todoBar').style.width=(td.length?dn.length/td.length*100:0)+'%';
  const li=x=>`<li data-i="${x.id}" class="${x.done?'d':''}"><div class="act">Löschen</div><button class="cell"><span class="tb">${TICK}</span><span class="tx"><b><span class="st">${esc(x.t)}</span></b></span></button></li>`;
  $('todoList').innerHTML=open.map(li).join('')+`<li class="addli"><form class="cell" id="tAddF">${plus}<input id="tAdd" placeholder="Neue Aufgabe" autocomplete="off" enterkeyhint="done"></form></li>`;
- const have=new Set(td.map(x=>fold(x.t))),sg=SUGG.filter(x=>!have.has(fold(x)));
+ const have=new Set(td.map(x=>fold(x.t))),sg=S.lib.todoHist.filter(x=>!have.has(fold(x)));
  $('todoMore').innerHTML=(dn.length?`<div class="sh">Erledigt (${dn.length})</div><ul class="items">${dn.map(li).join('')}</ul>`:'')+
-  (sg.length?`<div class="sh">Vorschläge</div><div class="sugg">${sg.map(x=>`<button data-sg="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'')+
-  `<div class="sf" style="margin-top:14px">Die Checkliste zählt nicht zum Packfortschritt. Wische nach links zum Löschen.</div>`;
+  (sg.length?`<div class="sh">Zuletzt verwendet</div><div class="sugg">${sg.map(x=>`<button data-sg="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'')+
+  `<div class="sf" style="margin-top:14px">Zählt nicht zum Packfortschritt. Gedrückt halten für mehr Optionen, nach links wischen zum Löschen.</div>`;
  if(anim&&!reduced()){
   el.querySelectorAll('li[data-i]').forEach(e=>{
    const b=before[e.dataset.i];if(b==null){if(Object.keys(before).length||tog?.add)e.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});return}
@@ -1195,7 +1197,7 @@ function delTodo(li){
 function addTodo(text,refocus){
  const t=T(),v=(text??$('tAdd')?.value??'').trim();if(!t||!v)return;
  if(text==null)$('tAdd').value='';
- t.todo.push({id:uid('d'),t:v,done:false});save();renderTodo(true,{add:1});
+ t.todo.push({id:uid('d'),t:v,done:false});remember(v);save();renderTodo(true,{add:1});
  if(refocus)$('tAdd')?.focus();
 }
 swipeable($('v-todo'),li=>toggleTodo(li),li=>delTodo(li));
@@ -1233,7 +1235,23 @@ function longPress(root,sel,cb){
  for(const k of['pointerup','pointercancel'])root.addEventListener(k,()=>{clearTimeout(t);if(lpFired)setTimeout(()=>lpFired=false,400)});
 }
 document.addEventListener('click',e=>{if(lpFired&&!e.target.closest('#ctx')){lpFired=false;e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest('#items,#catMore .items,#homeBody .tile'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#items,#catMore .items,#homeBody .tile,#todoList,#todoMore'))e.preventDefault()});
+longPress($('v-todo'),'li[data-i]>.cell',cell=>{
+ const li=cell.parentElement,t=T(),x=t?.todo.find(y=>y.id===li.dataset.i);if(!x)return;
+ const find=()=>$('v-todo').querySelector(`li[data-i="${CSS.escape(x.id)}"]`);
+ ctxMenu(cell,[
+  {t:x.done?'Als offen markieren':'Erledigt',ic:x.done?'undo':'check',fn:()=>{const l=find();if(l)toggleTodo(l)}},
+  {t:'Umbenennen',ic:'pen',fn:async()=>{const r=await ask('Umbenennen','','Sichern','',{input:1,value:x.t,normal:1});if(!r||!r.val.trim())return;x.t=r.val.trim();remember(x.t);save();renderTodo()}},
+  {t:'Löschen',ic:'hide',red:1,fn:()=>{const l=find();if(l)delTodo(l)}}
+ ]);
+});
+longPress($('v-todo'),'.sugg button',b=>{
+ const v=b.dataset.sg;
+ ctxMenu(b,[
+  {t:'Hinzufügen',ic:'check',fn:()=>addTodo(v,false)},
+  {t:'Entfernen',ic:'hide',red:1,fn:()=>{const h=S.lib.todoHist,k=h.findIndex(y=>fold(y)===fold(v));if(k>=0)h.splice(k,1);save();renderTodo();offerUndo(`„${v}“ entfernt`,()=>{h.splice(Math.max(0,k),0,v);save();refresh()})}}
+ ]);
+});
 
 longPress($('v-cat'),'li[data-i]>.cell',cell=>{
  const li=cell.parentElement,id=li.dataset.i,t=T(),c=byId(top().slice(2));if(!t||!c)return;
