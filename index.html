@@ -121,6 +121,16 @@ button.tcard:active{transform:scale(.97);transition:none}
 .tcard .pg>div{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
 .tcard .pg i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s var(--ease)}
 .flyw{list-style:none;padding:0}
+/* Abfahrt erreicht / unterwegs / vergangen */
+.since{display:flex;align-items:baseline;gap:10px;background:rgba(255,255,255,.2);border-radius:12px;padding:10px 14px}
+.since b{font-size:28px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.since i{font-style:normal;font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
+.tcard .em.fly{animation:flyem 3.2s ease-in-out infinite}
+@keyframes flyem{0%,100%{transform:rotate(-12deg) translate(0,0)}50%{transform:rotate(-6deg) translate(-10px,-12px)}}
+.tcard.past{background:linear-gradient(150deg,#a1a1a6 0%,#8e8e93 45%,#636366 100%);box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.tcard.past .em{animation:none;transform:rotate(-8deg)}
+.tcard .plane{position:absolute;left:0;top:0;font-size:46px;line-height:1;pointer-events:none;z-index:3}
+.tcard .stamp{position:absolute;right:16px;top:98px;padding:4px 10px;border:2.5px solid rgba(255,255,255,.85);border-radius:8px;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;transform:rotate(-10deg);opacity:.9}
 /* Geführte Tour */
 #coach{position:fixed;inset:0;z-index:79;display:none;pointer-events:none}
 #coach.on{display:block}
@@ -699,7 +709,9 @@ function tickCD(){
   if(el.classList.contains('mcd')){el.textContent=miniCD(t);return}
   el.querySelectorAll('b').forEach((b,i)=>{const x=i?two(v[i]):String(v[i]);if(b.textContent!==x){b.textContent=x;if(!reduced()&&!el.dataset.init){b.classList.remove('tk');void b.offsetWidth;b.classList.add('tk')}}});
   delete el.dataset.init;
+  if(ms<=0&&!el.dataset.z){el.dataset.z=1;setTimeout(()=>launch(t,el.closest('.tcard'),el),350)}
  });
+ document.querySelectorAll('[data-cu]').forEach(el=>{if(!el.offsetParent)return;const t=S.trips.find(x=>x.id===el.dataset.cu);if(t&&depart(t))el.textContent=sinceTxt(t)});
 }
 setInterval(tickCD,1000);
 function vibe(t,p){const n=dayDiff(t.date);
@@ -874,8 +886,28 @@ const ring=(p,r)=>`<svg viewBox="0 0 ${2*r+8} ${2*r+8}"><circle class="bg" cx="$
 
 const SUIT=`<svg viewBox="0 0 160 170" style="width:130px;height:auto" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#8e8e93" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="20" fill="#fff"/><path d="M80 78v20M70 88h20" stroke="#007aff" stroke-width="6" stroke-linecap="round"/><circle cx="36" cy="160" r="8" fill="#3a3a3c"/><circle cx="124" cy="160" r="8" fill="#3a3a3c"/></svg>`;
 function emptyTrips(){return `<div class="emp">${SUIT}<b style="margin-top:14px">Noch keine Reise</b>Plane deine erste Reise. Dann zählt hier ein Countdown bis zur Abfahrt runter.</div><div class="big" style="margin-top:0"><button class="fbtn" data-act="newTrip"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Reise planen</button></div>`}
-function tcard(t,lb,btn){const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,tag=btn?'button':'div';
- return `<${tag} class="tcard" style="--c:${t.color}" ${btn?`data-trip="${t.id}"`:''}><span class="em">${esc(t.emoji)}</span><span class="lb">${lb}</span><h2>${esc(tname(t))}</h2><span class="dt">${esc([fmtDate(t.date),t.time?t.time+' Uhr':''].filter(Boolean).join(' · ')||'Kein Datum')}</span>${cdHTML(t)}<span class="pg"><div><i style="width:${p}%"></i></div><span><span class="pv">${p}</span> %</span></span><span class="msg">${esc(vibe(t,x.a&&x.a===x.d?100:p))}</span></${tag}>`}
+function phase(t){const dep=depart(t);if(!dep)return 'nodate';const ms=Date.now()-dep;if(ms<0)return 'soon';const d=Math.floor(ms/864e5);return d<1?'go':d<14?'trip':'past'}
+function sinceTxt(t){const ms=Math.max(0,Date.now()-depart(t)),d=Math.floor(ms/864e5);return (d?d+' T ':'')+two(Math.floor(ms/36e5)%24)+':'+two(Math.floor(ms/6e4)%60)+':'+two(Math.floor(ms/1e3)%60)}
+function tcard(t,lb,btn){const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,tag=btn?'button':'div',ph=phase(t);
+ const dt=esc([fmtDate(t.date),t.time?t.time+' Uhr':''].filter(Boolean).join(' · ')||'Kein Datum');
+ let em=`<span class="em">${esc(t.emoji)}</span>`,mid=cdHTML(t),msg=vibe(t,x.a&&x.a===x.d?100:p),cls='',extra='';
+ if(ph==='go'){em='<span class="em fly">✈️</span>';lb='Unterwegs';mid=`<div class="since"><b data-cu="${t.id}">${sinceTxt(t)}</b><i>seit der Abfahrt</i></div>`;msg='Gute Reise! Genieß jede Minute.'}
+ else if(ph==='trip'){const d=Math.floor((Date.now()-depart(t))/864e5)+1;lb=`Tag ${d}`;mid=`<div class="since"><b data-cu="${t.id}">${sinceTxt(t)}</b><i>unterwegs</i></div>`;msg=d<4?'Hoffentlich ist nichts zu Hause geblieben.':'Schöne Tage! Die Liste wartet auf die nächste Reise.'}
+ else if(ph==='past'){em='<span class="em">📸</span>';lb='Vergangen';cls=' past';mid='';extra='<span class="stamp">Erledigt</span>';msg='Schön war’s! Zeit für die nächste Reise?'}
+ return `<${tag} class="tcard${cls}" style="--c:${t.color}" ${btn?`data-trip="${t.id}"`:''}>${em}${extra}<span class="lb">${lb}</span><h2>${esc(tname(t))}</h2><span class="dt">${dt}</span>${mid}<span class="pg"><div><i style="width:${p}%"></i></div><span><span class="pv">${p}</span> %</span></span><span class="msg">${esc(msg)}</span></${tag}>`}
+/* Der große Moment: Countdown erreicht 0 */
+function launch(t,card,cdb){
+ if(!t||t.launched||!card)return;t.launched=1;save();
+ if(!reduced()){
+  cdb?.querySelectorAll('span').forEach((x,i)=>x.animate([{transform:'none'},{transform:'scale(1.25) rotate(-6deg)'},{transform:'scale(0) rotate(25deg)',opacity:0}],{duration:700,delay:i*90,easing:EASE,fill:'forwards'}));
+  card.animate([{transform:'none'},{transform:'scale(1.05)'},{transform:'none'}],{duration:900,easing:'cubic-bezier(.34,1.56,.64,1)'});
+  const pl=document.createElement('span');pl.className='plane';pl.textContent='✈️';card.append(pl);
+  pl.animate([{transform:'translate(-70px,150px) rotate(-18deg) scale(.5)'},{transform:`translate(${card.offsetWidth+70}px,-90px) rotate(-18deg) scale(1.5)`}],{duration:1900,easing:'cubic-bezier(.5,0,.3,1)'}).finished.then(()=>pl.remove());
+  const r=card.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,t.color,170);setTimeout(()=>confetti(r.left+r.width*.3,r.top+r.height*.4,'#ffcc00',110),450);
+ }
+ toast('🛫','Los geht’s!',`Gute Reise${t.name.trim()?' nach '+t.name.trim():''}!`);
+ setTimeout(()=>{const v=top();if(v==='home'||v==='trips')render(v)},reduced()?0:2300);
+}
 function renderTrips(){
  if(!S.trips.length){$('tripBody').innerHTML=emptyTrips();return}
  const up=[],past=[];
@@ -889,7 +921,7 @@ function renderTrips(){
   (rest.length?`<div class="sh">Weitere Reisen</div><ul class="grp">${rest.map(row).join('')}</ul>`:'')+
   (past.length?`<div class="sh">Vergangen</div><ul class="grp">${past.map(row).join('')}</ul>`:'')+
   `<div class="big"><button class="fbtn gray" data-act="newTrip"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Reise</button></div>`;
- const c=$('tripBody').querySelector('.tcard');if(c)c.querySelector('h2').insertAdjacentHTML('beforebegin','<span class="lb">Nächste Reise</span>');
+ const c=$('tripBody').querySelector('.tcard');if(c&&['soon','nodate'].includes(phase(next)))c.querySelector('h2').insertAdjacentHTML('beforebegin','<span class="lb">Nächste Reise</span>');
  $('tripBody').querySelectorAll('.cdb').forEach(e=>e.dataset.init=1);
 }
 
@@ -934,6 +966,7 @@ function renderHome(){
   todoCard(t)+
   `<div class="grp" style="margin-top:35px"><button class="cell red" data-act="reset">Alle Haken zurücksetzen</button></div>`;
  $('homeBody').querySelectorAll('.cdb').forEach(e=>e.dataset.init=1);
+ if(phase(t)==='go'&&!t.launched&&Date.now()-depart(t)<6*36e5)setTimeout(()=>{if(top()==='home')launch(t,$('homeBody').querySelector('.tcard'),null)},900);
  $('homeBody').querySelectorAll('.n[data-cid]').forEach(n=>{const id=n.dataset.cid,now=+n.textContent,old=lastN[t.id+id];
   if(old!=null&&old!==now&&!reduced()){n.textContent=old;setTimeout(()=>{countUp(n,old,now,500);n.classList.add('bmp')},420)}
   lastN[t.id+id]=now});
@@ -1132,7 +1165,7 @@ $('startDone').onclick=()=>{if(S.tab==='trips'){S.stacks.trips=['trips'];S.stack
 const formObj=el=>el.closest('#newForm')?draft:el.closest('#startForm')?T():null;
 document.addEventListener('input',e=>{
  const f=e.target.dataset?.f,o=f&&formObj(e.target);if(!o)return;
- o[f]=e.target.value;if(o===draft)coachEv('name');
+ o[f]=e.target.value;if(o===draft)coachEv('name');if(f==='date'||f==='time')delete o.launched;
  if(o===draft){$('addTrip').disabled=!draft.name.trim()}else{if(f==='name'){$('startTitle').textContent=tname(o);$('v-start').querySelector('.nt').textContent=tname(o)}save()}
 });
 document.addEventListener('change',e=>{const f=e.target.dataset?.f,o=f&&formObj(e.target);if(o&&o!==draft&&f==='name'&&!o.name.trim()){o.name='Meine Reise';e.target.value=o.name;$('startTitle').textContent=o.name;save()}});
