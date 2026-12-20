@@ -121,6 +121,25 @@ button.tcard:active{transform:scale(.97);transition:none}
 .tcard .pg>div{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
 .tcard .pg i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s var(--ease)}
 .flyw{list-style:none;padding:0}
+/* Einführung */
+#onb{position:fixed;inset:0;z-index:85;background:var(--bg);overflow-y:auto;display:none;padding:calc(env(safe-area-inset-top) + 22px) 0 calc(env(safe-area-inset-bottom) + 110px)}
+#onb.on{display:block}
+.ob{max-width:440px;margin:0 auto;padding:0 32px}
+.ob .appi{width:78px;height:78px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(150deg,#5c74ff,#2340d6);display:grid;place-items:center;box-shadow:0 14px 30px rgba(35,64,214,.35);animation:appi .9s cubic-bezier(.34,1.56,.64,1) both}
+.ob .appi svg{width:54px;height:auto}
+@keyframes appi{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+.ob h1{margin:0 0 24px;text-align:center;font-size:32px;line-height:37px;font-weight:800;letter-spacing:.37px;animation:obin .6s var(--ease) .15s both}
+.ob h1 span{color:var(--tint)}
+.ob .fr{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;animation:obin .6s var(--ease) both}
+.ob .fr .fi{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--c)}
+.ob .fr .fi .ic{width:34px;height:34px;stroke-width:1.8}
+.ob .fr b{display:block;font-size:17px;font-weight:600;margin-bottom:2px}
+.ob .fr span{display:block;font-size:15px;line-height:20px;color:var(--sec);letter-spacing:-.24px}
+.ob .tip{display:flex;gap:10px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--cell);font-size:15px;color:var(--sec);animation:obin .6s var(--ease) both}
+.ob .tip .ic{width:22px;height:22px;color:var(--tint)}
+@keyframes obin{from{opacity:0;transform:translateY(18px)}}
+.obf{position:fixed;left:0;right:0;bottom:0;padding:16px 32px calc(env(safe-area-inset-bottom) + 20px);background:linear-gradient(transparent,var(--bg) 30%)}
+.obf .fbtn{max-width:376px;margin:0 auto;display:flex;animation:obin .6s var(--ease) .9s both}
 /* Seite "Alle" */
 .tile.allt{grid-column:1/-1;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 14px}
 .tile.allt .ci{background:light-dark(#3a3a3c,#636366)}
@@ -410,6 +429,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
  <ul class="grp" id="profList"></ul>
  <div class="sh">Listen</div>
  <ul class="grp" id="catList" style="--sx:57px"></ul>
+ <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="showOnb" style="justify-content:center">Einführung ansehen</button></div>
  </div>
  <div id="results" hidden></div>
 </section>
@@ -490,6 +510,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
 <canvas id="fx"></canvas>
 <div id="undo" role="status"><span id="undoTx"></span><button id="undoBtn">Rückgängig</button></div>
 <div id="ctx"></div>
+<div id="onb" role="dialog" aria-modal="true" aria-labelledby="obT"></div>
 <div id="toast" role="status" aria-live="polite"><span class="te"></span><div><b></b><span></span></div></div>
 
 <script>
@@ -1017,6 +1038,7 @@ const ACT={
  newTrip,newCat,newProf,
  editTrip:()=>{if(T())push('start')},
  dupTrip:()=>newTrip(S.cur),
+ showOnb:()=>showOnb(),
  cancelNew:()=>{draft=null;document.activeElement?.blur();pop()},
  editCat:()=>push('l-'+top().slice(2)),
  closeDone:()=>pop(),
@@ -1403,7 +1425,31 @@ $('delProf').onclick=async()=>{
  S.lib.profiles=S.lib.profiles.filter(x=>x!==p);save();pop();
 };
 
-const start=d=>{S=load(d);cleanStacks();show('none');updBadge()};
+/* ---------- Einführung beim ersten Start ---------- */
+function showOnb(){
+ const F=[
+  ['#007aff','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>','Countdown bis zur Abfahrt','Jede Reise bekommt Emoji, Farbe und einen Live-Countdown auf die Sekunde.'],
+  ['#ff9500','<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>','Packen mit Listen','Hak ab, was im Koffer ist. Erledigtes rutscht nach unten, offene Sachen bleiben oben.'],
+  ['#af52de','<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v8M14 11.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 8-7 8-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.5-1.6L8 15"/>','Wischen und gedrückt halten','Nach links wischen für „Nicht dabei“, gedrückt halten für Menge, Umbenennen und mehr.'],
+  ['#5856d6','<path d="M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17"/><path d="M8.5 13l2 2 4-4.5"/>','Vor der Abfahrt','Herd aus, Fenster zu, Müll raus: eine eigene Checkliste für jede Reise.']
+ ];
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ $('onb').innerHTML=`<div class="ob"><div class="appi"><svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/><path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="160" r="8" fill="#1c1c1e"/><circle cx="124" cy="160" r="8" fill="#1c1c1e"/></svg></div>
+  <h1 id="obT">Willkommen bei<br><span>Urlaub-Check</span></h1>
+  ${F.map((f,i)=>`<div class="fr" style="--c:${f[0]};animation-delay:${.3+i*.12}s"><span class="fi"><svg class="ic" viewBox="0 0 24 24">${f[1]}</svg></span><div><b>${f[2]}</b><span>${f[3]}</span></div></div>`).join('')}
+  ${ios&&!standalone?`<div class="tip" style="animation-delay:.8s"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg><span>Tipp: In Safari auf <b style="color:var(--label);font-weight:600">Teilen → Zum Home-Bildschirm</b> tippen, dann startet die App wie eine echte App.</span></div>`:''}
+ </div><div class="obf"><button class="fbtn" id="obGo">${S.trips.length?'Fertig':'Erste Reise planen'}</button></div>`;
+ const O=$('onb');O.scrollTop=0;O.classList.add('on');
+ if(!reduced())O.animate([{opacity:0},{opacity:1}],{duration:250});
+ $('obGo').onclick=()=>{
+  S.onb=1;save();
+  const fin=()=>{O.classList.remove('on');O.innerHTML='';O.getAnimations().forEach(a=>a.cancel());if(!S.trips.length){if(S.tab!=='trips'){S.tab='trips';show('none')}setTimeout(()=>newTrip(),80)}};
+  if(reduced())fin();else O.animate([{transform:'none'},{transform:'translateY(100%)'}],{duration:450,easing:EASE,fill:'forwards'}).finished.then(fin);
+ };
+}
+const start=d=>{S=load(d);cleanStacks();show('none');updBadge();
+ if(!S.onb){if(S.trips.length){S.onb=1;save()}else setTimeout(showOnb,150)}
+};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
