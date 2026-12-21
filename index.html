@@ -155,7 +155,13 @@ button.tcard:active{transform:scale(.97);transition:none}
 #coach .bub::before{content:"";position:absolute;left:var(--ax,50%);width:16px;height:16px;background:var(--cell);transform:translateX(-50%) rotate(45deg);border-radius:3px}
 #coach .bub.dn::before{top:-6px}
 #coach .bub.up::before{bottom:-6px}
-#coach .bub.mid::before{display:none}
+#coach .bub.mid::before,#coach .bub.free::before{display:none}
+#coach .bub.free{box-shadow:0 10px 34px rgba(0,0,0,.28),0 0 0 .5px var(--sep)}
+#coach .bub .gl{display:grid;gap:7px;margin-top:4px}
+#coach .bub .gl>span{display:flex;align-items:center;gap:10px;color:var(--label)}
+#coach .gl .ic{width:22px;height:22px;color:var(--tint);flex:none}
+#coach .bub .gl b{display:inline;font-size:15px;font-weight:600;margin:0;padding:0;color:var(--label)}
+#coach .bub span span{display:inline;color:var(--sec)}
 #coach .bub b{display:block;font-size:17px;font-weight:700;margin-bottom:3px;padding-right:24px}
 #coach .bub span{display:block;font-size:15px;line-height:20px;color:var(--sec);letter-spacing:-.24px}
 #coach .bub .cx{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--sec)}
@@ -230,9 +236,14 @@ button.tcard:active{transform:scale(.97);transition:none}
 .obf{position:fixed;left:0;right:0;bottom:0;padding:16px 32px calc(env(safe-area-inset-bottom) + 20px);background:linear-gradient(transparent,var(--bg) 30%)}
 .obf .fbtn{max-width:376px;margin:0 auto;display:flex;animation:obin .6s var(--ease) .9s both}
 /* Seite "Alle" */
-.tile.allt{grid-template-columns:auto 1fr;align-items:center;gap:10px 8px}
-.tile.allt.dnt .ci{background:var(--green)}
-.tile.allt.dnt .n{color:var(--green)}
+.tile.allt{grid-template-columns:auto 1fr;align-items:center;gap:10px 8px;color:#fff;background:linear-gradient(150deg,#48484a,#1c1c1e);box-shadow:0 10px 22px rgba(0,0,0,.18)}
+.tile.allt.dnt{background:linear-gradient(150deg,#4cd964,#28a745);box-shadow:0 10px 22px rgba(52,199,89,.3)}
+.tile.allt::after{display:none}
+.tile.allt .ci{background:rgba(255,255,255,.22)!important;color:#fff}
+.tile.allt .n,.tile.allt .nm{color:#fff!important}
+.tile.allt .nm{opacity:.92}
+.tile.allt:active{background:linear-gradient(150deg,#3a3a3c,#000)}
+.tile.allt.dnt:active{background:linear-gradient(150deg,#34c759,#1e8e3e)}
 .tile.allt .ci{background:light-dark(#3a3a3c,#636366)}
 .tile.allt .nm{color:var(--label)}
 #v-all .lt h1{color:light-dark(#3a3a3c,#e5e5ea)}
@@ -826,7 +837,7 @@ function show(dir='none'){
  $('tabbar').classList.toggle('off',v==='done'||v==='new');
  document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  save();
- const pr=animate(from,el,dir);pr.then(()=>{coachEv('view',v);if(v.startsWith('k-')&&!coach.steps)setTimeout(swipeHint,600)});return pr;
+ const pr=animate(from,el,dir);pr.then(()=>{coachEv('view',v);if(v.startsWith('k-')&&(!coach.steps||coach.steps[coach.i]?.free))setTimeout(swipeHint,600)});return pr;
 }
 function countUp(el,a,b,dur=700){
  if(reduced()||a===b){el.textContent=b;return}
@@ -1003,7 +1014,8 @@ function renderHome(){
  const allT=cats.length?`<button class="tile allt" data-push="all" data-am="open" style="--c:var(--tint)"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM3 10h18v9H3zM9 13h6"/></svg></span><span class="n" data-cid="__all">${x.a-x.d}</span><span class="nm">Noch offen</span></button><button class="tile allt dnt" data-push="all" data-am="done" style="--c:var(--green)"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="n" data-cid="__done">${x.d}</span><span class="nm">Eingepackt</span></button>`:'';
  $('homeBody').innerHTML=tcard(t,x.a&&x.a===x.d?'Fertig gepackt':x.a?`${x.a-x.d} von ${x.a} fehlen noch`:'Packen',0)+
   (!cats.length?`<div class="emp" style="padding:26px 32px 4px"><b>Noch keine Listen</b>Tippe auf „Bearbeiten“, um Listen für diese Reise auszuwählen.</div>`:'')+
-  (allT||open.length||addT?`<div class="tiles">${allT}${open.map(tile).join('')}${addT}</div>`:'')+
+  (allT?`<div class="tiles ovw">${allT}</div>`:'')+
+  (open.length||addT?`${allT?'<div class="sh">Packlisten</div>':''}<div class="tiles"${allT?' style="margin-top:0"':''}>${open.map(tile).join('')}${addT}</div>`:'')+
   (fin.length?`<div class="sh">Fertig gepackt</div><div class="tiles" style="margin-top:0">${fin.map(tile).join('')}</div>`:'')+
   todoCard(t)+
   `<div class="grp" style="margin-top:35px"><button class="cell red" data-act="reset">Alle Haken zurücksetzen</button></div>`;
@@ -1595,15 +1607,15 @@ document.addEventListener('focusin',e=>{if(e.target.matches('input')){setTimeout
 /* ---------- Geführte Tour durch die echte App ---------- */
 const coach={i:-1,steps:null,raf:0};
 const qn=sel=>$('newForm')?.querySelector(sel);
+const GI={tap:'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" opacity=".4"/>',swipe:'<path d="M20 12H5M10 7l-5 5 5 5"/>',hold:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9"/>'};
+const gl=rows=>`<span class="gl">${rows.map(([ic,b,t])=>`<span><svg class="ic" viewBox="0 0 24 24">${GI[ic]}</svg><span><b>${b}</b> ${t}</span></span>`).join('')}</span>`;
 function coachSteps(){return [
- {title:'Wohin geht’s?',text:'Gib deiner Reise einen Namen.',target:()=>qn('[data-f=name]')?.closest('.cell'),btn:'Weiter',ok:()=>!!draft?.name.trim(),on:{name:()=>coachBtn()},enter:()=>setTimeout(()=>qn('[data-f=name]')?.focus(),400)},
- {title:'Wann geht’s los?',text:'Mit dem Datum startet dein Countdown. Geht auch später.',target:()=>qn('[data-f=date]')?.closest('.grp'),btn:'Weiter',enter:()=>document.activeElement?.blur()},
- {title:'Was für eine Reise?',text:'Die Reiseart bringt passende Packlisten mit. Darunter steht, welche.',target:()=>$('newProfiles'),btn:'Weiter',on:{profile:()=>900}},
- {title:'Fertig?',text:'Tippe auf „Hinzufügen“.',target:()=>$('addTrip'),r:10,pad:4,on:{added:()=>1100}},
- {title:'Deine Packlisten',text:'Tippe auf eine Liste.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
- {title:'Eingepackt?',text:'Tippe auf eine Sache, um sie abzuhaken.',target:()=>$('items').querySelector('li[data-i]'),on:{tick:()=>1000}},
- {title:'Brauchst du nicht?',text:'Halte eine Sache gedrückt und wähle „Nicht dabei“.',target:()=>$('items').querySelector('li[data-i]'),btn:'Überspringen',hold:1,on:{ctx:()=>{coach.hold=1},ctxClose:()=>coach.hold&&500,skip:()=>900}},
- {title:'Geschafft! 🎉',text:'Oben rechts änderst du die Reise mit „Bearbeiten“. Unter „Listen“ passt du Listen und Reisearten an.',btn:'Los geht’s',end:1}
+ {free:1,title:'Leg deine Reise an',text:'Name, Datum, Symbol und Reiseart: schau dich in Ruhe um. Wenn alles passt, tippe oben auf „Hinzufügen“.',on:{added:()=>1100},enter:()=>setTimeout(()=>qn('[data-f=name]')?.focus(),450)},
+ {title:'Dein Überblick',text:'„Noch offen“ und „Eingepackt“ zeigen alle Sachen der Reise auf einen Blick, über alle Listen hinweg.',target:()=>$('homeBody').querySelector('.tiles.ovw'),r:16,btn:'Weiter'},
+ {title:'Deine Packlisten',text:'Darunter liegen die einzelnen Listen. Tippe auf eine.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
+ {free:1,title:'Probier’s aus',text:gl([['tap','Tippen:','abhaken'],['swipe','Nach links wischen:','brauch ich nicht'],['hold','Gedrückt halten:','Menge, Umbenennen und mehr']])+'<span style="display:block;margin-top:6px">Wenn du fertig bist, geh oben links zurück.</span>',on:{view:v=>v==='home'&&400}},
+ {title:'Vor der Abfahrt',text:'Deine Checkliste für Herd, Fenster und Müll. Sie zählt nicht zum Packen.',target:()=>$('homeBody').querySelector('.todoc'),btn:'Weiter',enter:()=>{const t=$('homeBody').querySelector('.todoc');t&&t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}},
+ {title:'Alles anpassbar',text:'Unter „Listen“ bearbeitest du Packlisten und Reisearten für alle Reisen. Die Reise selbst änderst du in „Packen“ oben rechts mit „Bearbeiten“.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Los geht’s',end:1}
 ]}
 function coachStart(){coach.steps=coachSteps();coach.i=-1;coach.hold=0;$('coach').classList.add('on');coachNext();cancelAnimationFrame(coach.raf);coach.raf=requestAnimationFrame(coachLoop)}
 function coachEnd(){if(!coach.steps)return;coach.steps=null;cancelAnimationFrame(coach.raf);const C=$('coach');if(reduced())C.classList.remove('on');else C.animate([{opacity:1},{opacity:0}],{duration:250}).finished.then(()=>C.classList.remove('on'))}
@@ -1611,7 +1623,7 @@ function coachNext(){
  coach.i++;const st=coach.steps?.[coach.i];if(!st){coachEnd();return}
  coach.scrolled=false;coach.hold=0;
  const B=$('coach').querySelector('.bub'),n=coach.steps.length;
- B.innerHTML=`<button class="cx" aria-label="Tour beenden"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${st.title}</b><span>${st.text}</span><div class="cb2"><small>${st.end?'':`${coach.i+1} von ${n-1}`}</small>${st.btn?`<button class="cbtn">${st.btn}</button>`:''}</div>`;
+ B.innerHTML=`<button class="cx" aria-label="Tour beenden"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${st.title}</b><span>${st.text}</span><div class="cb2"><small>${coach.i+1} von ${n}</small>${st.btn?`<button class="cbtn">${st.btn}</button>`:''}</div>`;
  B.classList.remove('pop');void B.offsetWidth;B.classList.add('pop');
  B.querySelector('.cx').onclick=coachEnd;
  const b=B.querySelector('.cbtn');if(b)b.onclick=()=>{if(st.end){coachEnd();confetti(innerWidth/2,innerHeight*.4,'#007aff',120)}else coachNext()};
@@ -1626,6 +1638,14 @@ function coachLoop(){
  if(!coach.steps)return;coach.raf=requestAnimationFrame(coachLoop);
  const st=coach.steps[coach.i];if(!st)return;
  const C=$('coach'),sp=C.querySelector('.spot'),B=C.querySelector('.bub'),bl=C.querySelectorAll('.blk'),W=innerWidth,H=innerHeight;
+ if(st.free){
+  sp.style.opacity=0;bl.forEach(x=>x.style.cssText='');C.querySelector('.holdh').classList.remove('on');
+  const vv=window.visualViewport,tabOn=!$('tabbar').classList.contains('off');
+  const bottom=vv?vv.offsetTop+vv.height:H,bw=B.offsetWidth,bh=B.offsetHeight;
+  const bt=bottom-bh-(tabOn&&(!vv||vv.height>H-80)?parseFloat(getComputedStyle($('tabbar')).height)+12:16);
+  B.style.opacity=busy||$('alert').classList.contains('on')?0:1;B.style.left=(W-bw)/2+'px';B.style.top=bt+'px';B.className='bub free'+(B.classList.contains('pop')?' pop':'');
+  return;
+ }
  const t=st.target?.();
  const hidden=st.target&&(!t||busy||!t.offsetParent||$('ctx').classList.contains('on')||$('alert').classList.contains('on'));
  C.style.visibility=$('ctx').classList.contains('on')?'hidden':'';
