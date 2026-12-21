@@ -902,7 +902,7 @@ function emptyTrips(){return `<div class="emp">${SUIT}<b style="margin-top:14px"
 function phase(t){const dep=depart(t);if(!dep)return 'nodate';const ms=Date.now()-dep;if(ms<0)return 'soon';const d=Math.floor(ms/864e5);return d<1?'go':d<14?'trip':'past'}
 function sinceTxt(t){const ms=Math.max(0,Date.now()-depart(t)),d=Math.floor(ms/864e5);return (d?d+' T ':'')+two(Math.floor(ms/36e5)%24)+':'+two(Math.floor(ms/6e4)%60)+':'+two(Math.floor(ms/1e3)%60)}
 function routeHTML(t,ph){const n=esc(tname(t));const pos=ph==='go'?'':ph==='trip'?'style="--p:92%"':'style="--p:92%"';
- return `<div class="route"><span class="rp"><i>Von</i><b>Zuhause</b></span><span class="rl"><span class="rpl${ph==='go'?' mv':''}" ${pos}>✈️</span></span><span class="rp r"><i>${ph==='past'?'War in':'Nach'}</i><b>${n}</b></span></div>`}
+ return `<div class="route"><span class="rp"><i>Von</i><b>Zuhause</b></span><span class="rl"><span class="rpl${ph==='go'?' mv':''}" ${ph==='go'?`style="animation-delay:-${Date.now()%7000}ms"`:pos}>✈️</span></span><span class="rp r"><i>${ph==='past'?'War in':'Nach'}</i><b>${n}</b></span></div>`}
 function tcard(t,lb,btn){const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,tag=btn?'button':'div',ph=phase(t);
  const dt=esc([fmtDate(t.date),t.time?t.time+' Uhr':''].filter(Boolean).join(' · ')||'Kein Datum');
  let em=`<span class="em">${esc(t.emoji)}</span>`,mid=cdHTML(t),msg=vibe(t,x.a&&x.a===x.d?100:p),cls='',extra='';
