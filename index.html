@@ -77,8 +77,10 @@ li:not(:last-child)>.cell::after,.grp>.cell:not(:last-child)::after{content:"";p
 .cell .plus .ic{width:14px;height:14px;stroke-width:3}
 .cell input{flex:1;border:0;background:none;min-height:44px;padding:0;outline:none;font-size:17px}
 .cell input::placeholder{color:var(--ter)}
-.cell input[type=date]{text-align:right;color:var(--tint);flex:none;min-width:130px;-webkit-appearance:none;appearance:none;background:none}
-.cell input[type=date]::-webkit-date-and-time-value{text-align:right}
+.cell input:is([type=date],[type=time]){text-align:right;color:var(--tint);flex:none;min-width:130px;-webkit-appearance:none;appearance:none}
+.cell input[type=time]{min-width:90px}
+.cell input::-webkit-date-and-time-value{text-align:right}
+.cell input.sw{flex:none;min-height:0;height:31px;width:51px;padding:0} /* sonst zieht iOS den Schalter in die Breite */
 .sw{position:relative;width:51px;height:31px;flex:none;-webkit-appearance:none;appearance:none;margin:0;border-radius:99px;background:var(--fill);transition:background-color .25s;cursor:pointer}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s var(--ease)}
 .sw:checked{background:var(--green)}
@@ -87,22 +89,17 @@ li:not(:last-child)>.cell::after,.grp>.cell:not(:last-child)::after{content:"";p
 /* Tab-Bar */
 #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;height:var(--tab);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep);transition:transform .35s var(--ease)}
 #tabbar.off{transform:translateY(110%)}
-#tabbar button{display:grid;justify-items:center;align-content:start;padding-top:6px;gap:1px;color:#999;font-size:10px;font-weight:500;letter-spacing:.1px}
+#tabbar button{position:relative;display:grid;justify-items:center;align-content:start;padding-top:6px;gap:1px;color:#999;font-size:10px;font-weight:500;letter-spacing:.1px}
 #tabbar button .ic{width:26px;height:26px;stroke-width:1.8}
 #tabbar button[aria-selected=true]{color:var(--tint)}
 #tabbar button[aria-selected=true] .ic{fill:currentColor;fill-opacity:.15}
-/* Schalter nicht strecken (iOS-Fehler) */
-.cell input.sw{flex:none;min-height:0;height:31px;width:51px;padding:0}
-.cell input[type=time]{text-align:right;color:var(--tint);flex:none;min-width:90px;-webkit-appearance:none;appearance:none;background:none}
-.cell input[type=time]::-webkit-date-and-time-value{text-align:right}
 .sheetnb .nt{opacity:1}
 .nbtn:disabled{opacity:.35}
-#tabbar button{position:relative}
 #tabbar .bdg{position:absolute;top:2px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;font-weight:600;line-height:18px;text-align:center;transition:transform .35s var(--ease)}
 #tabbar .bdg:empty{transform:scale(0)}
 /* Live-Countdown */
 .cdb{display:flex;gap:6px;position:relative}
-.cdb>span{flex:1;background:rgba(255,255,255,.2);border-radius:12px;padding:7px 0 6px;text-align:center}
+.cdb>span{flex:1;height:60px;background:rgba(255,255,255,.2);border-radius:12px;padding:7px 0 6px;text-align:center}
 .cdb b{display:block;font-size:28px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .cdb b.tk{animation:tk .4s var(--ease)}
 @keyframes tk{from{transform:translateY(-8px) scale(.9);opacity:.2}}
@@ -122,15 +119,11 @@ button.tcard:active{transform:scale(.97);transition:none}
 .tcard .pg i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s var(--ease)}
 .flyw{list-style:none;padding:0}
 /* Abfahrt erreicht / unterwegs / vergangen */
-.since{display:flex;align-items:baseline;gap:10px;background:rgba(255,255,255,.2);border-radius:12px;padding:10px 14px}
-.since b{font-size:28px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3px}
-.since i{font-style:normal;font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
 .tcard .em.fly{animation:flyem 3.2s ease-in-out infinite}
 @keyframes flyem{0%,100%{transform:rotate(-12deg) translate(0,0)}50%{transform:rotate(-6deg) translate(-10px,-12px)}}
 .tcard.past{background:linear-gradient(150deg,#a1a1a6 0%,#8e8e93 45%,#636366 100%);box-shadow:0 14px 30px rgba(0,0,0,.18)}
 .tcard.past .em{animation:none;transform:rotate(-8deg)}
 .tcard .plane{position:absolute;left:0;top:0;font-size:96px;line-height:1;pointer-events:none;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25));will-change:transform}
-.cdb>span{height:60px}
 .route{height:60px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.2);border-radius:12px;padding:0 14px;position:relative}
 .route .rp{display:grid;min-width:0;max-width:38%}
 .route .rp i{font-style:normal;font-size:11px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.3px}
@@ -140,9 +133,7 @@ button.tcard:active{transform:scale(.97);transition:none}
 .route .rl::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.6)}
 .route .rpl{position:absolute;top:50%;left:var(--p,50%);font-size:22px;line-height:1;transform:translate(-50%,-50%) rotate(45deg)}
 .route .rpl.mv{animation:rmv 7s ease-in-out infinite}
-@keyframes rmv{0%{left:8%}50%{left:92%}100%{left:8%}}
-.route .rpl.mv{animation-name:rmv2}
-@keyframes rmv2{0%{left:8%;opacity:0}8%{opacity:1}85%{left:92%;opacity:1}100%{left:92%;opacity:0}}
+@keyframes rmv{0%{left:8%;opacity:0}8%{opacity:1}85%{left:92%;opacity:1}100%{left:92%;opacity:0}}
 .tcard .stamp{position:absolute;right:16px;top:98px;padding:4px 10px;border:2.5px solid rgba(255,255,255,.85);border-radius:8px;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;transform:rotate(-10deg);opacity:.9}
 /* Geführte Tour */
 #coach{position:fixed;inset:0;z-index:79;display:none;pointer-events:none}
@@ -169,83 +160,28 @@ button.tcard:active{transform:scale(.97);transition:none}
 #coach .bub .cb2{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
 #coach .bub .cb2 small{color:var(--sec);font-size:13px;font-variant-numeric:tabular-nums}
 #coach .bub .cbtn{min-height:36px;padding:0 16px;border-radius:99px;background:var(--tint);color:#fff;font-weight:600;font-size:15px}
-#coach .bub .cbtn:disabled{opacity:.35}
 #coach .bub.pop{animation:bubp .45s cubic-bezier(.34,1.56,.64,1)}
-#coach .holdh{position:fixed;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;pointer-events:none;display:none}
-#coach .holdh.on{display:block}
-#coach .holdh::before{content:"";position:absolute;inset:12px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.25);animation:hpress 2s ease-in-out infinite}
-#coach .holdh svg{position:absolute;inset:0;transform:rotate(-90deg)}
-#coach .holdh circle{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:0 100;animation:hring 2s ease-in-out infinite}
-@keyframes hpress{0%,100%{transform:scale(1)}15%,70%{transform:scale(.8)}}
-@keyframes hring{0%,12%{stroke-dasharray:0 100;opacity:1}65%{stroke-dasharray:100 100;opacity:1}80%,100%{stroke-dasharray:100 100;opacity:0}}
 @keyframes bubp{from{transform:scale(.85);opacity:0}}
-.wel{position:fixed;inset:0;z-index:86;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 32px calc(env(safe-area-inset-bottom) + 24px)}
+.wel{position:fixed;inset:0;z-index:85;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 32px calc(env(safe-area-inset-bottom) + 24px)}
 .wel h1{margin:26px 0 8px;font-size:34px;line-height:40px;font-weight:800;letter-spacing:.37px;animation:obin .6s var(--ease) .15s both}
 .wel p{margin:0 0 34px;font-size:17px;color:var(--sec);max-width:28ch;animation:obin .6s var(--ease) .3s both}
 .wel .fbtn{max-width:340px;animation:obin .6s var(--ease) .45s both}
-.wel .btn.ghost{margin-top:8px;animation:obin .6s var(--ease) .55s both}
+.wel .skipb{margin-top:8px;min-height:44px;padding:0 16px;color:var(--tint);animation:obin .6s var(--ease) .55s both}
 .wel .obicon{animation:appi .9s cubic-bezier(.34,1.56,.64,1) both}
-/* Einführung (interaktiv) */
-#onb{position:fixed;inset:0;z-index:85;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
-#onb.on{display:flex}
-.obtop{display:flex;justify-content:flex-end;height:44px;padding:0 8px}
-.obs{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.obs::-webkit-scrollbar{display:none}
-.obp{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px 10px;text-align:center;overflow-y:auto}
-.obp h2{margin:26px 0 6px;font-size:28px;line-height:34px;font-weight:800;letter-spacing:.36px}
-.obp>p{margin:0;font-size:17px;color:var(--sec);max-width:30ch}
-.obp .ok{height:24px;margin-top:12px;color:var(--green);font-weight:600;font-size:15px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
-.obp .ok.on{opacity:1;transform:none}
-.demo{width:100%;max-width:380px;text-align:left;position:relative}
-.demo .items{margin:0}
-.demo .tcard{width:100%;margin:0}
-.demo .tcard .em{cursor:pointer;pointer-events:auto}
-.odots{display:flex;gap:7px;justify-content:center;margin:6px 0 14px}
-.odots i{width:7px;height:7px;border-radius:9px;background:var(--ter);transition:width .35s var(--ease),background-color .3s}
-.odots i.on{width:20px;background:var(--tint)}
-.demo .obicon{margin:0 auto}
-.obbtn{display:flex;justify-content:center;padding:0 32px}
-.obbtn .fbtn{max-width:376px}
-.thint{position:absolute;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--tint) 22%,transparent);border:2px solid color-mix(in srgb,var(--tint) 60%,transparent);pointer-events:none;animation:thint 1.6s ease-out infinite;z-index:3}
-@keyframes thint{0%{transform:scale(.5);opacity:0}25%{opacity:1;transform:scale(1)}55%{transform:scale(.82)}100%{transform:scale(1.35);opacity:0}}
-.demo .cell.swh{animation:swh 2.6s cubic-bezier(.45,0,.2,1) infinite}
-@keyframes swh{0%,18%{transform:none}42%,62%{transform:translateX(-96px)}86%,100%{transform:none}}
-.demo li.lift>.cell{transform:scale(1.04);box-shadow:0 14px 30px rgba(0,0,0,.2);border-radius:12px;position:relative;z-index:2;transition:transform .35s var(--ease),box-shadow .35s}
-.demo .dmenu{margin:10px 0 0 16px;width:230px}
-.demo .dmenu.ctxm{position:relative}
-.hold{position:absolute;right:16px;top:50%;margin-top:-15px;width:30px;height:30px;pointer-events:none}
-.hold circle{fill:none;stroke:var(--tint);stroke-width:3;stroke-dasharray:0 100;transform:rotate(-90deg);transform-origin:center}
-.demo li.press .hold circle{stroke-dasharray:100 100;transition:stroke-dasharray .45s linear}
+/* Willkommen */
+#onb{display:none}
+#onb.on{display:block}
 .obicon{width:110px;height:110px;border-radius:26px;background:linear-gradient(150deg,#5c74ff,#2340d6);display:grid;place-items:center;box-shadow:0 18px 40px rgba(35,64,214,.35)}
 .obicon svg{width:76px;height:auto}
-.obp.cur .obicon{animation:appi .9s cubic-bezier(.34,1.56,.64,1) both}
-.ob{max-width:440px;margin:0 auto;padding:0 32px}
-.ob .appi{width:78px;height:78px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(150deg,#5c74ff,#2340d6);display:grid;place-items:center;box-shadow:0 14px 30px rgba(35,64,214,.35);animation:appi .9s cubic-bezier(.34,1.56,.64,1) both}
-.ob .appi svg{width:54px;height:auto}
 @keyframes appi{from{transform:scale(.3) rotate(-14deg);opacity:0}}
-.ob h1{margin:0 0 24px;text-align:center;font-size:32px;line-height:37px;font-weight:800;letter-spacing:.37px;animation:obin .6s var(--ease) .15s both}
-.ob h1 span{color:var(--tint)}
-.ob .fr{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;animation:obin .6s var(--ease) both}
-.ob .fr .fi{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--c)}
-.ob .fr .fi .ic{width:34px;height:34px;stroke-width:1.8}
-.ob .fr b{display:block;font-size:17px;font-weight:600;margin-bottom:2px}
-.ob .fr span{display:block;font-size:15px;line-height:20px;color:var(--sec);letter-spacing:-.24px}
-.ob .tip{display:flex;gap:10px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--cell);font-size:15px;color:var(--sec);animation:obin .6s var(--ease) both}
-.ob .tip .ic{width:22px;height:22px;color:var(--tint)}
 @keyframes obin{from{opacity:0;transform:translateY(18px)}}
-.obf{position:fixed;left:0;right:0;bottom:0;padding:16px 32px calc(env(safe-area-inset-bottom) + 20px);background:linear-gradient(transparent,var(--bg) 30%)}
-.obf .fbtn{max-width:376px;margin:0 auto;display:flex;animation:obin .6s var(--ease) .9s both}
-/* Seite "Alle" */
+/* Übersicht: Offen / Eingepackt / Alle */
 .tile.allt{grid-template-columns:auto 1fr;align-items:center;gap:10px 8px;color:#fff;background:linear-gradient(150deg,#48484a,#1c1c1e);box-shadow:0 10px 22px rgba(0,0,0,.18)}
 .tile.allt.dnt{background:linear-gradient(150deg,#4cd964,#28a745);box-shadow:0 10px 22px rgba(52,199,89,.3)}
-.tile.allt::after{display:none}
-.tile.allt .ci{background:rgba(255,255,255,.22)!important;color:#fff}
-.tile.allt .n,.tile.allt .nm{color:#fff!important}
-.tile.allt .nm{opacity:.92}
+.tile.allt .ci{background:rgba(255,255,255,.22)}
+.tile.allt .nm{color:#fff;opacity:.92}
 .tile.allt:active{background:linear-gradient(150deg,#3a3a3c,#000)}
 .tile.allt.dnt:active{background:linear-gradient(150deg,#34c759,#1e8e3e)}
-.tile.allt .ci{background:light-dark(#3a3a3c,#636366)}
-.tile.allt .nm{color:var(--label)}
 #v-all .lt h1{color:light-dark(#3a3a3c,#e5e5ea)}
 .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:8px 16px 6px;padding:2px;border-radius:9px;background:var(--fill)}
 .seg::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3);border-radius:7px;background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .35s var(--ease)}
@@ -262,7 +198,7 @@ button.tcard:active{transform:scale(.97);transition:none}
 /* Eigene Sachen der Reise */
 .tile.vt{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent)}
 .tile .ci.emo{background:color-mix(in srgb,var(--c) 18%,transparent);font-size:19px}
-.tile.addt{box-shadow:inset 0 0 0 1.5px var(--ter);background:transparent;border:0;outline:1.5px dashed var(--ter);outline-offset:-1.5px;box-shadow:none}
+.tile.addt{background:transparent;outline:1.5px dashed var(--ter);outline-offset:-1.5px}
 .tile.addt .ci{background:var(--fill);color:var(--tint)}
 .tile.addt .nm{color:var(--tint)}
 .items li.addli{overflow:visible}
@@ -357,6 +293,104 @@ mark{background:none;color:var(--tint);font-weight:600}
 li.d .st{background-size:100% 1.5px}
 .tile .n.bmp{animation:bmp .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes bmp{30%{transform:scale(1.35);color:var(--c)}}
+
+/* Reisen */
+.emp{text-align:center;color:var(--sec);padding:60px 32px;font-size:15px}
+.emp b{display:block;color:var(--label);font-size:22px;font-weight:700;margin-bottom:6px}
+.big{display:flex;justify-content:center;margin:24px 16px 0}
+.fbtn{min-height:50px;border-radius:14px;background:var(--tint);color:#fff;font-weight:600;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:opacity .2s}
+.fbtn:active{opacity:.6;transition:none}
+.fbtn.gray{background:var(--fill);color:var(--tint)}
+
+/* Packen */
+.tiles{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 16px 0}
+.tile{background:var(--cell);border-radius:12px;padding:10px 12px 10px 10px;display:grid;grid-template-columns:auto 1fr;gap:10px 8px;text-align:left;transition:transform .25s var(--ease),background-color .3s}
+.tile:active{transform:scale(.96);background:var(--hi);transition:none}
+.tile .ci{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center}
+.tile .ci .ic{width:19px;height:19px}
+.tile .n{justify-self:end;font-size:28px;line-height:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.36px}
+.tile .nm{grid-column:1/-1;font-size:15px;font-weight:600;color:var(--sec);letter-spacing:-.24px;line-height:20px;overflow-wrap:anywhere;hyphens:auto}
+.tile.ok .ci{background:var(--fill);color:var(--sec)}
+.tile.ok .n{color:var(--sec)}
+
+/* Kategorie */
+#v-cat .lt h1{color:var(--c)}
+.kbar{height:4px;border-radius:9px;background:var(--fill);margin:10px 16px 0;overflow:hidden}
+.kbar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .5s var(--ease)}
+.items{list-style:none;margin:0 16px;padding:0;background:var(--cell);border-radius:10px;overflow:hidden}
+.items li{position:relative;overflow:hidden}
+.items li:not(:last-child)::after{content:"";position:absolute;left:52px;right:0;bottom:0;height:.5px;background:var(--sep);z-index:3;pointer-events:none}
+.items .cell::after{display:none}
+.items .act{visibility:hidden}.items li.swp .act{visibility:visible}
+.items .act{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:center;padding-right:18px;color:#fff;font-size:15px;font-weight:500;background:#ff9500}
+.items .cell{--sx:52px;touch-action:pan-y;transition:background-color .3s,transform .35s var(--ease)}
+.items .cell.drag{transition:none}
+.cb{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ter);display:grid;place-items:center;flex:none;transition:border-color .2s}
+.cb i{width:14px;height:14px;border-radius:50%;background:var(--c);transform:scale(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.items .cell,.tile{-webkit-touch-callout:none}
+li.d .cb{border-color:var(--c)}
+li.d .cb i{transform:scale(1)}
+li.d .tx b{color:var(--sec)}
+li.pop .cb{animation:pop .3s var(--ease)}
+@keyframes pop{40%{transform:scale(1.25)}}
+.cele{display:grid;justify-items:center;gap:4px;padding:26px 16px 22px;text-align:center;background:var(--cell)}
+.cele b{font-size:20px;font-weight:700;margin-top:10px}
+.cele span{color:var(--sec);font-size:15px}
+.seal{width:68px;height:68px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 40%,transparent);animation:seal .7s var(--ease)}
+.seal .ic{width:36px;height:36px;stroke-width:3}
+@keyframes seal{0%{transform:scale(.2) rotate(-40deg);opacity:0}60%{transform:scale(1.12) rotate(4deg)}}
+.skipl .tx b{color:var(--sec)}
+
+/* Fertig */
+#v-done{text-align:center;padding-top:env(safe-area-inset-top)}
+#v-done.on{display:grid;align-content:center;justify-items:center;gap:10px}
+#v-done .case{width:min(52vw,200px);margin-bottom:8px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+#v-done h1{margin:0;font-size:34px;font-weight:700;letter-spacing:.37px}
+#v-done p{margin:0 32px;color:var(--sec);font-size:17px}
+#v-done .grp{width:calc(100% - 32px);max-width:420px;margin:18px 16px 0}
+#v-done .db{display:grid;gap:10px;width:calc(100% - 32px);max-width:420px;margin-top:22px}
+
+/* Listen */
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+
+/* Liste bearbeiten */
+.lhead{display:grid;justify-items:center;gap:14px;margin:8px 16px 0;background:var(--cell);border-radius:12px;padding:20px 16px 16px}
+.lhead .ci{width:76px;height:76px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent);transition:background-color .25s}
+.lhead .ci .ic{width:40px;height:40px}
+.lhead input{width:100%;text-align:center;font-size:22px;font-weight:700;color:var(--c);background:var(--fill);border:0;border-radius:10px;min-height:52px;outline:none;letter-spacing:.35px}
+.pal{margin:12px 16px 0;background:var(--cell);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:12px;justify-items:center}
+.pal button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:transform .2s var(--ease)}
+.pal button:active{transform:scale(.88)}
+.cols button{background:var(--s)}
+.cols button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cell),0 0 0 6px var(--ter)}
+.icns button{background:var(--fill);color:var(--sec)}
+.icns button[aria-pressed=true]{background:var(--c);color:#fff}
+.icns .ic{width:20px;height:20px}
+.ei .cell{--sx:52px}
+.minus{width:22px;height:22px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
+.minus i{width:10px;height:2px;border-radius:2px;background:#fff}
+.mv{color:var(--ter);width:32px;height:44px;display:grid;place-items:center;flex:none}
+.mv:disabled{opacity:.3}
+.mv .ic{width:18px;height:18px}
+
+/* iOS-Hinweisfenster */
+#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.2)}
+#alert.on{display:grid;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+#alert>div{width:270px;border-radius:14px;background:light-dark(rgba(242,242,242,.9),rgba(37,37,37,.9));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);text-align:center;overflow:hidden;animation:zoom .3s var(--ease)}
+@keyframes zoom{from{transform:scale(1.15);opacity:0}}
+#alert h3{margin:19px 16px 2px;font-size:17px;font-weight:600}
+#alert p{margin:0 16px 18px;font-size:13px;line-height:18px;letter-spacing:-.08px}
+#alert .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 16px 16px;font-size:13px;text-align:left}
+#alert .ab{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--sep)}
+#alert .ab button{min-height:44px;color:var(--tint);font-size:17px}
+#alert .ab button+button{border-left:.5px solid var(--sep);font-weight:600}
+#alert .ab button.dest{color:var(--red)}
+#alert .ab button:active{background:var(--hi)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:95;width:100%;height:100%}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -364,21 +398,6 @@ li.d .st{background-size:100% 1.5px}
 <div id="app">
 
 <!-- Reisen -->
-<style>
-.trow .ring{width:44px;height:44px;position:relative;flex:none;display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--label);font-variant-numeric:tabular-nums}
-.ring svg{position:absolute;inset:0;transform:rotate(-90deg);width:100%;height:100%}
-.ring circle{fill:none;stroke-width:4}
-.ring .bg{stroke:var(--fill)}.ring .fg{stroke:var(--tint);stroke-linecap:round;transition:stroke-dasharray .5s var(--ease)}
-.trow.cur .tx b{font-weight:600}
-.trow .dot{width:8px;height:8px;border-radius:50%;background:var(--tint);flex:none}
-.past .ring .fg{stroke:var(--sec)}
-.emp{text-align:center;color:var(--sec);padding:60px 32px;font-size:15px}
-.emp b{display:block;color:var(--label);font-size:22px;font-weight:700;margin-bottom:6px}
-.big{display:flex;justify-content:center;margin:24px 16px 0}
-.fbtn{min-height:50px;border-radius:14px;background:var(--tint);color:#fff;font-weight:600;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:opacity .2s}
-.fbtn:active{opacity:.6;transition:none}
-.fbtn.gray{background:var(--fill);color:var(--tint)}
-</style>
 <section class="page" id="v-trips">
  <header class="nb"><div class="nbi"><span></span><span class="nt">Reisen</span><span class="nr"><button class="nbtn" data-act="newTrip" aria-label="Neue Reise"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></span></div></header>
  <div class="lt"><h1>Reisen</h1></div>
@@ -402,59 +421,13 @@ li.d .st{background-size:100% 1.5px}
 </section>
 
 <!-- Packen -->
-<style>
-.hero{margin:6px 16px 0;background:var(--cell);border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px}
-.hero .ring{width:64px;height:64px;position:relative;flex:none;display:grid;place-items:center;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
-.hero .ring circle{stroke-width:6}
-.hero b{display:block;font-size:20px;font-weight:700;letter-spacing:.38px}
-.hero .s2{color:var(--sec);font-size:15px;letter-spacing:-.24px}
-.cap{display:inline-block;margin-top:6px;background:color-mix(in srgb,var(--tint) 14%,transparent);color:var(--tint);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;letter-spacing:-.08px}
-.cap:empty{display:none}
-.tiles{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 16px 0}
-.tile{background:var(--cell);border-radius:12px;padding:10px 12px 10px 10px;display:grid;grid-template-columns:auto 1fr;gap:10px 8px;text-align:left;transition:transform .25s var(--ease),background-color .3s}
-.tile:active{transform:scale(.96);background:var(--hi);transition:none}
-.tile .ci{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center}
-.tile .ci .ic{width:19px;height:19px}
-.tile .n{justify-self:end;font-size:28px;line-height:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.36px}
-.tile .nm{grid-column:1/-1;font-size:15px;font-weight:600;color:var(--sec);letter-spacing:-.24px;line-height:20px;overflow-wrap:anywhere;hyphens:auto}
-.tile.ok .ci{background:var(--fill);color:var(--sec)}
-.tile.ok .n{color:var(--sec)}
-</style>
 <section class="page" id="v-home">
  <header class="nb"><div class="nbi"><span></span><span class="nt"></span><span class="nr"><button class="nbtn" data-act="editTrip">Bearbeiten</button></span></div></header>
- <div class="lt"><h1 id="homeTitle"></h1></div>
+ <div class="lt"><h1>Packen</h1></div>
  <div id="homeBody"></div>
 </section>
 
 <!-- Kategorie -->
-<style>
-#v-cat .lt h1{color:var(--c)}
-.kbar{height:4px;border-radius:9px;background:var(--fill);margin:10px 16px 0;overflow:hidden}
-.kbar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .5s var(--ease)}
-.items{list-style:none;margin:0 16px;padding:0;background:var(--cell);border-radius:10px;overflow:hidden}
-.items li{position:relative;overflow:hidden}
-.items li:not(:last-child)::after{content:"";position:absolute;left:52px;right:0;bottom:0;height:.5px;background:var(--sep);z-index:3;pointer-events:none}
-.items .cell::after{display:none}
-.items .act{visibility:hidden}.items li.swp .act{visibility:visible}
-.items .act{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:center;padding-right:18px;color:#fff;font-size:15px;font-weight:500;background:#ff9500}
-.items .cell{--sx:52px;touch-action:pan-y;transition:background-color .3s,transform .35s var(--ease)}
-.items .cell.drag{transition:none}
-.cb{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ter);display:grid;place-items:center;flex:none;transition:border-color .2s}
-.cb i{width:14px;height:14px;border-radius:50%;background:var(--c);transform:scale(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-.items .cell{-webkit-touch-callout:none}.tile{-webkit-touch-callout:none}
-li.d .cb{border-color:var(--c)}
-li.d .cb i{transform:scale(1)}
-li.d .tx b{color:var(--sec)}
-li.pop .cb{animation:pop .3s var(--ease)}
-@keyframes pop{40%{transform:scale(1.25)}}
-.cele{display:grid;justify-items:center;gap:4px;padding:26px 16px 22px;text-align:center;background:var(--cell)}
-.cele b{font-size:20px;font-weight:700;margin-top:10px}
-.cele span{color:var(--sec);font-size:15px}
-.seal{width:68px;height:68px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 40%,transparent);animation:seal .7s var(--ease)}
-.seal .ic{width:36px;height:36px;stroke-width:3}
-@keyframes seal{0%{transform:scale(.2) rotate(-40deg);opacity:0}60%{transform:scale(1.12) rotate(4deg)}}
-.skipl .tx b{color:var(--sec)}
-</style>
 <section class="page" id="v-cat">
  <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"><button class="nbtn" data-act="editCat">Bearbeiten</button></span></div></header>
  <div class="lt"><h1></h1><p id="catSub"></p></div>
@@ -484,24 +457,8 @@ li.pop .cb{animation:pop .3s var(--ease)}
 </section>
 
 <!-- Fertig -->
-<style>
-#v-done{text-align:center;padding-top:env(safe-area-inset-top)}
-#v-done.on{display:grid;align-content:center;justify-items:center;gap:10px}
-#v-done .case{width:min(52vw,200px);margin-bottom:8px;animation:bob 2.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
-#v-done h1{margin:0;font-size:34px;font-weight:700;letter-spacing:.37px}
-#v-done p{margin:0 32px;color:var(--sec);font-size:17px}
-#v-done .grp{width:calc(100% - 32px);max-width:420px;margin:18px 16px 0}
-#v-done .db{display:grid;gap:10px;width:calc(100% - 32px);max-width:420px;margin-top:22px}
-</style>
 <section class="page notab" id="v-done">
- <svg class="case" viewBox="0 0 160 170" aria-hidden="true">
-  <rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#8e8e93" stroke-width="9"/>
-  <rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/>
-  <rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/>
-  <circle cx="80" cy="88" r="26" fill="#fff"/><path d="M67 88l9 9 17-18" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="36" cy="160" r="8" fill="#3a3a3c"/><circle cx="124" cy="160" r="8" fill="#3a3a3c"/>
- </svg>
+ <div class="case" id="doneCase"></div>
  <h1>Alles gepackt!</h1>
  <p id="doneTxt"></p>
  <div class="grp" id="doneStats"></div>
@@ -519,10 +476,6 @@ li.pop .cb{animation:pop .3s var(--ease)}
 </section>
 
 <!-- Listen -->
-<style>
-.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.dots i{width:9px;height:9px;border-radius:50%;background:var(--c)}
-</style>
 <section class="page" id="v-lists">
  <header class="nb"><div class="nbi"><span></span><span class="nt">Listen</span><span class="nr"></span></div></header>
  <div class="lt"><h1>Listen</h1><p>Änderungen gelten für alle Reisen.</p></div>
@@ -538,26 +491,6 @@ li.pop .cb{animation:pop .3s var(--ease)}
 </section>
 
 <!-- Liste bearbeiten -->
-<style>
-.lhead{display:grid;justify-items:center;gap:14px;margin:8px 16px 0;background:var(--cell);border-radius:12px;padding:20px 16px 16px}
-.lhead .ci{width:76px;height:76px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 40%,transparent);transition:background-color .25s}
-.lhead .ci .ic{width:40px;height:40px}
-.lhead input{width:100%;text-align:center;font-size:22px;font-weight:700;color:var(--c);background:var(--fill);border:0;border-radius:10px;min-height:52px;outline:none;letter-spacing:.35px}
-.pal{margin:12px 16px 0;background:var(--cell);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:12px;justify-items:center}
-.pal button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:transform .2s var(--ease)}
-.pal button:active{transform:scale(.88)}
-.cols button{background:var(--s)}
-.cols button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cell),0 0 0 6px var(--ter)}
-.icns button{background:var(--fill);color:var(--sec)}
-.icns button[aria-pressed=true]{background:var(--c);color:#fff}
-.icns .ic{width:20px;height:20px}
-.ei .cell{--sx:52px}
-.minus{width:22px;height:22px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
-.minus i{width:10px;height:2px;border-radius:2px;background:#fff}
-.mv{color:var(--ter);width:32px;height:44px;display:grid;place-items:center;flex:none}
-.mv:disabled{opacity:.3}
-.mv .ic{width:18px;height:18px}
-</style>
 <section class="page" id="v-ledit">
  <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"><button class="nbtn b" data-back>Fertig</button></span></div></header>
  <div class="lhead"><span class="ci" id="lci"></span><input id="lname" aria-label="Name der Liste" autocomplete="off" enterkeyhint="done"></div>
@@ -593,28 +526,12 @@ li.pop .cb{animation:pop .3s var(--ease)}
 </nav>
 
 <!-- iOS-Hinweisfenster -->
-<style>
-#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.2)}
-#alert.on{display:grid;animation:fade .2s}
-@keyframes fade{from{opacity:0}}
-#alert>div{width:270px;border-radius:14px;background:light-dark(rgba(242,242,242,.9),rgba(37,37,37,.9));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);text-align:center;overflow:hidden;animation:zoom .3s var(--ease)}
-@keyframes zoom{from{transform:scale(1.15);opacity:0}}
-#alert h3{margin:19px 16px 2px;font-size:17px;font-weight:600}
-#alert p{margin:0 16px 18px;font-size:13px;line-height:18px;letter-spacing:-.08px}
-#alert .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 16px 16px;font-size:13px;text-align:left}
-#alert .ab{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--sep)}
-#alert .ab button{min-height:44px;color:var(--tint);font-size:17px}
-#alert .ab button+button{border-left:.5px solid var(--sep);font-weight:600}
-#alert .ab button.dest{color:var(--red)}
-#alert .ab button:active{background:var(--hi)}
-#fx{position:fixed;inset:0;pointer-events:none;z-index:95;width:100%;height:100%}
-</style>
 <div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="aT"><div><h3 id="aT"></h3><p id="aM"></p><input id="aI" class="ain" hidden autocomplete="off" enterkeyhint="done"><label class="opt" id="aO"><span id="aOt"></span><input type="checkbox" class="sw" id="aOc" checked></label><div class="ab"><button id="aNo">Abbrechen</button><button id="aYes" class="dest">OK</button></div></div></div>
 <canvas id="fx"></canvas>
 <div id="undo" role="status"><span id="undoTx"></span><button id="undoBtn">Rückgängig</button></div>
 <div id="ctx"></div>
 <div id="onb" role="dialog" aria-modal="true" aria-labelledby="obT"></div>
-<div id="coach"><div class="spot"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="bub" role="dialog" aria-live="polite"></div><div class="holdh"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="24" pathLength="100"/></svg></div></div>
+<div id="coach"><div class="spot"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="blk"></div><div class="bub" role="dialog" aria-live="polite"></div></div>
 <div id="toast" role="status" aria-live="polite"><span class="te"></span><div><b></b><span></span></div></div>
 
 <script>
@@ -673,7 +590,7 @@ const defLib=()=>({
  profiles:DEF_PROFILES.map(([n,cats])=>({id:'p-'+slug(n),name:n,cats}))
 });
 const newTripObj=(o={})=>Object.assign({id:uid('t'),name:'',date:'',time:'',emoji:'🧳',color:'#007aff',sel:[...BASE],done:{},skip:{},qty:{},ms:{},extra:[],todo:[],hide:false,created:Date.now()},o);
-const EMOJIS=['🧳','✈️','🏖️','🏝️','⛷️','🏔️','🏕️','🥾','🚲','⛵','🏙️','🚗','🚆','🎒','🗺️','🌴','❄️','🏰','🍕','🎡','🎢','🏟️','🎄','🎉'];
+const EMOJIS=['🧳','✈️','🏖️','🏝️','⛷️','🏔️','🏕️','🥾','🚲','⛵','🏙️','🚗','🚆','🎒','🗺️','🌴','❄️','🏰','🏡','🍕','🎡','🎢','🏟️','🎄','🎉'];
 const PEM={'p-staedtetrip':'🏙️','p-skiurlaub':'⛷️','p-wandertour':'🥾','p-camping':'🏕️','p-ferienwohnung':'🏡','p-segeltoern':'⛵','p-radtour':'🚲'};
 const PCOL={'p-staedtetrip':'#5856d6','p-skiurlaub':'#32ade6','p-wandertour':'#34c759','p-camping':'#a2845e','p-ferienwohnung':'#ff2d55','p-segeltoern':'#30b0c7','p-radtour':'#ff9500'};
 
@@ -683,23 +600,29 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ico=(k,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24">${ICONS[k]||ICONS.case}</svg>`;
 const chev='<svg class="chev" viewBox="0 0 8 14"><path d="M1.5 1.5L6.5 7l-5 5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const check='<svg class="ic ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const plus='<span class="plus"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>';
+const plusIc='<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+const plus=`<span class="plus">${plusIc}</span>`;
 const upIc='<svg class="ic" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
-const okIcon='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const okIc='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* Koffer: mark = Zeichen im weißen Kreis */
+const OK_MARK='<path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+const PLUS_MARK='<path d="M80 78v20M70 88h20" stroke="#007aff" stroke-width="6" stroke-linecap="round"/>';
+const suitcase=(mark,handle='#8e8e93',wheels='#3a3a3c')=>`<svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="${handle}" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/>${mark}<circle cx="36" cy="160" r="8" fill="${wheels}"/><circle cx="124" cy="160" r="8" fill="${wheels}"/></svg>`;
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EASE='cubic-bezier(.32,.72,0,1)';
 
 /* ---------- Speicher ---------- */
 let S;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}updBadge()}
-function load(d){
- let s=d&&d.v===2&&d.trips?d:null;
- if(!s)try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===2&&x.trips)s=x}catch(e){}
+function load(){
+ let s=null;
+ try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===2&&x.trips)s=x}catch(e){}
  if(!s){
   s={v:2,lib:defLib(),trips:[],cur:''};
   try{const o=JSON.parse(localStorage.getItem(KEY1));
    if(o&&o.sel){const t=newTripObj({name:o.name||'',date:o.date||'',sel:o.sel,done:o.done||{},skip:o.skip||{},hide:!!o.hide});s.trips.push(t);s.cur=t.id}}catch(e){}
  }
+ s.lib??=defLib();
  if(!s.c1){s.trips=s.trips.filter(t=>t.name.trim()||Object.keys(t.done||{}).length);s.c1=1} // automatisch angelegte leere Reisen entfernen
  s.trips.forEach(t=>{t.emoji??='🧳';t.color??='#007aff';t.time??='';t.ms??={};t.qty??={};t.extra??=[];t.todo??=[];if(!t.name.trim())t.name='Meine Reise'});
  if(!s.lib.todoHist){const seen=new Set();s.lib.todoHist=[];s.trips.forEach(t=>(t.todo||[]).forEach(x=>{const k=x.t.trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);s.lib.todoHist.push(x.t.trim())}}))}
@@ -727,31 +650,33 @@ const totalsT=t=>{let a=0,d=0;selOf(t).forEach(c=>liveT(t,c).forEach(i=>{a++;if(
 const totals=()=>totalsT(TT());
 const allDone=()=>{const t=totals();return t.a>0&&t.a===t.d};
 function dayDiff(date){if(!date)return null;const [y,m,d]=date.split('-').map(Number);if(!y)return null;const n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
-function countdown(date){const n=dayDiff(date);return n==null?'':n>1?`Noch ${n} Tage`:n===1?'Morgen geht’s los':n===0?'Heute geht’s los':'Vorbei'}
 function fmtDate(date){if(!date)return '';const [y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})}
 const tname=t=>t?.name.trim()||'Neue Reise';
 function depart(t){if(!t?.date)return null;const [y,m,d]=t.date.split('-').map(Number);if(!y)return null;const [h,mi]=(t.time||'0:0').split(':').map(Number);return new Date(y,m-1,d,h||0,mi||0)}
 const two=n=>String(n).padStart(2,'0');
 function cdv(t){const ms=Math.max(0,depart(t)-Date.now());return [Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60]}
-function miniCD(t){const dep=depart(t);if(!dep)return '';if(dep<=Date.now())return dayDiff(t.date)<0?'':'Unterwegs';const v=cdv(t);return (v[0]?v[0]+' T ':'')+two(v[1])+':'+two(v[2])+':'+two(v[3])}
+function miniCD(t){const dep=depart(t);if(!dep)return '';const ph=phase(t);if(ph!=='soon')return ph==='go'?'Unterwegs':ph==='trip'?`Tag ${tripDay(t)}`:'';const v=cdv(t);return (v[0]?v[0]+' T ':'')+two(v[1])+':'+two(v[2])+':'+two(v[3])}
 function cdHTML(t){if(!depart(t))return `<div class="nod">Noch kein Datum. Leg eins fest, dann zählt die Uhr runter.</div>`;const v=cdv(t);return `<div class="cdb" data-cd="${t.id}">${['Tage','Std','Min','Sek'].map((l,i)=>`<span><b>${i?two(v[i]):v[i]}</b><i>${l}</i></span>`).join('')}</div>`}
+/* Bis 6 Stunden nach der Abfahrt wird der Abflug noch gezeigt */
+const justLeft=t=>{const ms=Date.now()-depart(t);return !!depart(t)&&ms>=0&&ms<6*36e5};
+let today=new Date().toDateString();
+document.addEventListener('visibilitychange',()=>{const d=new Date().toDateString();if(!document.hidden&&d!==today){today=d;if(['home','trips'].includes(top()))render()}});
 function tickCD(){
  const now=Date.now();
  document.querySelectorAll('[data-cd]').forEach(el=>{
   if(!el.offsetParent)return;const t=S.trips.find(x=>x.id===el.dataset.cd),dep=depart(t);if(!dep)return;
-  const ms=Math.max(0,dep-now),v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60];
+  const v=cdv(t);
   if(el.classList.contains('mcd')){el.textContent=miniCD(t);return}
   el.querySelectorAll('b').forEach((b,i)=>{const x=i?two(v[i]):String(v[i]);if(b.textContent!==x){b.textContent=x;if(!reduced()&&!el.dataset.init){b.classList.remove('tk');void b.offsetWidth;b.classList.add('tk')}}});
   delete el.dataset.init;
-  if(ms<=0&&!el.dataset.z){el.dataset.z=1;setTimeout(()=>launch(t,el.closest('.tcard'),el),350)}
+  if(dep<=now&&!el.dataset.z){el.dataset.z=1;if(justLeft(t))setTimeout(()=>launch(t,el.closest('.tcard'),el),350);else render()}
  });
- document.querySelectorAll('[data-cu]').forEach(el=>{if(!el.offsetParent)return;const t=S.trips.find(x=>x.id===el.dataset.cu);if(t&&depart(t))el.textContent=sinceTxt(t)});
 }
 setInterval(tickCD,1000);
 function vibe(t,p){const n=dayDiff(t.date);
  if(p===100)return 'Alles gepackt. Du bist bereit!';
  if(n==null)return 'Leg ein Datum fest, dann zählen wir runter.';
- if(n<0)return 'Schön war’s!';if(n===0)return 'Heute geht’s los. Gute Reise!';if(n===1)return 'Morgen geht’s los. Ist der Koffer schon zu?';
+ if(n===0)return 'Heute geht’s los. Gute Reise!';if(n===1)return 'Morgen geht’s los. Ist der Koffer schon zu?';
  if(n<=7)return 'Nur noch ein paar Mal schlafen.';if(n<=30)return 'Die Vorfreude steigt!';return 'Noch viel Zeit, aber Vorfreude geht immer.';}
 let toastT=0;
 function toast(em,title,text){const el=$('toast');el.querySelector('.te').textContent=em;el.querySelector(':scope>div>b').textContent=title;el.querySelector(':scope>div>span').textContent=text;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
@@ -783,20 +708,22 @@ $('aI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(
 const ROOT={trips:'trips',home:'home',lists:'lists'};
 const stack=()=>S.stacks[S.tab];
 const top=()=>stack()[stack().length-1];
-const pageEl=v=>$(v==='all'?'v-all':v==='todo'?'v-todo':v==='new'?'v-new':v==='trips'?'v-trips':v==='start'?'v-start':v==='home'?'v-home':v==='done'?'v-done':v==='lists'?'v-lists':v.startsWith('k-')?'v-cat':v.startsWith('l-')?'v-ledit':'v-pedit');
+const pageEl=v=>$({'k-':'v-cat','l-':'v-ledit','p-':'v-pedit'}[v.slice(0,2)]||'v-'+v);
 function valid(v){
  if(['trips','home','lists'].includes(v))return true;
  if(v==='new')return !!draft;
- if(v==='start'||v==='done')return !!T();
- if(v==='todo'||v==='all')return !!T();
+ if(['start','done','todo','all'].includes(v))return !!T();
  if(v.startsWith('k-'))return !!T()&&(v.slice(2)===VID||(!!libCat(v.slice(2))&&T().sel.includes(v.slice(2))));
  if(v.startsWith('l-'))return !!libCat(v.slice(2));
  if(v.startsWith('p-'))return !!prof(v);
  return false;
 }
 function cleanStacks(){for(const t in ROOT){const s=(S.stacks[t]||[]).filter((v,i)=>i>0&&valid(v));S.stacks[t]=[ROOT[t],...s]}}
+const TITLES={new:'Neue Reise',todo:'Vor der Abfahrt',trips:'Reisen',home:'Packen',lists:'Listen'};
+const MODES={open:'Offen',done:'Eingepackt',all:'Alle'};
 function titleOf(v){
- if(v==='new')return 'Neue Reise';if(v==='todo')return 'Vor der Abfahrt';if(v==='all')return {open:'Offen',done:'Eingepackt',all:'Alle'}[allMode()];if(v==='trips')return 'Reisen';if(v==='home')return 'Packen';if(v==='lists')return 'Listen';if(v==='start')return tname(T());
+ if(TITLES[v])return TITLES[v];
+ if(v==='all')return MODES[allMode()];if(v==='start')return tname(T());
  if(v.startsWith('k-')||v.startsWith('l-'))return byId(v.slice(2))?.name||'';
  if(v.startsWith('p-'))return prof(v)?.name||'';return '';
 }
@@ -832,12 +759,12 @@ function show(dir='none'){
  if(dir==='push'||dir==='up')el.scrollTop=0;
  navUI(v,el);
  if(dir!=='none'||!shown)intro(v,el,dir);
- if(dir!=='none'&&typeof hideUndo==='function')hideUndo();
+ if(dir!=='none')hideUndo();
  const from=shown;shown=el;
  $('tabbar').classList.toggle('off',v==='done'||v==='new');
  document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  save();
- const pr=animate(from,el,dir);pr.then(()=>{coachEv('view',v);if(v.startsWith('k-')&&(!coach.steps||coach.steps[coach.i]?.free))setTimeout(swipeHint,600)});return pr;
+ const pr=animate(from,el,dir);pr.then(()=>{coachEv('view',v);if(v.startsWith('k-'))setTimeout(()=>{if(top()===v&&(!coach.steps||coach.steps[coach.i]?.free))swipeHint()},700)});return pr;
 }
 function countUp(el,a,b,dur=700){
  if(reduced()||a===b){el.textContent=b;return}
@@ -856,15 +783,17 @@ function navUI(v,el){
  if(nt)nt.textContent=titleOf(v);
  onScroll(el);
 }
-function push(v){if(busy||!valid(v))return;stack().push(v);show(v==='done'||v==='new'?'up':'push')}
-function replaceTop(v){if(busy||!valid(v))return;stack()[stack().length-1]=v;show('fade')}
-function pop(){if(busy||stack().length<2)return;const was=stack().pop();show(was==='done'||was==='new'?'down':'pop')}
+/* Vor jedem Seitenwechsel: Feld verlassen, damit Getipptes auf der alten Seite gespeichert wird (iOS lässt den Fokus sonst stehen) */
+const leave=()=>{const a=document.activeElement;if(a?.matches('input'))a.blur()};
+function push(v){if(busy||!valid(v))return;leave();stack().push(v);show(v==='done'||v==='new'?'up':'push')}
+function replaceTop(v){if(busy||!valid(v))return;leave();stack()[stack().length-1]=v;show('fade');pageEl(v).scrollTop=0}
+function pop(){if(busy||stack().length<2)return;leave();const was=stack().pop();show(was==='done'||was==='new'?'down':'pop')}
 function tab(t){
- if(busy)return;
+ if(busy)return;leave();
  if(t===S.tab){if(stack().length>1){S.stacks[t]=[ROOT[t]];show('pop')}else pageEl(top()).scrollTo({top:0,behavior:'smooth'});return}
  S.tab=t;show('fade');
 }
-function switchTo(t,v){if(busy)return;S.tab=t;S.stacks[t]=v?[ROOT[t],v]:[ROOT[t]];show('fade')}
+function switchTo(t){if(busy)return;leave();S.tab=t;S.stacks[t]=[ROOT[t]];show('fade')}
 
 /* Großer Titel wird beim Scrollen zum kleinen Titel */
 function onScroll(el){const nb=el.querySelector('.nb');if(!nb)return;const h=el.querySelector('.lt h1,.lhead input');const lim=h?h.offsetTop+h.offsetHeight-nb.offsetHeight:4;nb.classList.toggle('s',el.scrollTop>Math.max(2,lim))}
@@ -883,7 +812,7 @@ document.querySelectorAll('.page').forEach(p=>p.addEventListener('scroll',()=>on
  },{passive:true});
  A.addEventListener('touchmove',e=>{
   if(!cur)return;const t=e.touches[0];dx=Math.max(0,t.clientX-sx);
-  if(!on){if(Math.abs(t.clientY-sy)>dx){cur=null;return}if(dx<8)return;on=true;
+  if(!on){if(Math.abs(t.clientY-sy)>dx){cur=null;return}if(dx<8)return;on=true;leave();
    const pv=stack()[stack().length-2];render(pv);under.classList.add('on');navUI(pv,under);under.style.zIndex=1;cur.style.zIndex=10;sh.style.display='block'}
   cur.style.transform=`translateX(${dx}px)`;
   under.style.transform=`translateX(${-W*.3*(1-dx/W)}px)`;sh.style.opacity=.1*(1-dx/W);
@@ -903,32 +832,46 @@ document.querySelectorAll('.page').forEach(p=>p.addEventListener('scroll',()=>on
 })();
 
 /* ---------- Seiten zeichnen ---------- */
-function render(v){
- if(v==='trips')renderTrips();
- else if(v==='start')renderStart();
- else if(v==='home')renderHome();
- else if(v==='done')renderDone();
- else if(v==='lists')renderLists();
- else if(v==='new')renderNew();
- else if(v==='todo')renderTodo();
- else if(v==='all')renderAll();
- else if(v.startsWith('k-'))renderCat(v.slice(2));
+const PAGES={trips:renderTrips,start:renderStart,home:renderHome,done:renderDone,lists:renderLists,new:renderNew,todo:renderTodo,all:renderAll};
+/* anim: Zeilen gleiten an ihren neuen Platz; tog: der gerade abgehakte Eintrag */
+function render(v=top(),anim,tog){
+ if(PAGES[v])PAGES[v](anim,tog);
+ else if(v.startsWith('k-'))renderCat(v.slice(2),anim,tog);
  else if(v.startsWith('l-'))renderLEdit(v.slice(2));
- else if(v.startsWith('p-'))renderPEdit(v);
+ else renderPEdit(v);
 }
-const ring=(p,r)=>`<svg viewBox="0 0 ${2*r+8} ${2*r+8}"><circle class="bg" cx="${r+4}" cy="${r+4}" r="${r}"/><circle class="fg" cx="${r+4}" cy="${r+4}" r="${r}" pathLength="100" stroke-dasharray="${p} 100"/></svg>`;
-
-const SUIT=`<svg viewBox="0 0 160 170" style="width:130px;height:auto" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#8e8e93" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="20" fill="#fff"/><path d="M80 78v20M70 88h20" stroke="#007aff" stroke-width="6" stroke-linecap="round"/><circle cx="36" cy="160" r="8" fill="#3a3a3c"/><circle cx="124" cy="160" r="8" fill="#3a3a3c"/></svg>`;
-function emptyTrips(){return `<div class="emp">${SUIT}<b style="margin-top:14px">Noch keine Reise</b>Plane deine erste Reise. Dann zählt hier ein Countdown bis zur Abfahrt runter.</div><div class="big" style="margin-top:0"><button class="fbtn" data-act="newTrip"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Reise planen</button></div>`}
+/* Positionen vor dem Neuzeichnen merken … */
+function snap(el,anim){
+ document.querySelectorAll('.flyw').forEach(w=>w.getAnimations().forEach(a=>a.finish()));
+ const before={};
+ if(anim&&!reduced())el.querySelectorAll('li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect());
+ return before;
+}
+/* … und danach alle Zeilen von dort an den neuen Platz gleiten lassen */
+function glide(el,before,anim,tog){
+ if(!anim||reduced())return;
+ const any=Object.keys(before).length||tog?.add,D=650;
+ el.querySelectorAll('li[data-i]').forEach(e=>{
+  const b=before[e.dataset.i];
+  if(!b){if(any)e.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});return}
+  if(tog&&e.dataset.i===tog.id){fly(e,b,tog,D);return}
+  const dy=b.top-e.getBoundingClientRect().top;
+  if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:D,easing:EASE});
+ });
+}
+/* Eine Pack-Zeile, gleich in den Listen und in der Übersicht */
+function itemRow(c,i,q){const t=T(),d=!!t.done[i.id],n=t.qty[i.id]||0;
+ return `<li data-i="${i.id}" data-c="${c.id}" class="${d?'d':''}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><button class="cell" role="checkbox" aria-checked="${d}"><span class="cb"><i></i></span><span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${n>1?`<span class="qty">×${n}</span>`:''}</b></span></button></li>`}
+function emptyTrips(){return `<div class="emp"><div style="width:130px;margin:0 auto">${suitcase(PLUS_MARK)}</div><b style="margin-top:14px">Noch keine Reise</b>Plane deine erste Reise. Dann zählt hier ein Countdown bis zur Abfahrt runter.</div><div class="big" style="margin-top:0"><button class="fbtn" data-act="newTrip">${plusIc}Reise planen</button></div>`}
+const tripDay=t=>Math.floor((Date.now()-depart(t))/864e5)+1;
 function phase(t){const dep=depart(t);if(!dep)return 'nodate';const ms=Date.now()-dep;if(ms<0)return 'soon';const d=Math.floor(ms/864e5);return d<1?'go':d<14?'trip':'past'}
-function sinceTxt(t){const ms=Math.max(0,Date.now()-depart(t)),d=Math.floor(ms/864e5);return (d?d+' T ':'')+two(Math.floor(ms/36e5)%24)+':'+two(Math.floor(ms/6e4)%60)+':'+two(Math.floor(ms/1e3)%60)}
-function routeHTML(t,ph){const n=esc(tname(t));const pos=ph==='go'?'':ph==='trip'?'style="--p:92%"':'style="--p:92%"';
- return `<div class="route"><span class="rp"><i>Von</i><b>Zuhause</b></span><span class="rl"><span class="rpl${ph==='go'?' mv':''}" ${ph==='go'?`style="animation-delay:-${Date.now()%7000}ms"`:pos}>✈️</span></span><span class="rp r"><i>${ph==='past'?'War in':'Nach'}</i><b>${n}</b></span></div>`}
+function routeHTML(t,ph){const n=esc(tname(t));
+ return `<div class="route"><span class="rp"><i>Von</i><b>Zuhause</b></span><span class="rl"><span class="rpl${ph==='go'?' mv':''}" ${ph==='go'?`style="animation-delay:-${Date.now()%7000}ms"`:'style="--p:92%"'}>✈️</span></span><span class="rp r"><i>${ph==='past'?'War in':'Nach'}</i><b>${n}</b></span></div>`}
 function tcard(t,lb,btn){const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,tag=btn?'button':'div',ph=phase(t);
  const dt=esc([fmtDate(t.date),t.time?t.time+' Uhr':''].filter(Boolean).join(' · ')||'Kein Datum');
  let em=`<span class="em">${esc(t.emoji)}</span>`,mid=cdHTML(t),msg=vibe(t,x.a&&x.a===x.d?100:p),cls='',extra='';
  if(ph==='go'){em='<span class="em fly">✈️</span>';lb='Unterwegs';mid=routeHTML(t,'go');msg='Gute Reise! Genieß jede Minute.'}
- else if(ph==='trip'){const d=Math.floor((Date.now()-depart(t))/864e5)+1;lb=`Tag ${d}`;mid=routeHTML(t,'trip');msg=d<4?'Hoffentlich ist nichts zu Hause geblieben.':'Schöne Tage! Die Liste wartet auf die nächste Reise.'}
+ else if(ph==='trip'){const d=tripDay(t);lb=`Tag ${d}`;mid=routeHTML(t,'trip');msg=d<4?'Hoffentlich ist nichts zu Hause geblieben.':'Schöne Tage! Die Liste wartet auf die nächste Reise.'}
  else if(ph==='past'){em='<span class="em">📸</span>';lb='Vergangen';cls=' past';mid=routeHTML(t,'past');extra='<span class="stamp">Erledigt</span>';msg='Schön war’s! Zeit für die nächste Reise?'}
  return `<${tag} class="tcard${cls}" style="--c:${t.color}" ${btn?`data-trip="${t.id}"`:''}>${em}${extra}<span class="lb">${lb}</span><h2>${esc(tname(t))}</h2><span class="dt">${dt}</span>${mid}<span class="pg"><div><i style="width:${p}%"></i></div><span><span class="pv">${p}</span> %</span></span><span class="msg">${esc(msg)}</span></${tag}>`}
 /* Der große Moment: Countdown erreicht 0 */
@@ -963,18 +906,18 @@ function launch(t,card,cdb){
 }
 function renderTrips(){
  if(!S.trips.length){$('tripBody').innerHTML=emptyTrips();return}
- const up=[],past=[];
- S.trips.forEach(t=>{const n=dayDiff(t.date);(n!=null&&n<0?past:up).push(t)});
+ const up=[],now=[],past=[];
+ S.trips.forEach(t=>{const n=dayDiff(t.date);(n==null||n>=0?up:phase(t)==='past'?past:now).push(t)});
  up.sort((a,b)=>(dayDiff(a.date)??1e6)-(dayDiff(b.date)??1e6)||(depart(a)||0)-(depart(b)||0)||b.created-a.created);
- past.sort((a,b)=>dayDiff(b.date)-dayDiff(a.date));
+ for(const l of [now,past])l.sort((a,b)=>dayDiff(b.date)-dayDiff(a.date));
  const next=up[0],rest=up.slice(1);
  const row=t=>{const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,meta=[fmtDate(t.date),p+' % gepackt'].filter(Boolean).join(' · ');
   return `<li><button class="cell" data-trip="${t.id}" style="--sx:68px;--c:${t.color}"><span class="emb">${esc(t.emoji)}</span><span class="tx"><b>${esc(tname(t))}</b><small>${esc(meta)}</small></span><span class="tr"><span class="mcd" data-cd="${t.id}">${miniCD(t)}</span>${chev}</span></button></li>`};
- $('tripBody').innerHTML=(next?tcard(next,'',1).replace('<span class="lb"></span>',''):'')+
+ $('tripBody').innerHTML=(next?tcard(next,'Nächste Reise',1):'')+
   (rest.length?`<div class="sh">Weitere Reisen</div><ul class="grp">${rest.map(row).join('')}</ul>`:'')+
+  (now.length?`<div class="sh">Unterwegs</div><ul class="grp">${now.map(row).join('')}</ul>`:'')+
   (past.length?`<div class="sh">Vergangen</div><ul class="grp">${past.map(row).join('')}</ul>`:'')+
-  `<div class="big"><button class="fbtn gray" data-act="newTrip"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neue Reise</button></div>`;
- const c=$('tripBody').querySelector('.tcard');if(c&&['soon','nodate'].includes(phase(next)))c.querySelector('h2').insertAdjacentHTML('beforebegin','<span class="lb">Nächste Reise</span>');
+  `<div class="big"><button class="fbtn gray" data-act="newTrip">${plusIc}Neue Reise</button></div>`;
  $('tripBody').querySelectorAll('.cdb').forEach(e=>e.dataset.init=1);
 }
 
@@ -1002,16 +945,14 @@ function renderNew(){
 
 function renderHome(){
  const t=T();
- $('homeTitle').textContent='Packen';
  $('v-home').querySelector('[data-act=editTrip]').hidden=!t;
  if(!t){$('homeBody').innerHTML=emptyTrips();return}
- const x=totals(),p=x.a?Math.round(x.d/x.a*100):0;
- const cats=sel();
+ const x=totals(),cats=sel();
  const open=cats.filter(c=>openOf(c).length),fin=cats.filter(c=>!openOf(c).length);
  const tile=c=>{const o=openOf(c).length,ok=!o;
-  return `<button class="tile ${ok?'ok':''} ${c.virtual?'vt':''}" style="--c:${c.c}" data-push="k-${c.id}"><span class="ci ${c.virtual&&!ok?'emo':''}">${ok?'<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="n" data-cid="${c.id}">${o}</span><span class="nm">${esc(c.name)}</span></button>`};
- const addT=t.extra.length?'':`<button class="tile addt" data-push="k-${VID}"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="n"></span><span class="nm">Eigene Sachen nur für diese Reise</span></button>`;
- const allT=cats.length?`<button class="tile allt" data-push="all" data-am="open" style="--c:var(--tint)"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM3 10h18v9H3zM9 13h6"/></svg></span><span class="n" data-cid="__all">${x.a-x.d}</span><span class="nm">Noch offen</span></button><button class="tile allt dnt" data-push="all" data-am="done" style="--c:var(--green)"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="n" data-cid="__done">${x.d}</span><span class="nm">Eingepackt</span></button>`:'';
+  return `<button class="tile ${ok?'ok':''} ${c.virtual?'vt':''}" style="--c:${c.c}" data-push="k-${c.id}"><span class="ci ${c.virtual&&!ok?'emo':''}">${ok?okIc:c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="n" data-cid="${c.id}">${o}</span><span class="nm">${esc(c.name)}</span></button>`};
+ const addT=t.extra.length?'':`<button class="tile addt" data-push="k-${VID}"><span class="ci">${plusIc}</span><span class="n"></span><span class="nm">Eigene Sachen nur für diese Reise</span></button>`;
+ const allT=cats.length?`<button class="tile allt" data-push="all" data-am="open" style="--c:var(--tint)"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM3 10h18v9H3zM9 13h6"/></svg></span><span class="n" data-cid="__all">${x.a-x.d}</span><span class="nm">Noch offen</span></button><button class="tile allt dnt" data-push="all" data-am="done" style="--c:var(--green)"><span class="ci">${okIc}</span><span class="n" data-cid="__done">${x.d}</span><span class="nm">Eingepackt</span></button>`:'';
  $('homeBody').innerHTML=tcard(t,x.a&&x.a===x.d?'Fertig gepackt':x.a?`${x.a-x.d} von ${x.a} fehlen noch`:'Packen',0)+
   (!cats.length?`<div class="emp" style="padding:26px 32px 4px"><b>Noch keine Listen</b>Tippe auf „Bearbeiten“, um Listen für diese Reise auszuwählen.</div>`:'')+
   (allT?`<div class="tiles ovw">${allT}</div>`:'')+
@@ -1020,7 +961,7 @@ function renderHome(){
   todoCard(t)+
   `<div class="grp" style="margin-top:35px"><button class="cell red" data-act="reset">Alle Haken zurücksetzen</button></div>`;
  $('homeBody').querySelectorAll('.cdb').forEach(e=>e.dataset.init=1);
- if(phase(t)==='go'&&!t.launched&&Date.now()-depart(t)<6*36e5)setTimeout(()=>{if(top()==='home')launch(t,$('homeBody').querySelector('.tcard'),null)},900);
+ if(justLeft(t)&&!t.launched)setTimeout(()=>{if(top()==='home')launch(t,$('homeBody').querySelector('.tcard'),null)},900);
  $('homeBody').querySelectorAll('.n[data-cid]').forEach(n=>{const id=n.dataset.cid,now=+n.textContent,old=lastN[t.id+id];
   if(old!=null&&old!==now&&!reduced()){n.textContent=old;setTimeout(()=>{countUp(n,old,now,500);n.classList.add('bmp')},420)}
   lastN[t.id+id]=now});
@@ -1035,7 +976,7 @@ function todoCard(t){
 
 function nextOpen(id){const cats=sel(),k=cats.findIndex(x=>x.id===id);return [...cats.slice(k+1),...cats.slice(0,k)].find(c=>openOf(c).length)}
 function swipeHint(){
- if(S.swHint||reduced())return;
+ if(S.swHint||reduced()||top()==='k-'+VID)return;
  const li=$('items').querySelector('li[data-i]');if(!li)return;S.swHint=1;save();
  const cell=li.querySelector('.cell');li.classList.add('swp');
  cell.animate([{transform:'none'},{transform:'translateX(-104px)',offset:.35},{transform:'translateX(-104px)',offset:.7},{transform:'none'}],{duration:2200,easing:'cubic-bezier(.45,0,.2,1)'}).finished.then(()=>li.classList.remove('swp'));
@@ -1043,9 +984,7 @@ function swipeHint(){
 }
 function renderCat(id,anim,tog){
  const c=byId(id);if(!c)return;const t=T(),el=$('v-cat');
- const before={};
- document.querySelectorAll('.flyw').forEach(w=>{w.getAnimations().forEach(a=>a.finish())});
- if(anim&&!reduced())el.querySelectorAll('li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect());
+ const before=snap(el,anim);
  const l=live(c),o=openOf(c),dn=l.filter(i=>t.done[i.id]),sk=c.items.filter(i=>t.skip[i.id]),ok=!o.length;
  el.style.setProperty('--c',c.c);el.classList.toggle('virt',!!c.virtual);
  el.querySelector('[data-act=editCat]').hidden=!!c.virtual;
@@ -1054,23 +993,14 @@ function renderCat(id,anim,tog){
  if(c.virtual)$('catSub').insertAdjacentHTML('beforeend','<br>');
  $('catSub').insertAdjacentText('beforeend',!l.length?'Noch keine Einträge':ok?'Alles eingepackt':`${o.length} von ${l.length} offen`);
  $('catBar').style.width=(l.length?dn.length/l.length*100:0)+'%';
- const li=(i,d)=>`<li data-i="${i.id}" class="${d?'d':''}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><button class="cell"><span class="cb"><i></i></span><span class="tx"><b><span class="st">${esc(i.t)}</span>${(t.qty[i.id]||0)>1?`<span class="qty">×${t.qty[i.id]}</span>`:''}</b></span></button></li>`;
  const nxt=nextOpen(c.id);
  const addLi=c.virtual?`<li class="addli"><form class="cell" id="vAddF">${plus}<input id="vAdd" placeholder="Neue Sache für diese Reise" autocomplete="off" enterkeyhint="done"></form></li>`:'';
  $('items').innerHTML=!l.length&&!c.virtual?`<li><div class="emp" style="padding:30px 20px;background:var(--cell)">Diese Liste ist leer.<br>Über „Bearbeiten“ fügst du Einträge hinzu.</div></li>`:
-  o.map(i=>li(i,false)).join('')+addLi+(ok&&l.length?`<li><div class="cele"><span class="seal"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Alles eingepackt!</b><span>${l.length} ${l.length===1?'Sache ist':'Sachen sind'} im Koffer.</span></div></li>`:'');
- $('catMore').innerHTML=(ok&&l.length?(nxt?`<div class="sh">Als Nächstes</div><ul class="grp"><li><button class="cell" data-replace="k-${nxt.id}" style="--c:${nxt.c};--sx:57px"><span class="sq">${ico(nxt.ic)}</span><span class="tx"><b>${esc(nxt.name)}</b><small>${openOf(nxt).length} offen</small></span>${chev}</button></li></ul>`:allDone()?`<div class="sh">Geschafft</div><ul class="grp"><li><button class="cell" data-push="done" style="--c:var(--green)"><span class="sq">${okIcon}</span><span class="tx"><b>Reise ist fertig gepackt</b></span>${chev}</button></li></ul>`:''):'')+(dn.length?`<div class="sh">Eingepackt (${dn.length})<button data-act="hide">${t.hide?'Einblenden':'Ausblenden'}</button></div>${t.hide?'':`<ul class="items">${dn.map(i=>li(i,true)).join('')}</ul>`}`:'')+
+  o.map(i=>itemRow(c,i)).join('')+addLi+(ok&&l.length?`<li><div class="cele"><span class="seal">${okIc}</span><b>Alles eingepackt!</b><span>${l.length} ${l.length===1?'Sache ist':'Sachen sind'} im Koffer.</span></div></li>`:'');
+ $('catMore').innerHTML=(ok&&l.length?(nxt?`<div class="sh">Als Nächstes</div><ul class="grp"><li><button class="cell" data-replace="k-${nxt.id}" style="--c:${nxt.c};--sx:57px"><span class="sq">${ico(nxt.ic)}</span><span class="tx"><b>${esc(nxt.name)}</b><small>${openOf(nxt).length} offen</small></span>${chev}</button></li></ul>`:allDone()?`<div class="sh">Geschafft</div><ul class="grp"><li><button class="cell" data-push="done" style="--c:var(--green)"><span class="sq">${okIc}</span><span class="tx"><b>Reise ist fertig gepackt</b></span>${chev}</button></li></ul>`:''):'')+(dn.length?`<div class="sh">Eingepackt (${dn.length})<button data-act="hide">${t.hide?'Einblenden':'Ausblenden'}</button></div>${t.hide?'':`<ul class="items">${dn.map(i=>itemRow(c,i)).join('')}</ul>`}`:'')+
   (sk.length?`<div class="sh">Nicht dabei (${sk.length})</div><ul class="grp skipl">${sk.map(i=>`<li><div class="cell"><span class="tx"><b>${esc(i.t)}</b></span><button class="nbtn" data-b="${i.id}">Wieder rein</button></div></li>`).join('')}</ul>`:'')+
   (c.virtual?`<div class="sf" style="margin-top:12px">Diese Sachen gibt es nur in „${esc(tname(t))}“. Wische nach links zum Löschen.</div>`:o.length?`<div class="sf" style="margin-top:12px">Tippe zum Abhaken. Wische nach links, wenn du etwas für diese Reise nicht brauchst.</div>`:'');
- if(anim&&!reduced()){
-  const D=650;
-  el.querySelectorAll('li[data-i]').forEach(e=>{
-   const b=before[e.dataset.i];if(b==null){if(Object.keys(before).length)e.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});return}
-   if(tog&&e.dataset.i===tog.id){fly(e,b,tog,D);return}
-   const dy=b.top-e.getBoundingClientRect().top;if(!dy)return;
-   e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:D,easing:EASE});
-  });
- }
+ glide(el,before,anim,tog);
 }
 /* Abgehakter Eintrag fliegt sichtbar an seinen neuen Platz (sonst würde ihn die gerundete Liste abschneiden) */
 function fly(e,b,tog,D){
@@ -1085,6 +1015,7 @@ function fly(e,b,tog,D){
 }
 
 function renderDone(){
+ $('doneCase').innerHTML=suitcase(OK_MARK);
  const t=T(),x=totals(),n=dayDiff(t.date);
  $('doneTxt').textContent=(t.name.trim()?`Gute Reise nach ${t.name.trim()}!`:'Gute Reise!')+(n>1?` Noch ${n} Tage.`:n===1?' Morgen geht’s los.':'');
  $('doneStats').innerHTML=`<div class="cell"><span class="tx"><b>Eingepackt</b></span><span class="tr">${x.d} Sachen</span></div><div class="cell"><span class="tx"><b>Listen</b></span><span class="tr">${sel().length}</span></div>`;
@@ -1118,7 +1049,6 @@ function setSearch(v){
 $('q').addEventListener('input',e=>setSearch(e.target.value));
 $('q').addEventListener('focus',()=>$('srch').classList.add('on'));
 $('q').addEventListener('blur',()=>{if(!query)$('srch').classList.remove('on')});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('qx').addEventListener('click',e=>{e.preventDefault();$('q').value='';setSearch('');$('q').focus()});
 $('qc').addEventListener('click',()=>{$('q').value='';setSearch('');$('q').blur();$('srch').classList.remove('on')});
 $('results').addEventListener('click',e=>{
@@ -1180,14 +1110,14 @@ function tickFx(){
 }
 
 /* ---------- Aktionen ---------- */
-function newTrip(from){if(busy)return;const f=S.trips.find(t=>t.id===from);draft={name:'',date:'',time:'',emoji:f?f.emoji:'🧳',color:f?f.color:'#007aff',prof:null,from:f?f.id:null,autoEm:!f};push('new');setTimeout(()=>$('newForm').querySelector('[data-f=name]')?.focus(),520)}
+function newTrip(from){if(busy)return;const f=S.trips.find(t=>t.id===from);draft={name:'',date:'',time:'',emoji:f?f.emoji:'🧳',color:f?f.color:'#007aff',prof:null,from:f?f.id:null,autoEm:!f,autoCol:!f};push('new');setTimeout(()=>$('newForm').querySelector('[data-f=name]')?.focus(),520)}
 function addTrip(){
  if(!draft||!draft.name.trim()||busy)return;
  const p=prof(draft.prof),f=S.trips.find(x=>x.id===draft.from);
  const t=newTripObj({name:draft.name.trim(),date:draft.date,time:draft.time,emoji:draft.emoji,color:draft.color,sel:f?[...f.sel]:p?CATS().map(c=>c.id).filter(id=>p.cats.includes(id)):BASE.filter(byId),skip:f?{...f.skip}:{},qty:f?{...(f.qty||{})}:{},extra:f?(f.extra||[]).map(i=>({id:VID+'/'+uid('e'),t:i.t})):[],todo:f?(f.todo||[]).map(x=>({id:uid('d'),t:x.t,done:false})):[]});
  S.trips.push(t);S.cur=t.id;draft=null;document.activeElement?.blur();
  stack().pop();S.tab='home';S.stacks.home=['home'];
- show('down').then(()=>{toast(t.emoji,'Reise angelegt',`Countdown für ${t.name} läuft.`);confetti(innerWidth/2,innerHeight*.25,t.color,60);coachEv('added')});
+ show('down').then(()=>{toast(t.emoji,'Reise angelegt',t.date?`Countdown für ${t.name} läuft.`:`${t.name} ist bereit zum Packen.`);confetti(innerWidth/2,innerHeight*.25,t.color,60);coachEv('added')});
 }
 function newCat(){if(busy)return;const c={id:uid('x'),name:'Neue Liste',c:COLORS[(CATS().length*3)%COLORS.length],ic:'case',items:[]};CATS().push(c);if(T()&&!T().sel.includes(c.id))T().sel.push(c.id);save();push('l-'+c.id)}
 function newProf(){if(busy)return;const p={id:'p-'+uid('x'),name:'Neue Reiseart',cats:[...BASE].filter(byId)};S.lib.profiles.push(p);save();push(p.id)}
@@ -1223,33 +1153,34 @@ document.addEventListener('pointerdown',e=>{
 
 /* Reise einrichten */
 $('startDone').onclick=()=>{if(S.tab==='trips'){S.stacks.trips=['trips'];S.stacks.home=['home'];switchTo('home')}else pop()};
+/* Vorschau und Auswahl von Symbol und Farbe angleichen */
+function syncForm(box,o){
+ box.querySelectorAll('[data-em]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.em===o.emoji));
+ box.querySelectorAll('[data-tc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tc===o.color));
+ const pv=box.querySelector('.tprev');pv.textContent=o.emoji;pv.style.setProperty('--c',o.color);
+}
+/* Vorschlag aus Reiseart oder früherer Reise, aber nie etwas selbst Gewähltes überschreiben */
+function suggestLook(em,col){if(draft.autoEm)draft.emoji=em;if(draft.autoCol)draft.color=col;syncForm($('newForm'),draft);renderNew()}
 const formObj=el=>el.closest('#newForm')?draft:el.closest('#startForm')?T():null;
 document.addEventListener('input',e=>{
  const f=e.target.dataset?.f,o=f&&formObj(e.target);if(!o)return;
- o[f]=e.target.value;if(o===draft)coachEv('name');if(f==='date'||f==='time')delete o.launched;
+ o[f]=e.target.value;if(f==='date'||f==='time')delete o.launched;
  if(o===draft){$('addTrip').disabled=!draft.name.trim()}else{if(f==='name'){$('startTitle').textContent=tname(o);$('v-start').querySelector('.nt').textContent=tname(o)}save()}
 });
 document.addEventListener('change',e=>{const f=e.target.dataset?.f,o=f&&formObj(e.target);if(o&&o!==draft&&f==='name'&&!o.name.trim()){o.name='Meine Reise';e.target.value=o.name;$('startTitle').textContent=o.name;save()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f==='name'){e.preventDefault();e.target.blur()}});
+/* Enter schließt die Tastatur. Felder in einem Formular (neuer Eintrag) und im Hinweisfenster senden stattdessen ab. */
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')&&!e.target.form&&e.target.id!=='aI'){e.preventDefault();e.target.blur()}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-em],[data-tc]');if(!b)return;const box=b.closest('#newForm,#startForm');if(!box)return;const o=formObj(b);if(!o)return;
- if(b.dataset.em){o.emoji=b.dataset.em;if(o===draft)draft.autoEm=false}else o.color=b.dataset.tc;
+ if(b.dataset.em){o.emoji=b.dataset.em;o===draft&&(draft.autoEm=false)}else{o.color=b.dataset.tc;o===draft&&(draft.autoCol=false)}
  if(o!==draft)save();
- box.querySelectorAll('[data-em]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.em===o.emoji));
- box.querySelectorAll('[data-tc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tc===o.color));
- const pv=box.querySelector('.tprev');pv.textContent=o.emoji;pv.style.setProperty('--c',o.color);if(!reduced()){pv.classList.remove('bump');void pv.offsetWidth;pv.classList.add('bump')}
+ syncForm(box,o);const pv=box.querySelector('.tprev');if(!reduced()){pv.classList.remove('bump');void pv.offsetWidth;pv.classList.add('bump')}
 },true);
-$('fromBox').addEventListener('click',e=>{const b=e.target.closest('[data-from]');if(!b||!draft)return;const id=b.dataset.from,f=S.trips.find(t=>t.id===id);
- draft.from=draft.from===id?null:id;if(draft.from){draft.prof=null;if(draft.autoEm&&f){draft.emoji=f.emoji;draft.color=f.color}}
- const pv=$('newForm').querySelector('.tprev');if(pv){pv.textContent=draft.emoji;pv.style.setProperty('--c',draft.color)}
- renderNew()});
-$('newProfiles').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b||!draft)return;const id=b.dataset.np;if(!id&&draft.autoEm){draft.emoji='🧳';draft.color='#007aff'}
- draft.prof=id||null;if(!id)draft.from=null;if(draft.prof)draft.from=null;coachEv('profile');
- if(draft.prof&&draft.autoEm&&PEM[id]){draft.emoji=PEM[id];draft.color=PCOL[id]||draft.color}
- const pv=$('newForm').querySelector('.tprev');if(pv){pv.textContent=draft.emoji;pv.style.setProperty('--c',draft.color)}
- $('newForm').querySelectorAll('[data-em]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.em===draft.emoji));
- $('newForm').querySelectorAll('[data-tc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tc===draft.color));
- renderNew()});
+$('fromBox').addEventListener('click',e=>{const b=e.target.closest('[data-from]');if(!b||!draft)return;const id=b.dataset.from;
+ draft.from=draft.from===id?null:id;draft.prof=null;
+ const f=S.trips.find(t=>t.id===draft.from);suggestLook(f?.emoji||'🧳',f?.color||'#007aff')});
+$('newProfiles').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(!b||!draft)return;const id=b.dataset.np;
+ draft.prof=id||null;draft.from=null;suggestLook(PEM[id]||'🧳',PCOL[id]||'#007aff')});
 $('addTrip').onclick=addTrip;
 $('profiles').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=prof(b.dataset.p);T().sel=CATS().map(c=>c.id).filter(id=>p.cats.includes(id));save();renderStart()});
 $('chips').addEventListener('change',e=>{const i=e.target.closest('[data-c]');if(!i)return;const id=i.dataset.c,t=T();
@@ -1261,38 +1192,35 @@ $('delTrip').onclick=async()=>{
 };
 
 /* Packen: Abhaken und nach links wischen */
-let tickTimer=0;
 let undoFn=null,undoT=0;
 function offerUndo(text,fn){undoFn=fn;$('undoTx').textContent=text;$('undo').classList.toggle('hi',$('tabbar').classList.contains('off'));$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,4500)}
 function hideUndo(){$('undo').classList.remove('on');undoFn=null}
 $('undoBtn').onclick=()=>{const f=undoFn;hideUndo();f&&f()};
-function refresh(anim){const v=top();if(v.startsWith('k-'))renderCat(v.slice(2),anim);else if(v==='todo')renderTodo(anim);else if(v==='all')renderAll(anim);else render(v);updBadge()}
 function itemName(id){for(const c of [...(T()?[vcat(T())]:[]),...CATS()]){const i=c.items.find(i=>i.id===id);if(i)return i.t}return ''}
 const catOfLi=li=>byId(li.dataset.c||top().slice(2));
-function rerender(anim,tog){const v=top();if(v==='all')renderAll(anim,tog);else if(v.startsWith('k-'))renderCat(v.slice(2),anim,tog)}
 function collapse(li,cb){
  if(reduced()){cb();return}
  const h=li.offsetHeight;li.style.height=h+'px';li.style.overflow='hidden';
  li.animate([{height:h+'px',opacity:1},{height:'0px',opacity:.4}],{duration:340,easing:EASE,fill:'forwards'}).finished.then(()=>{const p=pageEl(top()),st=p.scrollTop;cb();p.scrollTop=st});
 }
 function toggleItem(li){
- const t=T(),c=catOfLi(li),id=li.dataset.i,where=top();if(!c)return;coachEv('tick');
+ const t=T(),c=catOfLi(li),id=li.dataset.i,where=top();if(!c)return;
  const was=openOf(c).length,wasAll=allDone(),wasDone=!!t.done[id];
  if(wasDone)delete t.done[id];else t.done[id]=1;
  save();
  const nowDone=!!t.done[id],tid=t.id;
- offerUndo(`„${itemName(id)}“ ${nowDone?'eingepackt':'wieder offen'}`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;if(nowDone)delete t2.done[id];else t2.done[id]=1;save();refresh(true)});
+ offerUndo(`„${itemName(id)}“ ${nowDone?'eingepackt':'wieder offen'}`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;if(nowDone)delete t2.done[id];else t2.done[id]=1;save();render(top(),true)});
  // sofort an den neuen Platz gleiten, Haken und Streichlinie laufen währenddessen
  if(where==='all'&&((allMode()==='open'&&nowDone)||(allMode()==='done'&&!nowDone))){
   // in "Offen" verschwindet die Zeile: erst Haken zeigen, dann weich zuklappen
   li.dataset.gone=1;li.classList.toggle('d',nowDone);li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
   setTimeout(()=>{if(top()==='all')collapse(li,()=>renderAll(true))},reduced()?0:380);
- }else rerender(true,{id,was:wasDone});
+ }else render(top(),true,{id,was:wasDone});
  milestones();
  if(was>0&&!openOf(c).length){
   setTimeout(()=>confetti(innerWidth/2,innerHeight*.3,c.c),300);
   if(!allDone())toast('✅',`${c.name} ist fertig!`,'Weiter so, das läuft.');
-  if(!wasAll&&allDone())setTimeout(()=>{if(top()===where&&!busy){push('done');setTimeout(()=>confetti(innerWidth/2,innerHeight*.35,'#ffcc00',160),350)}},1400);
+  if(!wasAll&&allDone())setTimeout(()=>{if(top()===where&&allDone()&&!busy){push('done');setTimeout(()=>confetti(innerWidth/2,innerHeight*.35,'#ffcc00',160),350)}},1400);
  }
 }
 function milestones(){
@@ -1302,33 +1230,34 @@ function milestones(){
  save();if(hit&&p<100)toast(hit[1],hit[2],hit[3]);
 }
 function skipItem(li){
- const t=T(),c=catOfLi(li),id=li.dataset.i;if(!c)return;coachEv('skip');
+ const t=T(),c=catOfLi(li),id=li.dataset.i;if(!c)return;
  if(li.dataset.gone)return;
  const wasDone=!!t.done[id],tid=t.id;
  if(c.virtual){
   const k=t.extra.findIndex(i=>i.id===id);if(k<0)return;const it=t.extra.splice(k,1)[0],q=t.qty[id];
   delete t.done[id];delete t.qty[id];save();
-  offerUndo(`„${it.t}“ gelöscht`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;t2.extra.splice(Math.min(k,t2.extra.length),0,it);if(wasDone)t2.done[id]=1;if(q)t2.qty[id]=q;save();refresh(true)});
+  offerUndo(`„${it.t}“ gelöscht`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;t2.extra.splice(Math.min(k,t2.extra.length),0,it);if(wasDone)t2.done[id]=1;if(q)t2.qty[id]=q;save();render(top(),true)});
  }else{
  t.skip[id]=1;delete t.done[id];save();
- offerUndo(`„${itemName(id)}“ nicht dabei`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;delete t2.skip[id];if(wasDone)t2.done[id]=1;save();refresh(true)});
+ offerUndo(`„${itemName(id)}“ nicht dabei`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;delete t2.skip[id];if(wasDone)t2.done[id]=1;save();render(top(),true)});
  }
  li.dataset.gone=1;
  // Zeile zusammenklappen, nachfolgende Zeilen gleiten mit, dann ohne Sprung neu zeichnen
- collapse(li,()=>{rerender(false);const sk=$('catMore').querySelector('.skipl');if(top().startsWith('k-')&&sk)sk.lastElementChild?.animate([{opacity:0},{opacity:1}],{duration:250})});
+ collapse(li,()=>{render();const sk=$('catMore').querySelector('.skipl');if(top().startsWith('k-')&&sk)sk.lastElementChild?.animate([{opacity:0},{opacity:1}],{duration:250})});
 }
 function swipeable(V,tap,act,extra){
  let li=null,cell=null,sx=0,sy=0,dx=0,mode='',base=0,openLi=null,suppress=false;
  const closeOpen=()=>{if(openLi){const l=openLi;l.querySelector('.cell').style.transform='';setTimeout(()=>l.classList.remove('swp'),360);openLi=null}};
  V.addEventListener('pointerdown',e=>{
   suppress=false;
+  if(openLi&&!openLi.isConnected)openLi=null; // Liste wurde inzwischen neu gezeichnet
   const l=e.target.closest('li[data-i]');
   if(openLi&&l!==openLi){closeOpen();suppress=true;li=null;return}
   if(!l||e.target.closest('.act')){li=null;return}
   li=l;cell=l.querySelector('.cell');sx=e.clientX;sy=e.clientY;dx=0;mode='';base=openLi===l?-110:0;
  });
  V.addEventListener('pointermove',e=>{
-  if(!li||mode==='v')return;
+  if(!li||mode==='v'||lpFired)return; // bei offenem Menü nicht mitwischen
   const mx=e.clientX-sx,my=e.clientY-sy;
   if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;if(Math.abs(my)>Math.abs(mx)){mode='v';return}mode='h';li.classList.add('swp');cell.classList.add('drag');cell.classList.remove('pr')}
   dx=Math.min(0,base+mx);const W=li.offsetWidth;
@@ -1360,42 +1289,31 @@ let allQ='';
 const allMode=()=>S.allMode||'open';
 function renderAll(anim,tog){
  const t=T();if(!t)return;const el=$('v-all'),mode=allMode();
- const before={};
- document.querySelectorAll('.flyw').forEach(w=>{w.getAnimations().forEach(a=>a.finish())});
- if(anim&&!reduced())el.querySelectorAll('li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect());
+ const before=snap(el,anim);
  const x=totals();
- $('allTitle').textContent={open:'Offen',done:'Eingepackt',all:'Alle'}[mode];el.classList.toggle('mdone',mode==='done');
+ $('allTitle').textContent=MODES[mode];el.classList.toggle('mdone',mode==='done');
  const nt=el.querySelector('.nt');if(nt)nt.textContent=$('allTitle').textContent;
  $('allSub').textContent=!x.a?'Noch keine Sachen':mode==='done'?`${x.d} von ${x.a} eingepackt`:x.a===x.d?'Alles eingepackt':`${x.a-x.d} von ${x.a} offen`;
  $('seg').dataset.v=mode;$('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
  const q=allQ.trim(),f=fold(q),hit=i=>!q||fold(i.t).includes(f);
- const li=(c,i,d)=>`<li data-i="${i.id}" data-c="${c.id}" class="${d?'d':''}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><button class="cell"><span class="cb"><i></i></span><span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${(t.qty[i.id]||0)>1?`<span class="qty">×${t.qty[i.id]}</span>`:''}</b></span></button></li>`;
  let html='',fin=[],any=false;
  for(const c of sel()){
   const l=live(c),o=l.filter(i=>!t.done[i.id]),dn=l.filter(i=>t.done[i.id]);
   const so=o.filter(hit),sd=dn.filter(hit);
   if(mode==='open'&&!o.length&&l.length&&!q){fin.push(c);continue}
   const rows=mode==='open'?so:mode==='done'?sd:[...so,...sd];if(!rows.length)continue;any=true;
-  html+=`<div class="ash" style="--c:${c.c}">${c.virtual?`<span class="emo">${esc(c.emoji)}</span>`:`<span class="sq">${ico(c.ic)}</span>`}<b>${esc(c.name)}</b><span class="c">${mode==='done'?`${dn.length} von ${l.length}`:o.length?o.length+' offen':'fertig'}</span></div><ul class="items" style="--c:${c.c}">${rows.map(i=>li(c,i,!!t.done[i.id])).join('')}</ul>`;
+  html+=`<div class="ash" style="--c:${c.c}">${c.virtual?`<span class="emo">${esc(c.emoji)}</span>`:`<span class="sq">${ico(c.ic)}</span>`}<b>${esc(c.name)}</b><span class="c">${mode==='done'?`${dn.length} von ${l.length}`:o.length?o.length+' offen':'fertig'}</span></div><ul class="items" style="--c:${c.c}">${rows.map(i=>itemRow(c,i,q)).join('')}</ul>`;
  }
  if(!any&&mode==='done'&&!q)html=`<div class="emp" style="padding-top:40px"><b>Noch nichts eingepackt</b>Alles, was du abhakst, siehst du hier nach Listen sortiert.</div>`;
  else if(!any)html=q?`<div class="emp" style="padding-top:40px"><b>Keine Treffer</b>„${esc(q)}“ steht in keiner Liste dieser Reise${mode==='open'?' oder ist schon eingepackt':''}.</div>`:mode==='open'&&x.a?`<div class="emp" style="padding-top:40px"><b>Alles eingepackt 🎉</b>Unter „Alle“ siehst du trotzdem jede Sache.</div>`:'';
  if(fin.length)html+=`<div class="sh">Fertig gepackt</div><ul class="grp" style="--sx:57px">${fin.map(c=>`<li><button class="cell" data-push="k-${c.id}" style="--c:${c.c}"><span class="sq">${c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="tx"><b>${esc(c.name)}</b><small>Alles eingepackt</small></span>${check}</button></li>`).join('')}</ul>`;
  $('allBody').innerHTML=html+(any?`<div class="sf" style="margin-top:14px">${mode==='done'?'Tippe auf eine Sache, um sie wieder auf offen zu setzen.':'Tippe zum Abhaken, gedrückt halten für mehr, nach links wischen wenn du etwas nicht brauchst.'}</div>`:'');
- if(anim&&!reduced()){
-  el.querySelectorAll('li[data-i]').forEach(e=>{
-   const b=before[e.dataset.i];if(b==null)return;
-   if(tog&&e.dataset.i===tog.id){fly(e,b,tog,650);return}
-   const dy=b.top-e.getBoundingClientRect().top;if(!dy)return;
-   e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:EASE});
-  });
- }
+ glide(el,before,anim,tog);
 }
 swipeable($('v-all'),li=>toggleItem(li),li=>skipItem(li));
 $('seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===allMode())return;S.allMode=b.dataset.m;save();
  const ab=$('allBody');renderAll(false);if(!reduced())ab.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE})});
 $('qa').addEventListener('input',e=>{allQ=e.target.value;$('qax').hidden=!allQ;renderAll(false)});
-$('qa').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('qax').addEventListener('click',e=>{e.preventDefault();$('qa').value='';allQ='';$('qax').hidden=true;renderAll(false)});
 
 /* Eigene Sachen hinzufügen (Tastatur schließen speichert auch) */
@@ -1412,41 +1330,30 @@ function remember(text){const v=text.trim();if(!v)return;const h=S.lib.todoHist,
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function renderTodo(anim,tog){
  const t=T();if(!t)return;const el=$('v-todo');
- const before={};
- document.querySelectorAll('.flyw').forEach(w=>{w.getAnimations().forEach(a=>a.finish())});
- if(anim&&!reduced())el.querySelectorAll('li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect());
+ const before=snap(el,anim);
  const td=t.todo,open=td.filter(x=>!x.done),dn=td.filter(x=>x.done);
  $('todoSub').textContent=!td.length?'Was vor dem Losfahren noch erledigt werden muss':open.length?`${dn.length} von ${td.length} erledigt`:'Alles erledigt. Gute Fahrt!';
  $('todoBar').style.width=(td.length?dn.length/td.length*100:0)+'%';
- const li=x=>`<li data-i="${x.id}" class="${x.done?'d':''}"><div class="act">Löschen</div><button class="cell"><span class="tb">${TICK}</span><span class="tx"><b><span class="st">${esc(x.t)}</span></b></span></button></li>`;
+ const li=x=>`<li data-i="${x.id}" class="${x.done?'d':''}"><div class="act">Löschen</div><button class="cell" role="checkbox" aria-checked="${x.done}"><span class="tb">${TICK}</span><span class="tx"><b><span class="st">${esc(x.t)}</span></b></span></button></li>`;
  $('todoList').innerHTML=open.map(li).join('')+`<li class="addli"><form class="cell" id="tAddF">${plus}<input id="tAdd" placeholder="Neue Aufgabe" autocomplete="off" enterkeyhint="done"></form></li>`;
  const have=new Set(td.map(x=>fold(x.t))),sg=S.lib.todoHist.filter(x=>!have.has(fold(x)));
  $('todoMore').innerHTML=(dn.length?`<div class="sh">Erledigt (${dn.length})</div><ul class="items">${dn.map(li).join('')}</ul>`:'')+
   (sg.length?`<div class="sh">Zuletzt verwendet</div><div class="sugg">${sg.map(x=>`<button data-sg="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'')+
   `<div class="sf" style="margin-top:14px">Zählt nicht zum Packfortschritt. Gedrückt halten für mehr Optionen, nach links wischen zum Löschen.</div>`;
- if(anim&&!reduced()){
-  el.querySelectorAll('li[data-i]').forEach(e=>{
-   const b=before[e.dataset.i];if(b==null){if(Object.keys(before).length||tog?.add)e.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});return}
-   if(tog&&e.dataset.i===tog.id){fly(e,b,tog,650);return}
-   const dy=b.top-e.getBoundingClientRect().top;if(!dy)return;
-   e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:EASE});
-  });
- }
+ glide(el,before,anim,tog);
 }
 function toggleTodo(li){
  const t=T(),x=t?.todo.find(x=>x.id===li.dataset.i);if(!x)return;
  const was=x.done,openBefore=t.todo.filter(y=>!y.done).length;x.done=!was;save();
- offerUndo(`„${x.t}“ ${x.done?'erledigt':'wieder offen'}`,()=>{x.done=was;save();refresh(true)});
+ offerUndo(`„${x.t}“ ${x.done?'erledigt':'wieder offen'}`,()=>{x.done=was;save();render(top(),true)});
  renderTodo(true,{id:x.id,was});
  if(openBefore===1&&x.done){setTimeout(()=>confetti(innerWidth/2,innerHeight*.3,'#5856d6',80),300);toast('🔑','Alles erledigt!','Bereit zur Abfahrt.')}
 }
 function delTodo(li){
  const t=T(),k=t?.todo.findIndex(x=>x.id===li.dataset.i);if(k==null||k<0||li.dataset.gone)return;li.dataset.gone=1;
  const x=t.todo.splice(k,1)[0];save();
- offerUndo(`„${x.t}“ gelöscht`,()=>{t.todo.splice(Math.min(k,t.todo.length),0,x);save();refresh(true)});
- if(reduced()){renderTodo();return}
- li.style.height=li.offsetHeight+'px';li.style.overflow='hidden';
- li.animate([{height:li.offsetHeight+'px'},{height:'0px'}],{duration:320,easing:EASE,fill:'forwards'}).finished.then(()=>{const p=$('v-todo'),st=p.scrollTop;renderTodo();p.scrollTop=st});
+ offerUndo(`„${x.t}“ gelöscht`,()=>{t.todo.splice(Math.min(k,t.todo.length),0,x);save();render(top(),true)});
+ collapse(li,()=>render());
 }
 function addTodo(text,refocus){
  const t=T(),v=(text??$('tAdd')?.value??'').trim();if(!t||!v)return;
@@ -1473,14 +1380,14 @@ function ctxMenu(src,items){
  pv.style.cssText+=`;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform:${src.classList.contains('tile')?'scale(1.06)':'scale(1.035)'}`;
  const m=document.createElement('div');m.className='ctxm';
  m.innerHTML=items.map((it,k)=>`<button data-k="${k}" class="${it.red?'red':''}"><span>${esc(it.t)}</span><svg class="ic" viewBox="0 0 24 24">${MI[it.ic]||''}</svg></button>`).join('');
- C.innerHTML='';C.append(pv,m);C.classList.remove('out');C.classList.add('on');coachEv('ctx');
+ C.innerHTML='';C.append(pv,m);C.classList.remove('out');C.classList.add('on');
  const mh=items.length*44,below=r.bottom+12+mh<innerHeight-20;
- let top=below?r.bottom+12:r.top-12-mh;if(top<20){top=Math.max(20,innerHeight-mh-30)}
+ let y=below?r.bottom+12:r.top-12-mh;if(y<20)y=Math.max(20,innerHeight-mh-30);
  const left=Math.min(Math.max(12,r.left+(src.classList.contains('tile')?0:16)),innerWidth-262);
- m.style.top=top+'px';m.style.left=left+'px';m.style.transformOrigin=below?'top left':'bottom left';
- C.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-k]');closeCtx();if(b)setTimeout(()=>items[+b.dataset.k].fn(),b&&items[+b.dataset.k].wait?0:60)};
+ m.style.top=y+'px';m.style.left=left+'px';m.style.transformOrigin=below?'top left':'bottom left';
+ C.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-k]');closeCtx();if(b)setTimeout(items[+b.dataset.k].fn,60)};
 }
-function closeCtx(){const C=$('ctx');if(!C.classList.contains('on'))return;setTimeout(()=>coachEv('ctxClose'),200);C.classList.add('out');setTimeout(()=>{C.classList.remove('on','out');C.innerHTML=''},180)}
+function closeCtx(){const C=$('ctx');if(!C.classList.contains('on'))return;C.classList.add('out');setTimeout(()=>{C.classList.remove('on','out');C.innerHTML=''},180)}
 let lpFired=false;
 function longPress(root,sel,cb){
  let t=0,x0=0,y0=0,el=null;
@@ -1503,7 +1410,7 @@ longPress($('v-todo'),'.sugg button',b=>{
  const v=b.dataset.sg;
  ctxMenu(b,[
   {t:'Hinzufügen',ic:'check',fn:()=>addTodo(v,false)},
-  {t:'Entfernen',ic:'hide',red:1,fn:()=>{const h=S.lib.todoHist,k=h.findIndex(y=>fold(y)===fold(v));if(k>=0)h.splice(k,1);save();renderTodo();offerUndo(`„${v}“ entfernt`,()=>{h.splice(Math.max(0,k),0,v);save();refresh()})}}
+  {t:'Entfernen',ic:'hide',red:1,fn:()=>{const h=S.lib.todoHist,k=h.findIndex(y=>fold(y)===fold(v));if(k>=0)h.splice(k,1);save();renderTodo();offerUndo(`„${v}“ entfernt`,()=>{h.splice(Math.max(0,k),0,v);save();render()})}}
  ]);
 });
 
@@ -1513,8 +1420,8 @@ function itemMenu(cell){
  const find=()=>pageEl(top()).querySelector(`li[data-i="${CSS.escape(id)}"]`);
  ctxMenu(cell,[
   {t:d?'Als offen markieren':'Einpacken',ic:d?'undo':'check',fn:()=>{const l=find();if(l)toggleItem(l)}},
-  {t:'Menge festlegen',ic:'num',fn:async()=>{const r=await ask('Menge',`Wie viele „${it.t}“ nimmst du mit?`,'Fertig','',{input:1,type:'number',value:t.qty[id]||1,normal:1});if(!r)return;const n=Math.max(0,Math.min(99,parseInt(r.val)||0));if(n>1)t.qty[id]=n;else delete t.qty[id];save();rerender(false)}},
-  {t:'Umbenennen',ic:'pen',fn:async()=>{const r=await ask('Umbenennen',c.virtual?'Nur in dieser Reise.':'Der neue Name gilt für alle Reisen.','Sichern','',{input:1,value:it.t,normal:1});if(!r||!r.val.trim())return;it.t=r.val.trim();save();rerender(false)}},
+  {t:'Menge festlegen',ic:'num',fn:async()=>{const r=await ask('Menge',`Wie viele „${it.t}“ nimmst du mit?`,'Fertig','',{input:1,type:'number',value:t.qty[id]||1,normal:1});if(!r)return;const n=Math.max(0,Math.min(99,parseInt(r.val)||0));if(n>1)t.qty[id]=n;else delete t.qty[id];save();render()}},
+  {t:'Umbenennen',ic:'pen',fn:async()=>{const r=await ask('Umbenennen',c.virtual?'Nur in dieser Reise.':'Der neue Name gilt für alle Reisen.','Sichern','',{input:1,value:it.t,normal:1});if(!r||!r.val.trim())return;it.t=r.val.trim();save();render()}},
   {t:c.virtual?'Löschen':'Nicht dabei',ic:'hide',red:1,fn:()=>{const l=find();if(l)skipItem(l)}}
  ]);
 }
@@ -1525,9 +1432,9 @@ longPress($('v-home'),'.tile:not(.addt):not(.allt)',tile=>{
  const l=liveT(t,c),open=l.filter(i=>!t.done[i.id]),dn=l.filter(i=>t.done[i.id]);
  const items=[{t:'Öffnen',ic:'open',fn:()=>push('k-'+id)}];
  if(open.length)items.push({t:'Alle einpacken',ic:'all',fn:()=>{const ids=open.map(i=>i.id),was=allDone();ids.forEach(x=>t.done[x]=1);save();renderHome();milestones();
-  confetti(innerWidth/2,innerHeight*.35,c.c,70);offerUndo(`${c.name}: ${ids.length} eingepackt`,()=>{ids.forEach(x=>delete t.done[x]);save();refresh()});
-  if(!was&&allDone())setTimeout(()=>{if(top()==='home'&&!busy)push('done')},900)}});
- if(dn.length)items.push({t:'Alle wieder öffnen',ic:'undo',fn:()=>{const ids=dn.map(i=>i.id);ids.forEach(x=>delete t.done[x]);save();renderHome();offerUndo(`${c.name}: ${ids.length} wieder offen`,()=>{ids.forEach(x=>t.done[x]=1);save();refresh()})}});
+  confetti(innerWidth/2,innerHeight*.35,c.c,70);offerUndo(`${c.name}: ${ids.length} eingepackt`,()=>{ids.forEach(x=>delete t.done[x]);save();render()});
+  if(!was&&allDone())setTimeout(()=>{if(top()==='home'&&allDone()&&!busy)push('done')},900)}});
+ if(dn.length)items.push({t:'Alle wieder öffnen',ic:'undo',fn:()=>{const ids=dn.map(i=>i.id);ids.forEach(x=>delete t.done[x]);save();renderHome();offerUndo(`${c.name}: ${ids.length} wieder offen`,()=>{ids.forEach(x=>t.done[x]=1);save();render()})}});
  if(!c.virtual)items.push({t:'Liste bearbeiten',ic:'list',fn:()=>push('l-'+id)});
  ctxMenu(tile,items);
 });
@@ -1536,12 +1443,10 @@ longPress($('v-home'),'.tile:not(.addt):not(.allt)',tile=>{
 const LC=()=>byId(top().slice(2));
 $('lname').addEventListener('input',e=>{const c=LC();if(!c)return;c.name=e.target.value;$('v-ledit').querySelector('.nt').textContent=c.name;save()});
 $('lname').addEventListener('change',e=>{const c=LC();if(c&&!c.name.trim()){c.name='Neue Liste';e.target.value=c.name;save()}});
-$('lname').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('lcol').addEventListener('click',e=>{const b=e.target.closest('[data-col]'),c=LC();if(!b||!c)return;c.c=b.dataset.col;save();renderLEdit(c.id)});
 $('lic').addEventListener('click',e=>{const b=e.target.closest('[data-ic]'),c=LC();if(!b||!c)return;c.ic=b.dataset.ic;save();renderLEdit(c.id);if(!reduced())$('lci').animate([{transform:'scale(.8)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:320,easing:EASE})});
 $('litems').addEventListener('input',e=>{const li=e.target.closest('li[data-e]'),c=LC();if(!li||!c)return;const it=c.items.find(i=>i.id===li.dataset.e);if(it){it.t=e.target.value;save()}});
 $('litems').addEventListener('change',e=>{const li=e.target.closest('li[data-e]'),c=LC();if(!li||!c)return;const it=c.items.find(i=>i.id===li.dataset.e);if(it&&!it.t.trim()){c.items=c.items.filter(i=>i!==it);save();renderLEdit(c.id)}});
-$('litems').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('li[data-e]')){e.preventDefault();e.target.blur()}});
 $('litems').addEventListener('click',e=>{
  const li=e.target.closest('li[data-e]'),c=LC();if(!li||!c)return;
  const k=c.items.findIndex(i=>i.id===li.dataset.e);if(k<0)return;
@@ -1576,7 +1481,6 @@ $('delCat').onclick=async()=>{
 const PC=()=>prof(top());
 $('pname').addEventListener('input',e=>{const p=PC();if(!p)return;p.name=e.target.value;$('ptitle').textContent=p.name||'Reiseart';$('v-pedit').querySelector('.nt').textContent=p.name;save()});
 $('pname').addEventListener('change',e=>{const p=PC();if(p&&!p.name.trim()){p.name='Neue Reiseart';e.target.value=p.name;$('ptitle').textContent=p.name;save()}});
-$('pname').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('pcats').addEventListener('click',e=>{const b=e.target.closest('[data-pc]'),p=PC();if(!b||!p)return;const id=b.dataset.pc;
  p.cats=p.cats.includes(id)?p.cats.filter(x=>x!==id):CATS().map(c=>c.id).filter(x=>x===id||p.cats.includes(x));save();renderPEdit(p.id)});
 $('delProf').onclick=async()=>{
@@ -1586,13 +1490,12 @@ $('delProf').onclick=async()=>{
 };
 
 /* ---------- Einführung beim ersten Start ---------- */
-const SUITI=`<div class="obicon"><svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="#fff" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/><path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="160" r="8" fill="#1c1c1e"/><circle cx="124" cy="160" r="8" fill="#1c1c1e"/></svg></div>`;
 function showOnb(){
  const O=$('onb');
- O.innerHTML=`<div class="wel">${SUITI}<h1 id="obT">Willkommen bei<br><span style="color:var(--tint)">Urlaub-Check</span></h1><p>Ich zeig dir alles, während du deine ${S.trips.length?'nächste':'erste'} Reise anlegst. Dauert eine Minute.</p><button class="fbtn" id="obGo">Los geht’s</button><button class="btn ghost" id="obSkip">Ich schau mich selbst um</button></div>`;
- O.classList.add('on');O.style.display='block';
+ O.innerHTML=`<div class="wel"><div class="obicon">${suitcase(OK_MARK,'#fff','#1c1c1e')}</div><h1 id="obT">Willkommen bei<br><span style="color:var(--tint)">Urlaub-Check</span></h1><p>Ich zeig dir alles, während du deine ${S.trips.length?'nächste':'erste'} Reise anlegst. Dauert eine Minute.</p><button class="fbtn" id="obGo">Los geht’s</button><button class="skipb" id="obSkip">Ich schau mich selbst um</button></div>`;
+ O.classList.add('on');
  const close=go=>{S.onb=1;save();
-  const fin=()=>{O.classList.remove('on');O.style.display='';O.innerHTML='';O.getAnimations().forEach(a=>a.cancel());
+  const fin=()=>{O.classList.remove('on');O.innerHTML='';O.getAnimations().forEach(a=>a.cancel());
    if(go){if(S.tab!=='trips'||stack().length>1){S.tab='trips';S.stacks.trips=['trips'];show('none')}setTimeout(()=>{newTrip();setTimeout(coachStart,620)},60)}};
   if(reduced())fin();else O.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).finished.then(fin)};
  $('obGo').onclick=()=>close(true);$('obSkip').onclick=()=>close(false);
@@ -1617,29 +1520,28 @@ function coachSteps(){return [
  {title:'Vor der Abfahrt',text:'Deine Checkliste für Herd, Fenster und Müll. Sie zählt nicht zum Packen.',target:()=>$('homeBody').querySelector('.todoc'),btn:'Weiter',enter:()=>{const t=$('homeBody').querySelector('.todoc');t&&t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}},
  {title:'Alles anpassbar',text:'Unter „Listen“ bearbeitest du Packlisten und Reisearten für alle Reisen. Die Reise selbst änderst du in „Packen“ oben rechts mit „Bearbeiten“.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Los geht’s',end:1}
 ]}
-function coachStart(){coach.steps=coachSteps();coach.i=-1;coach.hold=0;$('coach').classList.add('on');coachNext();cancelAnimationFrame(coach.raf);coach.raf=requestAnimationFrame(coachLoop)}
+function coachStart(){coach.steps=coachSteps();coach.i=-1;$('coach').classList.add('on');coachNext();cancelAnimationFrame(coach.raf);coach.raf=requestAnimationFrame(coachLoop)}
 function coachEnd(){if(!coach.steps)return;coach.steps=null;cancelAnimationFrame(coach.raf);const C=$('coach');if(reduced())C.classList.remove('on');else C.animate([{opacity:1},{opacity:0}],{duration:250}).finished.then(()=>C.classList.remove('on'))}
 function coachNext(){
  coach.i++;const st=coach.steps?.[coach.i];if(!st){coachEnd();return}
- coach.scrolled=false;coach.hold=0;
+ coach.scrolled=false;coach.miss=0;
  const B=$('coach').querySelector('.bub'),n=coach.steps.length;
  B.innerHTML=`<button class="cx" aria-label="Tour beenden"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>${st.title}</b><span>${st.text}</span><div class="cb2"><small>${coach.i+1} von ${n}</small>${st.btn?`<button class="cbtn">${st.btn}</button>`:''}</div>`;
  B.classList.remove('pop');void B.offsetWidth;B.classList.add('pop');
  B.querySelector('.cx').onclick=coachEnd;
  const b=B.querySelector('.cbtn');if(b)b.onclick=()=>{if(st.end){coachEnd();confetti(innerWidth/2,innerHeight*.4,'#007aff',120)}else coachNext()};
- coachBtn();st.enter?.();
+ st.enter?.();
 }
-function coachBtn(){const st=coach.steps?.[coach.i],b=$('coach').querySelector('.cbtn');if(st&&b&&st.ok)b.disabled=!st.ok()}
 function coachEv(name,arg){
  const st=coach.steps?.[coach.i];if(!st?.on?.[name])return;
- const r=st.on[name](arg);if(r){const i=coach.i;setTimeout(()=>{if(coach.i===i)coachNext()},r===true?300:r)}
+ const r=st.on[name](arg);if(r){const i=coach.i;setTimeout(()=>{if(coach.steps&&coach.i===i)coachNext()},r)}
 }
 function coachLoop(){
  if(!coach.steps)return;coach.raf=requestAnimationFrame(coachLoop);
  const st=coach.steps[coach.i];if(!st)return;
  const C=$('coach'),sp=C.querySelector('.spot'),B=C.querySelector('.bub'),bl=C.querySelectorAll('.blk'),W=innerWidth,H=innerHeight;
  if(st.free){
-  sp.style.opacity=0;bl.forEach(x=>x.style.cssText='');C.querySelector('.holdh').classList.remove('on');
+  sp.style.opacity=0;bl.forEach(x=>x.style.cssText='');C.style.visibility='';
   const vv=window.visualViewport,tabOn=!$('tabbar').classList.contains('off');
   const bottom=vv?vv.offsetTop+vv.height:H,bw=B.offsetWidth,bh=B.offsetHeight;
   const bt=bottom-bh-(tabOn&&(!vv||vv.height>H-80)?parseFloat(getComputedStyle($('tabbar')).height)+12:16);
@@ -1649,12 +1551,12 @@ function coachLoop(){
  const t=st.target?.();
  const hidden=st.target&&(!t||busy||!t.offsetParent||$('ctx').classList.contains('on')||$('alert').classList.contains('on'));
  C.style.visibility=$('ctx').classList.contains('on')?'hidden':'';
+ if(st.target&&!t&&!busy&&++coach.miss>90){coachNext();return}
  if(hidden){sp.style.opacity=0;B.style.opacity=0;bl.forEach(x=>x.style.cssText='');return}
  if(t&&!coach.scrolled){coach.scrolled=true;const r0=t.getBoundingClientRect();if(r0.top<90||r0.bottom>H-140)t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}
  let r;const pad=st.pad??6;
  if(t){const q=t.getBoundingClientRect();r={l:q.left-pad,t:q.top-pad,w:q.width+pad*2,h:q.height+pad*2}}else r={l:W/2,t:H/2,w:0,h:0};
  Object.assign(sp.style,{opacity:1,left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px',borderRadius:(st.r??12)+'px'});
- const hh=C.querySelector('.holdh');hh.classList.toggle('on',!!(st.hold&&t));if(st.hold&&t){hh.style.left=(r.l+r.w*.62)+'px';hh.style.top=(r.t+r.h/2)+'px'}
  // nur der hervorgehobene Bereich ist antippbar
  const set=(x,l,tp,w,h)=>x.style.cssText=`left:${l}px;top:${tp}px;width:${Math.max(0,w)}px;height:${Math.max(0,h)}px`;
  set(bl[0],0,0,W,r.t);set(bl[1],0,r.t+r.h,W,H-r.t-r.h);set(bl[2],0,r.t,r.l,r.h);set(bl[3],r.l+r.w,r.t,W-r.l-r.w,r.h);
@@ -1666,11 +1568,10 @@ function coachLoop(){
  B.style.left=bl2+'px';B.style.top=bt+'px';B.className='bub '+cls+(B.classList.contains('pop')?' pop':'');
  B.style.setProperty('--ax',Math.min(Math.max(22,cx-bl2),bw-22)+'px');
 }
-const start=d=>{S=load(d);cleanStacks();show('none');updBadge();
+const start=()=>{S=load();cleanStacks();show('none');updBadge();
  if(!S.onb){if(S.trips.length){S.onb=1;save()}else setTimeout(showOnb,150)}
 };
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+start();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
