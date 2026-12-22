@@ -274,17 +274,13 @@ mark{background:none;color:var(--tint);font-weight:600}
 .fold.on{grid-template-rows:1fr}
 .fold.on>div{visibility:visible}
 .fold .pal{gap:10px;padding:12px}
-/* Datum und Uhrzeit in einer Zeile, leer mit Beschriftung (iOS zeigt leere Felder sonst gar nicht) */
-.when{display:flex;align-items:center;gap:8px;margin:10px 16px 0;background:var(--cell);border-radius:14px;padding:0 8px 0 14px;min-height:50px}
+/* Datum und Uhrzeit in einer Zeile. Den Text zeichnen wir selbst, das echte Feld liegt unsichtbar darüber (iOS setzt ihn sonst schief). */
+.when{display:flex;align-items:center;gap:8px;margin:10px 16px 0;background:var(--cell);border-radius:14px;padding:0 10px 0 14px;min-height:50px}
 .when>b{flex:1;font-weight:400}
-.dp{position:relative;height:34px;border-radius:8px;background:var(--fill)}
-.dp.e::before{content:attr(data-ph);position:absolute;inset:0;display:grid;place-items:center;color:var(--tint);pointer-events:none}
-.dp input{display:block;width:100%;height:34px;min-width:0;padding:0 5px;border:0;background:none;outline:none;text-align:center;font-size:17px;-webkit-appearance:none;appearance:none}
-.dp.e input{color:transparent}
-.dp.e input::-webkit-datetime-edit{opacity:0}
-.dp input::-webkit-date-and-time-value{text-align:center;margin:0}
-.dp input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0}
-.dp.d{width:138px}.dp.t{width:92px}
+.dp{position:relative;height:34px;border-radius:8px;padding:0 11px;display:grid;place-items:center;background:light-dark(#eeeef0,#2c2c2e);font-variant-numeric:tabular-nums;white-space:nowrap;transition:color .2s}
+.dp.e,.dp:focus-within{color:var(--tint)}
+.dp input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dp input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
 /* Reiseart und Listen zum Antippen */
 .pick .sh{margin:13px 20px 6px}
 .chs{display:flex;flex-wrap:wrap;gap:6px;margin:0 16px}
@@ -298,6 +294,9 @@ mark{background:none;color:var(--tint);font-weight:600}
 .ch.l[aria-pressed=true] .sq{background:var(--c);color:#fff}
 .ch.l.add{color:var(--tint)}
 .ch.l.add .sq{color:var(--tint)}
+.chs.row{flex-wrap:nowrap;overflow-x:auto;margin:0;padding:0 16px;scrollbar-width:none}
+.chs.row::-webkit-scrollbar{display:none}
+.chs.row .ch{flex:none}
 .pick .sf{margin:7px 20px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
 .two button{min-height:44px;border-radius:12px;background:var(--cell);color:var(--tint)}
@@ -306,7 +305,6 @@ mark{background:none;color:var(--tint);font-weight:600}
 #v-start{padding-bottom:calc(var(--tab) + 14px)}
 /* Tour-Hinweis unten: Seite lässt sich darunter hervorschieben */
 .cfree .page{padding-bottom:calc(var(--tab) + 200px)}
-.ovm{margin:16px 32px 0;color:var(--sec);font-size:15px;text-align:center}
 .look.bump{animation:bump .45s var(--ease)}
 @keyframes bump{40%{transform:scale(1.15) rotate(-8deg)}}
 .emos button{font-size:24px;background:var(--fill)}
@@ -699,7 +697,7 @@ function cdv(t){const ms=Math.max(0,depart(t)-Date.now());return [Math.floor(ms/
 const clock=v=>two(v[1])+':'+two(v[2])+':'+two(v[3]);
 function miniCD(t){if(!depart(t))return '';const ph=phase(t);if(ph!=='soon')return ph==='go'?'Unterwegs':ph==='trip'?`Tag ${tripDay(t)}`:'';const v=cdv(t);return v[0]?`in ${v[0]} ${v[0]===1?'Tag':'Tagen'}`:clock(v)}
 function homeCD(t){if(!depart(t))return 'Noch kein Datum';const v=cdv(t);return 'Noch '+(v[0]?`${v[0]} ${v[0]===1?'Tag':'Tage'}`:clock(v))}
-/* Abgereist: Packen ist vorbei. Ohne Uhrzeit zählt der Abreisetag noch zum Packen. */
+/* Abgereist: keine rote Zahl mehr. Ohne Uhrzeit zählt der Abreisetag noch zum Packen. */
 const packOver=t=>{const ph=phase(t);return ph==='trip'||ph==='past'||ph==='go'&&!!t.time};
 function cdHTML(t){if(!depart(t))return `<div class="nod">Noch kein Datum. Leg eins fest, dann zählt die Uhr runter.</div>`;const v=cdv(t);return `<div class="cdb" data-cd="${t.id}">${['Tage','Std','Min','Sek'].map((l,i)=>`<span><b>${i?two(v[i]):v[i]}</b><i>${l}</i></span>`).join('')}</div>`}
 /* Bis 6 Stunden nach der Abfahrt wird der Abflug noch gezeigt */
@@ -730,7 +728,10 @@ function updBadge(){const b=$('bdg');if(!b||!S)return;const x=totals();b.textCon
 function tripForm(o){return `<div class="fh"><button class="look" data-look style="--c:${o.color}" aria-label="Symbol und Farbe ändern" aria-expanded="false"><span>${esc(o.emoji)}</span></button><input data-f="name" value="${esc(o.name)}" placeholder="Wohin geht’s?" aria-label="Name der Reise" autocomplete="off" enterkeyhint="done"></div>
  <div class="fold"><div><div class="pal emos">${EMOJIS.map(e=>`<button data-em="${e}" aria-pressed="${e===o.emoji}">${e}</button>`).join('')}</div>
  <div class="pal cols">${COLORS.map(k=>`<button style="--s:${k}" data-tc="${k}" aria-pressed="${k===o.color}" aria-label="Farbe"></button>`).join('')}</div></div></div>
- <div class="when"><b>Abreise</b><span class="dp d${o.date?'':' e'}" data-ph="Datum"><input type="date" data-f="date" value="${esc(o.date)}" aria-label="Datum"></span><span class="dp t${o.time?'':' e'}" data-ph="Uhrzeit"><input type="time" data-f="time" value="${esc(o.time||'')}" aria-label="Uhrzeit"></span></div>`}
+ <div class="when"><b>Abreise</b>${dpHTML(o,'date')}${dpHTML(o,'time')}</div>`}
+/* Knopf mit Datum oder Uhrzeit */
+const dpText=(o,f)=>f==='date'?fmtDate(o.date)||'Datum':o.time||'Uhrzeit';
+const dpHTML=(o,f)=>`<span class="dp${o[f]?'':' e'}"><span>${esc(dpText(o,f))}</span><input type="${f}" data-f="${f}" value="${esc(o[f]||'')}" aria-label="${f==='date'?'Datum':'Uhrzeit'}"></span>`;
 let draft=null;
 
 /* ---------- Hinweisfenster ---------- */
@@ -926,7 +927,7 @@ function hcard(t){const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,ph=phase(t)
 /* Der große Moment: Countdown erreicht 0 */
 function launch(t,card,cdb){
  if(!t||t.launched||!card)return;t.launched=1;save();
- const fin=()=>{const v=top();if(v!=='home'&&v!=='trips')return;render(v);if(v==='home'&&!reduced())[...$('homeBody').children].slice(1).forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:400}))};
+ const fin=()=>{const v=top();if(v==='home'||v==='trips')render(v)};
  toast('🛫','Los geht’s!',`Gute Reise${t.name.trim()?' nach '+t.name.trim():''}!`);
  if(reduced()||!cdb){if(!reduced()){const r=card.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,t.color,150)}fin();return}
  const W=card.offsetWidth,H=card.offsetHeight,cr=card.getBoundingClientRect(),em=card.querySelector('.em'),er=em.getBoundingClientRect();
@@ -975,19 +976,23 @@ const ownSel=new WeakMap();
 const order=ids=>CATS().map(c=>c.id).filter(id=>ids.includes(id));
 const profSel=p=>order(p.cats);
 function matchProf(o){const k=order(o.sel).join(),ok=p=>profSel(p).join()===k,p=prof(o.prof);return p&&ok(p)?p:S.lib.profiles.find(ok)||null}
+/* Was eine frühere Reise außer den Listen mitbringt */
+function fromNote(f){
+ if(!f)return 'Übernimmt auch die Checkliste, eigene Sachen, Mengen und was nicht dabei war.';
+ const c=(n,a,b)=>n?`${n} ${n===1?a:b}`:'',q=Object.values(f.qty||{}).filter(n=>n>1).length;
+ const l=[c(f.todo.length,'Aufgabe der Checkliste','Aufgaben der Checkliste'),c(f.extra.length,'eigene Sache','eigene Sachen'),c(Object.keys(f.skip).length,'Sache nicht dabei','Sachen nicht dabei'),c(q,'Menge','Mengen')].filter(Boolean);
+ return l.length?'Kommt mit: '+l.join(', ')+'.':'Diese Reise hatte nur Listen.';
+}
 function renderPick(box,o){
- const isNew=o===draft,byTrip=isNew&&o.byTrip,m=matchProf(o);
- const others=S.trips;
- const sig=JSON.stringify([isNew?'n':o.id,byTrip,S.lib.profiles.map(p=>[p.id,p.name]),CATS().map(c=>[c.id,c.name,c.c,c.ic]),others.length]);
+ const isNew=o===draft,m=matchProf(o),old=isNew?[...S.trips].sort((a,b)=>b.created-a.created):[];
+ const sig=JSON.stringify([isNew?'n':o.id,S.lib.profiles.map(p=>[p.id,p.name]),CATS().map(c=>[c.id,c.name,c.c,c.ic]),old.length]);
  if(box.dataset.sig!==sig){box.dataset.sig=sig;
-  box.innerHTML=`<div class="sh"><span>${byTrip?'Wie frühere Reise':'Reiseart'}</span>${isNew&&others.length?`<button data-bytrip>${byTrip?'Reiseart wählen':'Wie frühere Reise'}</button>`:''}</div><div class="chs">${
-   byTrip?others.map(t=>`<button class="ch" data-from="${t.id}">${esc(t.emoji)} ${esc(tname(t))}</button>`).join('')
-   :S.lib.profiles.map(p=>`<button class="ch" data-p="${p.id}">${esc(p.name)}</button>`).join('')+'<button class="ch" data-p="">Eigene</button>'}</div>
-  ${byTrip?'<div class="sf">Übernimmt auch Mengen, „Nicht dabei“, eigene Sachen und die Checkliste.</div>':''}
-  <div class="sh"><span>Listen</span><span class="cnt" style="text-transform:none"></span></div><div class="chs">${CATS().map(c=>`<button class="ch l" data-c="${c.id}" style="--c:${c.c}"><span class="sq">${ico(c.ic)}</span>${esc(c.name)}</button>`).join('')}${isNew?'':`<button class="ch l add" data-act="newCat"><span class="sq">${plusIc}</span>Neue Liste</button>`}</div>`}
+  box.innerHTML=`<div class="sh">Reiseart</div><div class="chs">${S.lib.profiles.map(p=>`<button class="ch" data-p="${p.id}">${esc(p.name)}</button>`).join('')}<button class="ch" data-p="">Eigene</button></div>
+  <div class="sh"><span>Listen</span><span class="cnt" style="text-transform:none"></span></div><div class="chs">${CATS().map(c=>`<button class="ch l" data-c="${c.id}" style="--c:${c.c}"><span class="sq">${ico(c.ic)}</span>${esc(c.name)}</button>`).join('')}${isNew?'':`<button class="ch l add" data-act="newCat"><span class="sq">${plusIc}</span>Neue Liste</button>`}</div>${old.length?`<div class="sh">Wie eine frühere Reise</div><div class="chs row">${old.map(t=>`<button class="ch" data-from="${t.id}">${esc(t.emoji)} ${esc(tname(t))}</button>`).join('')}</div><div class="sf" data-note></div>`:''}`}
  box.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===(m?m.id:'')));
  box.querySelectorAll('[data-from]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.from===o.from));
  box.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',o.sel.includes(b.dataset.c)));
+ const nt=box.querySelector('[data-note]');if(nt)nt.textContent=fromNote(S.trips.find(t=>t.id===o.from));
  const ids=order(o.sel),skip=(isNew?S.trips.find(t=>t.id===o.from)?.skip:o.skip)||{};
  const n=ids.reduce((a,id)=>a+libCat(id).items.filter(i=>!skip[i.id]).length,0);
  box.querySelector('.cnt').textContent=ids.length?`${n} Sachen`:'Tippe an, was mit soll';
@@ -1014,13 +1019,6 @@ function renderHome(){
   return `<button class="tile ${ok?'ok':''} ${c.virtual?'vt':''}" style="--c:${c.c}" data-push="k-${c.id}"><span class="ci ${c.virtual&&!ok?'emo':''}">${ok?okIc:c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="n" data-cid="${c.id}">${o}</span><span class="nm">${esc(c.name)}</span></button>`};
  const addT=t.extra.length?'':`<button class="tile addt" data-push="k-${VID}"><span class="ci">${plusIc}</span><span class="n"></span><span class="nm">Eigene Sachen nur für diese Reise</span></button>`;
  const allT=cats.length?`<button class="tile allt" data-push="all" data-am="open" style="--c:var(--tint)"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM3 10h18v9H3zM9 13h6"/></svg></span><span class="n" data-cid="__all">${x.a-x.d}</span><span class="nm">Noch offen</span></button><button class="tile allt dnt" data-push="all" data-am="done" style="--c:var(--green)"><span class="ci">${okIc}</span><span class="n" data-cid="__done">${x.d}</span><span class="nm">Eingepackt</span></button>`:'';
- if(packOver(t)){
-  const past=phase(t)==='past',td=t.todo.length;
-  $('homeBody').innerHTML=hcard(t)+`<p class="ovm">${past?'Schön war’s! Zeit für die nächste Reise?':phase(t)==='go'?'Gute Reise! Genieß jede Minute.':'Schöne Tage! Die Liste wartet auf die nächste Reise.'}</p>`+
-   `<div class="big" style="margin-top:16px"><button class="fbtn${past?'':' gray'}" data-act="dupTrip">Für eine neue Reise verwenden</button></div>`+
-   `<ul class="grp" style="margin-top:24px">${x.a?`<li><button class="cell" data-push="all" data-am="all"><span class="tx"><b>Packliste ansehen</b></span><span class="tr">${x.a} Sachen${chev}</span></button></li>`:''}${td?`<li><button class="cell" data-push="todo"><span class="tx"><b>Checkliste ansehen</b></span><span class="tr">${td}${chev}</span></button></li>`:''}</ul>`;
-  if(justLeft(t)&&!t.launched)setTimeout(()=>{if(top()==='home')launch(t,$('homeBody').querySelector('.tcard'),null)},900);
-  return}
  $('homeBody').innerHTML=hcard(t)+
   (!cats.length?`<div class="emp" style="padding:26px 32px 4px"><b>Noch keine Listen</b>Tippe auf „Bearbeiten“, um Listen für diese Reise auszuwählen.</div>`:'')+
   (allT?`<div class="tiles ovw">${allT}</div>`:'')+
@@ -1177,7 +1175,7 @@ function tickFx(){
 }
 
 /* ---------- Aktionen ---------- */
-function newTrip(from){if(busy)return;const f=S.trips.find(t=>t.id===from);draft={name:'',date:'',time:'',emoji:f?f.emoji:'🧳',color:f?f.color:'#007aff',sel:f?[...f.sel]:BASE.filter(libCat),prof:null,from:f?f.id:null,byTrip:!!f,autoEm:!f,autoCol:!f};push('new');setTimeout(()=>$('newForm').querySelector('[data-f=name]')?.focus(),520)}
+function newTrip(from){if(busy)return;const f=S.trips.find(t=>t.id===from);draft={name:'',date:'',time:'',emoji:f?f.emoji:'🧳',color:f?f.color:'#007aff',sel:f?[...f.sel]:BASE.filter(libCat),prof:null,from:f?f.id:null,autoEm:!f,autoCol:!f};push('new');setTimeout(()=>$('newForm').querySelector('[data-f=name]')?.focus(),520)}
 function addTrip(){
  if(!draft||!draft.name.trim()||busy)return;
  const f=S.trips.find(x=>x.id===draft.from);
@@ -1231,7 +1229,7 @@ function suggestLook(em,col){if(draft.autoEm)draft.emoji=em;if(draft.autoCol)dra
 const formObj=el=>el.closest('#newForm')?draft:el.closest('#startForm')?T():null;
 document.addEventListener('input',e=>{
  const f=e.target.dataset?.f,o=f&&formObj(e.target);if(!o)return;
- o[f]=e.target.value;if(f==='date'||f==='time'){delete o.launched;e.target.parentNode.classList.toggle('e',!e.target.value)}
+ o[f]=e.target.value;if(f==='date'||f==='time'){delete o.launched;const d=e.target.parentNode;d.classList.toggle('e',!e.target.value);d.firstElementChild.textContent=dpText(o,f)}
  if(o===draft){$('addTrip').disabled=!draft.name.trim()}else{if(f==='name'){$('v-start').querySelector('.nt').textContent=tname(o)}save()}
 });
 document.addEventListener('change',e=>{const f=e.target.dataset?.f,o=f&&formObj(e.target);if(o&&o!==draft&&f==='name'&&!o.name.trim()){o.name='Meine Reise';e.target.value=o.name;save()}});
@@ -1248,12 +1246,11 @@ function pickLook(o){if(o!==draft)return;const m=matchProf(o);if(m)suggestLook(P
 document.addEventListener('click',e=>{
  const box=e.target.closest('.pick'),b=box&&e.target.closest('button');if(!b||b.dataset.act)return;
  const isNew=box.id==='newPick',o=isNew?draft:T();if(!o)return;leave();
- if('bytrip' in b.dataset){o.byTrip=!o.byTrip}
- else if('from' in b.dataset){const f=S.trips.find(t=>t.id===b.dataset.from);
-  if(o.from===f.id){o.from=null;o.sel=BASE.filter(libCat);suggestLook('🧳','#007aff')}else{o.from=f.id;o.sel=[...f.sel];suggestLook(f.emoji,f.color)}}
- else if('p' in b.dataset){const p=prof(b.dataset.p);if(isNew)o.from=null;
-  if(p){if(!matchProf(o))ownSel.set(o,o.sel);o.prof=p.id;o.sel=profSel(p);pickLook(o)}
-  else if(matchProf(o)){o.prof=null;o.sel=order(ownSel.get(o)||BASE);if(isNew)suggestLook('🧳','#007aff')}}
+ if('from' in b.dataset){const f=S.trips.find(t=>t.id===b.dataset.from);
+  if(o.from===f.id){o.from=null;o.sel=order(o.pre||BASE);if(matchProf(o))pickLook(o);else suggestLook('🧳','#007aff')}else{if(!o.from)o.pre=o.sel;o.from=f.id;o.sel=[...f.sel];suggestLook(f.emoji,f.color)}}
+ else if('p' in b.dataset){const p=prof(b.dataset.p);
+  if(p){if(!matchProf(o))ownSel.set(o,o.sel);o.prof=p.id;o.sel=profSel(p);if(!o.from)pickLook(o)}
+  else if(matchProf(o)){o.prof=null;o.sel=order(ownSel.get(o)||BASE);if(isNew&&!o.from)suggestLook('🧳','#007aff')}}
  else if('c' in b.dataset){const id=b.dataset.c;o.sel=order(o.sel.includes(id)?o.sel.filter(x=>x!==id):[...o.sel,id]);if(!o.from)pickLook(o)}
  if(!isNew)save();
  renderPick(box,o);
