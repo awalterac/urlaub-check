@@ -543,16 +543,17 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
  <div class="pick" id="newPick"></div>
 </section>
 
-<!-- Listen -->
+<!-- Einstellungen: Listen, Reisearten, Teilen, Hilfe -->
 <section class="page" id="v-lists">
- <header class="nb"><div class="nbi"><span></span><span class="nt">Listen</span><span class="nr"></span></div></header>
- <div class="lt"><h1>Listen</h1><p>Änderungen gelten für alle Reisen.</p></div>
- <div class="srch" id="srch"><label class="sbox"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Reisearten, Listen, Sachen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Suchen"><button id="qx" class="qx" hidden aria-label="Suche löschen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/></svg></button></label><button id="qc" class="qc">Abbrechen</button></div>
+ <header class="nb"><div class="nbi"><span></span><span class="nt">Einstellungen</span><span class="nr"></span></div></header>
+ <div class="lt"><h1>Einstellungen</h1></div>
+ <div class="srch" id="srch"><label class="sbox"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" type="search" placeholder="Listen, Reisearten, Sachen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Suchen"><button id="qx" class="qx" hidden aria-label="Suche löschen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/></svg></button></label><button id="qc" class="qc">Abbrechen</button></div>
  <div id="listsMain">
- <div class="sh">Reisearten</div>
- <ul class="grp" id="profList"></ul>
  <div class="sh">Listen</div>
  <ul class="grp" id="catList" style="--sx:57px"></ul>
+ <div class="sf">Änderungen an Listen gelten für alle Reisen.</div>
+ <div class="sh">Reisearten</div>
+ <ul class="grp" id="profList"></ul>
  <div class="sh">Teilen und sichern</div>
  <ul class="grp" style="--sx:57px">
   <li><button class="cell" data-act="saveAll"><span class="sq" style="--c:var(--green)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7.5 10.5L12 15l4.5-4.5"/></svg></span><span class="tx"><b>Backup erstellen</b><small id="bkInfo"></small></span></button></li>
@@ -560,7 +561,8 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
   <li><button class="cell" data-act="importFile"><span class="sq" style="--c:#ff9500"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM12 11v5M9.5 13.5h5"/></svg></span><span class="tx"><b>Importieren</b><small>Reise, Liste oder Backup öffnen</small></span></button></li>
  </ul>
  <div class="sf">Einzelne Reisen teilst du unter „Bearbeiten“, einzelne Listen auf ihrer Seite.</div>
- <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="showOnb" style="justify-content:center">Einführung: neue Reise mit Anleitung</button></div>
+ <div class="sh">Hilfe</div>
+ <div class="grp"><button class="cell" data-act="showOnb"><span class="sq" style="--c:#5856d6"><svg class="ic" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01"/></svg></span><span class="tx"><b>Einführung starten</b><small>Neue Reise mit Anleitung anlegen</small></span></button></div>
  </div>
  <div id="results" hidden></div>
 </section>
@@ -597,7 +599,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 <nav id="tabbar" role="tablist">
  <button role="tab" data-tab="trips"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M8 8v12M16 8v12"/></svg>Reisen</button>
  <button role="tab" data-tab="home"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></svg>Packen<span class="bdg" id="bdg"></span></button>
- <button role="tab" data-tab="lists"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="18" r="1.4"/><path d="M9.5 6H20M9.5 12H20M9.5 18H20"/></svg>Listen</button>
+ <button role="tab" data-tab="lists"><svg class="ic" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Einstellungen</button>
 </nav>
 
 <!-- iOS-Hinweisfenster -->
@@ -813,7 +815,7 @@ function valid(v){
  return false;
 }
 function cleanStacks(){for(const t in ROOT){const s=(S.stacks[t]||[]).filter((v,i)=>i>0&&valid(v));S.stacks[t]=[ROOT[t],...s]}}
-const TITLES={new:'Neue Reise',todo:'Vor der Abfahrt',trips:'Reisen',home:'Packen',lists:'Listen'};
+const TITLES={new:'Neue Reise',todo:'Vor der Abfahrt',trips:'Reisen',home:'Packen',lists:'Einstellungen'};
 /* Übersicht: alles, nur Rausgesuchtes oder nur der Koffer. „Alle Sachen“ kann Eingepacktes ausblenden. */
 const MODES={all:'Alle Sachen',out:'Rausgesucht',in:'Im Koffer'};
 const SHOWS={all:k=>k<2||!S.allHide,out:k=>k===1,in:k=>k===2};
@@ -875,7 +877,7 @@ function intro(v,el,dir){
 }
 function navUI(v,el){
  const s=stack(),i=s.lastIndexOf(v),bk=el.querySelector('.bk'),nt=el.querySelector('.nt');
- if(bk){const prev=s[i-1];bk.hidden=!prev;bk.querySelector('span').textContent=prev?titleOf(prev):''}
+ if(bk){const prev=s[i-1];bk.hidden=!prev;const n=prev?titleOf(prev):'';bk.querySelector('span').textContent=n.length>11?'Zurück':n}
  if(nt)nt.textContent=titleOf(v);
  onScroll(el);
 }
@@ -1163,8 +1165,8 @@ function renderResults(){
  const cs=CATS().filter(c=>has(c.name));
  const its=[];for(const c of CATS())for(const i of c.items)if(has(i.t))its.push([c,i]);
  if(!ps.length&&!cs.length&&!its.length){R.innerHTML=`<div class="emp" style="padding-top:50px"><b>Keine Treffer</b>Für „${esc(q)}“ wurde nichts gefunden.</div>`;return}
- R.innerHTML=(ps.length?`<div class="sh">Reisearten</div><ul class="grp" style="--sx:57px">${ps.map(p=>{const n=p.cats.filter(byId).length;return `<li><button class="cell" data-push="${p.id}"><span class="sq" style="--c:var(--tint)">${ico('case')}</span><span class="tx"><b>${hlite(p.name,q)}</b><small>Reiseart · ${n} ${n===1?'Liste':'Listen'}</small></span>${chev}</button></li>`}).join('')}</ul>`:'')+
-  (cs.length?`<div class="sh">Listen</div><ul class="grp" style="--sx:57px">${cs.map(c=>`<li><button class="cell" style="--c:${c.c}" data-push="l-${c.id}"><span class="sq">${ico(c.ic)}</span><span class="tx"><b>${hlite(c.name,q)}</b><small>Liste · ${c.items.length} ${c.items.length===1?'Eintrag':'Einträge'}</small></span>${chev}</button></li>`).join('')}</ul>`:'')+
+ R.innerHTML=(cs.length?`<div class="sh">Listen</div><ul class="grp" style="--sx:57px">${cs.map(c=>`<li><button class="cell" style="--c:${c.c}" data-push="l-${c.id}"><span class="sq">${ico(c.ic)}</span><span class="tx"><b>${hlite(c.name,q)}</b><small>Liste · ${c.items.length} ${c.items.length===1?'Eintrag':'Einträge'}</small></span>${chev}</button></li>`).join('')}</ul>`:'')+
+  (ps.length?`<div class="sh">Reisearten</div><ul class="grp" style="--sx:57px">${ps.map(p=>{const n=p.cats.filter(byId).length;return `<li><button class="cell" data-push="${p.id}"><span class="sq" style="--c:var(--tint)">${ico('case')}</span><span class="tx"><b>${hlite(p.name,q)}</b><small>Reiseart · ${n} ${n===1?'Liste':'Listen'}</small></span>${chev}</button></li>`}).join('')}</ul>`:'')+
   (its.length?`<div class="sh">Sachen (${its.length})</div><ul class="grp" style="--sx:57px">${its.slice(0,80).map(([c,i])=>`<li><button class="cell" style="--c:${c.c}" data-hit="${esc(c.id)}" data-item="${esc(i.id)}"><span class="sq">${ico(c.ic)}</span><span class="tx"><b>${hlite(i.t,q)}</b><small>in ${esc(c.name)}</small></span>${chev}</button></li>`).join('')}</ul>${its.length>80?'<div class="sf">Nur die ersten 80 Treffer. Tippe weiter, um genauer zu suchen.</div>':''}`:'');
 }
 function setSearch(v){
@@ -1896,7 +1898,7 @@ function coachSteps(){return [
  {title:'Deine Packlisten',text:'Darunter liegen die einzelnen Listen. Tippe auf eine.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
  {free:1,title:'Probier’s aus',text:gl([['hand','Einmal tippen:','rausgesucht'],['kof','Nochmal tippen:','im Koffer. Oder direkt auf den Koffer.'],['swipe','Nach links wischen:','brauch ich nicht'],['hold','Gedrückt halten:','Menge, Umbenennen und mehr']])+'<span style="display:block;margin-top:6px">Wenn du fertig bist, geh oben links zurück.</span>',on:{view:v=>v==='home'&&400}},
  {title:'Vor der Abfahrt',text:'Deine Checkliste für Herd, Fenster und Müll. Sie zählt nicht zum Packen.',target:()=>$('homeBody').querySelector('.todoc'),btn:'Weiter',enter:()=>{const t=$('homeBody').querySelector('.todoc');t&&t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}},
- {title:'Alles anpassbar',text:'Unter „Listen“ bearbeitest du Packlisten und Reisearten für alle Reisen. Dort findest du auch Backup und Import. Die Reise selbst änderst und teilst du in „Packen“ oben rechts mit „Bearbeiten“.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Los geht’s',end:1}
+ {title:'Alles anpassbar',text:'In den „Einstellungen“ bearbeitest du Packlisten und Reisearten für alle Reisen. Dort findest du auch Backup und Import. Die Reise selbst änderst und teilst du in „Packen“ oben rechts mit „Bearbeiten“.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Los geht’s',end:1}
 ]}
 function coachStart(){coach.steps=coachSteps();coach.i=-1;$('coach').classList.add('on');coachNext();cancelAnimationFrame(coach.raf);coach.raf=requestAnimationFrame(coachLoop)}
 function coachEnd(){if(!coach.steps)return;coach.steps=null;document.body.classList.remove('cfree');cancelAnimationFrame(coach.raf);const C=$('coach');if(reduced())C.classList.remove('on');else C.animate([{opacity:1},{opacity:0}],{duration:250}).finished.then(()=>C.classList.remove('on'))}
