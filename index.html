@@ -184,19 +184,25 @@ button.tcard:active{transform:scale(.97);transition:none}
 .obicon svg{width:76px;height:auto}
 @keyframes appi{from{transform:scale(.3) rotate(-14deg);opacity:0}}
 @keyframes obin{from{opacity:0;transform:translateY(18px)}}
-/* Übersicht: Offen / Eingepackt / Alle */
+/* Übersicht: Alle Sachen, Rausgesucht, Im Koffer */
 .tile.allt{grid-template-columns:auto 1fr;align-items:center;gap:10px 8px;color:#fff;background:linear-gradient(150deg,#48484a,#1c1c1e);box-shadow:0 10px 22px rgba(0,0,0,.18)}
-.tile.allt.dnt{background:linear-gradient(150deg,#4cd964,#28a745);box-shadow:0 10px 22px rgba(52,199,89,.3)}
+.tile.allt.out{background:linear-gradient(150deg,#3395ff,#0062cc);box-shadow:0 10px 22px rgba(0,122,255,.25)}
+.tile.allt.in{background:linear-gradient(150deg,#4cd964,#28a745);box-shadow:0 10px 22px rgba(52,199,89,.3)}
+.tile.allt.full{grid-column:1/-1;grid-template-columns:auto 1fr auto;padding-right:14px}
+.tile.allt.full .nm{grid-column:auto;font-size:17px;padding-left:4px}
+.tile.allt.full small{display:block;font-size:13px;line-height:17px;font-weight:500;opacity:.8}
 .tile.allt .ci{background:rgba(255,255,255,.22)}
 .tile.allt .nm{color:#fff;opacity:.92}
 .tile.allt:active{background:linear-gradient(150deg,#3a3a3c,#000)}
-.tile.allt.dnt:active{background:linear-gradient(150deg,#34c759,#1e8e3e)}
+.tile.allt.out:active{background:linear-gradient(150deg,#0a7aff,#0050a8)}
+.tile.allt.in:active{background:linear-gradient(150deg,#34c759,#1e8e3e)}
 #v-all .lt h1{color:light-dark(#3a3a3c,#e5e5ea)}
 .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:8px 16px 6px;padding:2px;border-radius:9px;background:var(--fill)}
 .seg::before{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3);border-radius:7px;background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transition:transform .35s var(--ease)}
-.seg[data-v=done]::before{transform:translateX(100%)}
+.seg[data-v=todo]::before{transform:translateX(100%)}
 .seg[data-v=all]::before{transform:translateX(200%)}
-#v-all.mdone .lt h1{color:var(--green)}
+#v-all.min .lt h1{color:light-dark(#248a3d,#30d158)}
+#v-all.mout .lt h1{color:var(--tint)}
 .seg button{position:relative;height:30px;font-size:14px;font-weight:600;letter-spacing:-.1px}
 .ash{display:flex;align-items:center;gap:10px;margin:24px 20px 8px;color:var(--c)}
 .ash .sq{width:26px;height:26px;border-radius:7px}
@@ -300,6 +306,8 @@ mark{background:none;color:var(--tint);font-weight:600}
 .pick .sf{margin:7px 20px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
 .two button{min-height:44px;border-radius:12px;background:var(--cell);color:var(--tint)}
+.two.three{grid-template-columns:1fr auto 1fr}
+.two.three button{font-size:16px;padding:0 12px}
 .two button.red{color:var(--red)}
 .two button:active{background:var(--hi)}
 #v-start{padding-bottom:calc(var(--tab) + 14px)}
@@ -338,12 +346,13 @@ mark{background:none;color:var(--tint);font-weight:600}
 .ctxm .ic{width:20px;height:20px}
 /* Hinweisfenster mit Eingabe */
 #alert .ain{display:block;width:calc(100% - 32px);margin:-6px 16px 16px;height:36px;border-radius:9px;border:.5px solid var(--sep);background:var(--cell);padding:0 10px;font-size:16px;outline:none}
+#alert p{white-space:pre-line}
 #alert p:empty{display:none}
 /* Menge */
 .qty{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-size:14px;font-weight:600;vertical-align:1px}
 /* Durchstreichen */
 .st{background:linear-gradient(currentColor,currentColor) 0 55%/0% 1.5px no-repeat;transition:background-size .38s var(--ease)}
-li.d .st{background-size:100% 1.5px}
+li:is(.d,.s2) .st{background-size:100% 1.5px}
 .tile .n.bmp{animation:bmp .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes bmp{30%{transform:scale(1.35);color:var(--c)}}
 
@@ -353,6 +362,7 @@ li.d .st{background-size:100% 1.5px}
 .big{display:flex;justify-content:center;margin:24px 16px 0}
 .fbtn{min-height:50px;border-radius:14px;background:var(--tint);color:#fff;font-weight:600;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:opacity .2s}
 .fbtn:active{opacity:.6;transition:none}
+.fbtn.txt{background:none;color:var(--tint);font-weight:400;min-height:44px}
 .fbtn.gray{background:var(--fill);color:var(--tint)}
 
 /* Packen */
@@ -378,12 +388,31 @@ li.d .st{background-size:100% 1.5px}
 .items .act{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:center;padding-right:18px;color:#fff;font-size:15px;font-weight:500;background:#ff9500}
 .items .cell{--sx:52px;touch-action:pan-y;transition:background-color .3s,transform .35s var(--ease)}
 .items .cell.drag{transition:none}
-.cb{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ter);display:grid;place-items:center;flex:none;transition:border-color .2s}
-.cb i{width:14px;height:14px;border-radius:50%;background:var(--c);transform:scale(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.cb{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ter);display:grid;place-items:center;flex:none;transition:border-color .2s,background-color .2s}
+.cb svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transform:scale(0);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+/* Koffer-Knopf rechts in der Zeile */
+.items .cell{cursor:pointer}
+.kof{width:52px;margin:0 -12px 0 -6px;align-self:stretch;display:grid;place-items:center;flex:none}
+.kof span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ter);transition:background-color .25s,color .25s}
+.kof .ic{width:21px;height:21px}
+.s1 .kof span{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.s2 .kof span{color:#fff;background:var(--c)}
+.kof:active span{transform:scale(.88)}
+li.s2.pop .kof span{animation:pop .4s var(--ease)}
+.items li.note{padding:16px;text-align:center;display:grid;gap:2px}
+.items li.note b{font-weight:600}
+.items li.note span{color:var(--sec);font-size:15px}
+/* Zweistufige Balken: hell = rausgesucht, kräftig = im Koffer */
+.two2,.tp,.tcard .pg>div{position:relative}
+.two2 i,.tp i,.tcard .pg i{position:absolute;left:0;top:0;bottom:0}
+.two2 i.o,.tp i.o{opacity:.35}
+.tcard .pg i.o{opacity:.45}
+.tp{grid-column:1/-1;height:4px;border-radius:9px;background:var(--fill);overflow:hidden}
+.tp i{background:var(--c);border-radius:9px}
 .items .cell,.tile{-webkit-touch-callout:none}
-li.d .cb{border-color:var(--c)}
-li.d .cb i{transform:scale(1)}
-li.d .tx b{color:var(--sec)}
+:is(.s1,.s2) .cb{border-color:var(--c);background:var(--c)}
+:is(.s1,.s2) .cb svg{transform:scale(1)}
+:is(.d,.s2) .tx b{color:var(--sec)}
 li.pop .cb{animation:pop .3s var(--ease)}
 @keyframes pop{40%{transform:scale(1.25)}}
 .cele{display:grid;justify-items:center;gap:4px;padding:26px 16px 22px;text-align:center;background:var(--cell)}
@@ -458,7 +487,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
  <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"><button class="nbtn b" id="startDone">Fertig</button></span></div></header>
  <div id="startForm"></div>
  <div class="pick" id="startPick"></div>
- <div class="two"><button data-act="dupTrip">Wiederverwenden</button><button class="red" id="delTrip">Reise löschen</button></div>
+ <div class="two three"><button data-act="shareTrip">Teilen</button><button data-act="dupTrip">Wiederverwenden</button><button class="red" id="delTrip">Löschen</button></div>
 </section>
 
 <!-- Packen -->
@@ -472,7 +501,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
 <section class="page" id="v-cat">
  <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"><button class="nbtn" data-act="editCat">Bearbeiten</button></span></div></header>
  <div class="lt"><h1></h1><p id="catSub"></p></div>
- <div class="kbar"><i id="catBar"></i></div>
+ <div class="kbar two2"><i class="o" id="catBar2"></i><i id="catBar"></i></div>
  <div style="height:20px"></div>
  <ul class="items" id="items"></ul>
  <div id="catMore"></div>
@@ -483,7 +512,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
  <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"></span></div></header>
  <div class="lt"><h1 id="allTitle">Alle</h1><p id="allSub"></p></div>
  <div class="srch"><label class="sbox"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qa" type="search" placeholder="In dieser Reise suchen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="In dieser Reise suchen"><button id="qax" class="qx" hidden aria-label="Suche löschen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/></svg></button></label></div>
- <div class="seg" id="seg" data-v="open" role="tablist"><button data-m="open" role="tab">Offen</button><button data-m="done" role="tab">Eingepackt</button><button data-m="all" role="tab">Alle</button></div>
+ <div class="seg" id="seg" data-v="get" role="tablist"><button data-m="get" role="tab">Raussuchen</button><button data-m="todo" role="tab">Nicht im Koffer</button><button data-m="all" role="tab">Alle</button></div>
  <div id="allBody"></div>
 </section>
 
@@ -523,6 +552,13 @@ li.pop .cb{animation:pop .3s var(--ease)}
  <ul class="grp" id="profList"></ul>
  <div class="sh">Listen</div>
  <ul class="grp" id="catList" style="--sx:57px"></ul>
+ <div class="sh">Teilen und sichern</div>
+ <ul class="grp" style="--sx:57px">
+  <li><button class="cell" data-act="saveAll"><span class="sq" style="--c:var(--green)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7.5 10.5L12 15l4.5-4.5"/></svg></span><span class="tx"><b>Backup erstellen</b><small id="bkInfo"></small></span></button></li>
+  <li><button class="cell" data-act="shareLib"><span class="sq"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 15V3M7.5 7.5L12 3l4.5 4.5"/></svg></span><span class="tx"><b>Alle Listen teilen</b><small>Mit Reisearten, ohne Reisen</small></span></button></li>
+  <li><button class="cell" data-act="importFile"><span class="sq" style="--c:#ff9500"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM12 11v5M9.5 13.5h5"/></svg></span><span class="tx"><b>Importieren</b><small>Reise, Liste oder Backup öffnen</small></span></button></li>
+ </ul>
+ <div class="sf">Einzelne Reisen teilst du unter „Bearbeiten“, einzelne Listen auf ihrer Seite.</div>
  <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="showOnb" style="justify-content:center">Einführung: neue Reise mit Anleitung</button></div>
  </div>
  <div id="results" hidden></div>
@@ -538,7 +574,8 @@ li.pop .cb{animation:pop .3s var(--ease)}
  <div class="sf">Die Einträge gelten für alle Reisen. Für eine einzelne Reise wischst du einen Eintrag beim Packen nach links.</div>
  <div class="sh">In diesen Reisearten</div>
  <ul class="grp" id="lprof"></ul>
- <div class="grp" style="margin-top:35px"><button class="cell red" id="delCat">Liste löschen</button></div>
+ <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="shareCat" style="justify-content:center">Liste teilen</button></div>
+ <div class="grp" style="margin-top:12px"><button class="cell red" id="delCat">Liste löschen</button></div>
 </section>
 
 <!-- Reiseart bearbeiten -->
@@ -564,6 +601,7 @@ li.pop .cb{animation:pop .3s var(--ease)}
 
 <!-- iOS-Hinweisfenster -->
 <div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="aT"><div><h3 id="aT"></h3><p id="aM"></p><input id="aI" class="ain" hidden autocomplete="off" enterkeyhint="done"><label class="opt" id="aO"><span id="aOt"></span><input type="checkbox" class="sw" id="aOc" checked></label><div class="ab"><button id="aNo">Abbrechen</button><button id="aYes" class="dest">OK</button></div></div></div>
+<input type="file" id="imp" accept=".json,application/json,.txt,text/plain" hidden>
 <canvas id="fx"></canvas>
 <div id="undo" role="status"><span id="undoTx"></span><button id="undoBtn">Rückgängig</button></div>
 <div id="ctx"></div>
@@ -626,7 +664,7 @@ const defLib=()=>({
  cats:DATA.map(([n,c,ic,s])=>({id:slug(n),name:n,c,ic,items:s.split('|').map(t=>({id:slug(n)+'/'+slug(t),t}))})),
  profiles:DEF_PROFILES.map(([n,cats])=>({id:'p-'+slug(n),name:n,cats}))
 });
-const newTripObj=(o={})=>Object.assign({id:uid('t'),name:'',date:'',time:'',emoji:'🧳',color:'#007aff',sel:[...BASE],done:{},skip:{},qty:{},ms:{},extra:[],todo:[],hide:false,created:Date.now()},o);
+const newTripObj=(o={})=>Object.assign({id:uid('t'),name:'',date:'',time:'',emoji:'🧳',color:'#007aff',sel:[...BASE],out:{},done:{},skip:{},qty:{},ms:{},extra:[],todo:[],hide:false,created:Date.now()},o);
 const EMOJIS=['🧳','✈️','🏖️','🏝️','⛷️','🏔️','🏕️','🥾','🚲','⛵','🏙️','🚗','🚆','🎒','🗺️','🌴','❄️','🏰','🏡','🍕','🎡','🎢','🏟️','🎄','🎉'];
 const PEM={'p-staedtetrip':'🏙️','p-skiurlaub':'⛷️','p-wandertour':'🥾','p-camping':'🏕️','p-ferienwohnung':'🏡','p-segeltoern':'⛵','p-radtour':'🚲'};
 const PCOL={'p-staedtetrip':'#5856d6','p-skiurlaub':'#32ade6','p-wandertour':'#34c759','p-camping':'#a2845e','p-ferienwohnung':'#ff2d55','p-segeltoern':'#30b0c7','p-radtour':'#ff9500'};
@@ -659,9 +697,9 @@ function load(){
   try{const o=JSON.parse(localStorage.getItem(KEY1));
    if(o&&o.sel){const t=newTripObj({name:o.name||'',date:o.date||'',sel:o.sel,done:o.done||{},skip:o.skip||{},hide:!!o.hide});s.trips.push(t);s.cur=t.id}}catch(e){}
  }
- s.lib??=defLib();
+ s.lib??=defLib();s.me??=uid('m');
  if(!s.c1){s.trips=s.trips.filter(t=>t.name.trim()||Object.keys(t.done||{}).length);s.c1=1} // automatisch angelegte leere Reisen entfernen
- s.trips.forEach(t=>{t.emoji??='🧳';t.color??='#007aff';t.time??='';t.ms??={};t.qty??={};t.extra??=[];t.todo??=[];if(!t.name.trim())t.name='Meine Reise'});
+ s.trips.forEach(t=>{t.emoji??='🧳';t.color??='#007aff';t.time??='';t.ms??={};t.out??={};t.qty??={};t.extra??=[];t.todo??=[];if(!t.name.trim())t.name='Meine Reise'});
  if(!s.lib.todoHist){const seen=new Set();s.lib.todoHist=[];s.trips.forEach(t=>(t.todo||[]).forEach(x=>{const k=x.t.trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);s.lib.todoHist.push(x.t.trim())}}))}
  if(!s.trips.some(t=>t.id===s.cur))s.cur=s.trips[0]?.id||'';
  if(!s.stacks)s.stacks={trips:['trips'],home:['home'],lists:['lists']};
@@ -669,7 +707,7 @@ function load(){
  delete s.view;
  return s;
 }
-const NOTRIP={sel:[],done:{},skip:{},ms:{}};
+const NOTRIP={sel:[],out:{},done:{},skip:{},ms:{}};
 const T=()=>S.trips.find(t=>t.id===S.cur)||S.trips[0]||null;
 const TT=()=>T()||NOTRIP;
 const CATS=()=>S.lib.cats;
@@ -682,8 +720,15 @@ const selOf=t=>[...(t.extra&&t.extra.length?[vcat(t)]:[]),...CATS().filter(c=>t.
 const sel=()=>selOf(TT());
 const liveT=(t,c)=>c.items.filter(i=>!t.skip[i.id]);
 const live=c=>liveT(TT(),c);
+/* Jede Sache hat eine Stufe: 0 noch raussuchen, 1 rausgesucht, 2 im Koffer */
+const stOf=(t,id)=>t.done[id]?2:t.out[id]?1:0;
+function setSt(t,id,n){delete t.out[id];delete t.done[id];if(n===1)t.out[id]=1;else if(n===2)t.done[id]=1}
 const openOf=c=>live(c).filter(i=>!TT().done[i.id]);
-const totalsT=t=>{let a=0,d=0;selOf(t).forEach(c=>liveT(t,c).forEach(i=>{a++;if(t.done[i.id])d++}));return{a,d}};
+const getOf=c=>live(c).filter(i=>!stOf(TT(),i.id));
+/* Mehrere Sachen auf einmal umstellen, mit Rückgängig */
+function setMany(t,ids,n,text){const old=ids.map(id=>[id,stOf(t,id)]);ids.forEach(id=>setSt(t,id,n));save();return ()=>offerUndo(text,()=>{old.forEach(([id,k])=>setSt(t,id,k));save();render(top(),true)})}
+const totalsT=t=>{let a=0,d=0,o=0;selOf(t).forEach(c=>liveT(t,c).forEach(i=>{const k=stOf(t,i.id);a++;if(k===2)d++;else if(k)o++}));return{a,d,o}}; // alle, im Koffer, rausgesucht
+const barHTML=(a,o,d)=>`<i class="o" style="width:${a?(o+d)/a*100:0}%"></i><i style="width:${a?d/a*100:0}%"></i>`;
 const totals=()=>totalsT(TT());
 const allDone=()=>{const t=totals();return t.a>0&&t.a===t.d};
 function dayDiff(date){if(!date)return null;const [y,m,d]=date.split('-').map(Number);if(!y)return null;const n=new Date();return Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)}
@@ -723,7 +768,7 @@ function vibe(t,p){const n=dayDiff(t.date);
  if(n===0)return 'Heute geht’s los. Gute Reise!';if(n===1)return 'Morgen geht’s los. Ist der Koffer schon zu?';
  if(n<=7)return 'Nur noch ein paar Mal schlafen.';if(n<=30)return 'Die Vorfreude steigt!';return 'Noch viel Zeit, aber Vorfreude geht immer.';}
 let toastT=0;
-function toast(em,title,text){const el=$('toast');el.querySelector('.te').textContent=em;el.querySelector(':scope>div>b').textContent=title;el.querySelector(':scope>div>span').textContent=text;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+function toast(em,title,text,ms=2600){const el=$('toast');el.querySelector('.te').textContent=em;el.querySelector(':scope>div>b').textContent=title;el.querySelector(':scope>div>span').textContent=text;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms)}
 function updBadge(){const b=$('bdg');if(!b||!S)return;const x=totals();b.textContent=T()&&!packOver(T())&&x.a>x.d?(x.a-x.d>99?'99+':x.a-x.d):''}
 function tripForm(o){return `<div class="fh"><button class="look" data-look style="--c:${o.color}" aria-label="Symbol und Farbe ändern" aria-expanded="false"><span>${esc(o.emoji)}</span></button><input data-f="name" value="${esc(o.name)}" placeholder="Wohin geht’s?" aria-label="Name der Reise" autocomplete="off" enterkeyhint="done"></div>
  <div class="fold"><div><div class="pal emos">${EMOJIS.map(e=>`<button data-em="${e}" aria-pressed="${e===o.emoji}">${e}</button>`).join('')}</div>
@@ -738,7 +783,7 @@ let draft=null;
 let aRes=null;
 function ask(title,msg,ok,opt,o={}){
  $('aT').textContent=title;$('aM').textContent=msg;$('aYes').textContent=ok;
- $('aO').hidden=!opt;if(opt){$('aOt').textContent=opt;$('aOc').checked=true}
+ $('aO').hidden=!opt;if(opt){$('aOt').textContent=opt;$('aOc').checked=!o.off}
  const I=$('aI');I.hidden=!o.input;$('aYes').classList.toggle('dest',!o.normal);
  if(o.input){I.type=o.type||'text';I.inputMode=o.type==='number'?'numeric':'text';I.value=o.value??'';I.placeholder=o.ph||'';setTimeout(()=>{I.focus();I.select()},60)}
  $('alert').classList.add('on');
@@ -765,7 +810,9 @@ function valid(v){
 }
 function cleanStacks(){for(const t in ROOT){const s=(S.stacks[t]||[]).filter((v,i)=>i>0&&valid(v));S.stacks[t]=[ROOT[t],...s]}}
 const TITLES={new:'Neue Reise',todo:'Vor der Abfahrt',trips:'Reisen',home:'Packen',lists:'Listen'};
-const MODES={open:'Offen',done:'Eingepackt',all:'Alle'};
+/* Ansichten der Übersicht: drei Filter unter „Alle Sachen“, dazu „Rausgesucht“ und „Im Koffer“ */
+const MODES={get:'Alle Sachen',todo:'Alle Sachen',all:'Alle Sachen',out:'Rausgesucht',in:'Im Koffer'};
+const SHOWS={get:k=>k===0,todo:k=>k<2,all:()=>true,out:k=>k===1,in:k=>k===2};
 function titleOf(v){
  if(TITLES[v])return TITLES[v];
  if(v==='all')return MODES[allMode()];if(v==='start')return tname(T());
@@ -809,7 +856,7 @@ function show(dir='none'){
  $('tabbar').classList.toggle('off',v==='done'||v==='new');
  document.querySelectorAll('#tabbar button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
  save();
- const pr=animate(from,el,dir);pr.then(()=>{coachEv('view',v);if(v.startsWith('k-'))setTimeout(()=>{if(top()===v&&(!coach.steps||coach.steps[coach.i]?.free))swipeHint()},700)});return pr;
+ const pr=animate(from,el,dir);pr.then(()=>{coachEv('view',v);if(v.startsWith('k-'))setTimeout(()=>{if(top()===v&&(!coach.steps||coach.steps[coach.i]?.free))tipTwice()||swipeHint()},700)});return pr;
 }
 function countUp(el,a,b,dur=700){
  if(reduced()||a===b){el.textContent=b;return}
@@ -905,9 +952,12 @@ function glide(el,before,anim,tog){
  });
 }
 /* Eine Pack-Zeile, gleich in den Listen und in der Übersicht */
-function itemRow(c,i,q){const t=T(),d=!!t.done[i.id],n=t.qty[i.id]||0;
- return `<li data-i="${i.id}" data-c="${c.id}" class="${d?'d':''}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><button class="cell" role="checkbox" aria-checked="${d}"><span class="cb"><i></i></span><span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${n>1?`<span class="qty">×${n}</span>`:''}</b></span></button></li>`}
-function emptyTrips(){return `<div class="emp"><div style="width:130px;margin:0 auto">${suitcase(PLUS_MARK)}</div><b style="margin-top:14px">Noch keine Reise</b>Plane deine erste Reise. Dann zählt hier ein Countdown bis zur Abfahrt runter.</div><div class="big" style="margin-top:0"><button class="fbtn" data-act="newTrip">${plusIc}Reise planen</button></div>`}
+const CASE='<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M8 8v12M16 8v12"/></svg>';
+const STN=['noch raussuchen','rausgesucht','im Koffer'],STC=['','s1','s2'];
+const setCls=(li,c)=>{li.classList.remove('d','s1','s2');if(c)li.classList.add(c)};
+function itemRow(c,i,q){const t=T(),k=stOf(t,i.id),n=t.qty[i.id]||0;
+ return `<li data-i="${i.id}" data-c="${c.id}" class="${STC[k]}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><div class="cell" role="button" tabindex="0" aria-label="${esc(i.t)}, ${STN[k]}"><span class="cb"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${n>1?`<span class="qty">×${n}</span>`:''}</b></span><button class="kof" aria-label="${k===2?'Aus dem Koffer nehmen':'Direkt in den Koffer'}" aria-pressed="${k===2}"><span>${CASE}</span></button></div></li>`}
+function emptyTrips(){return `<div class="emp"><div style="width:130px;margin:0 auto">${suitcase(PLUS_MARK)}</div><b style="margin-top:14px">Noch keine Reise</b>Plane deine erste Reise. Dann zählt hier ein Countdown bis zur Abfahrt runter.</div><div class="big" style="margin-top:0"><button class="fbtn" data-act="newTrip">${plusIc}Reise planen</button></div><div class="big" style="margin-top:6px"><button class="fbtn txt" data-act="importFile">Reise oder Backup importieren</button></div>`}
 const tripDay=t=>Math.floor((Date.now()-depart(t))/864e5)+1;
 function phase(t){const dep=depart(t);if(!dep)return 'nodate';const ms=Date.now()-dep;if(ms<0)return 'soon';const d=Math.floor(ms/864e5);return d<1?'go':d<14?'trip':'past'}
 function routeHTML(t,ph){const n=esc(tname(t));
@@ -916,13 +966,13 @@ function tcard(t,lb,btn){const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,tag=
  const dt=esc([fmtDate(t.date),t.time?t.time+' Uhr':''].filter(Boolean).join(' · ')||'Kein Datum');
  let em=`<span class="em">${esc(t.emoji)}</span>`,mid=cdHTML(t),msg=vibe(t,x.a&&x.a===x.d?100:p);
  if(ph==='go'){em='<span class="em fly">✈️</span>';lb='Unterwegs';mid=routeHTML(t,'go');msg='Gute Reise! Genieß jede Minute.'}
- return `<${tag} class="tcard" style="--c:${t.color}" ${btn?`data-trip="${t.id}"`:''}>${em}<span class="lb">${lb}</span><h2>${esc(tname(t))}</h2><span class="dt">${dt}</span>${mid}<span class="pg"><div><i style="width:${p}%"></i></div><span><span class="pv">${p}</span> %</span></span><span class="msg">${esc(msg)}</span></${tag}>`}
+ return `<${tag} class="tcard" style="--c:${t.color}" ${btn?`data-trip="${t.id}"`:''}>${em}<span class="lb">${lb}</span><h2>${esc(tname(t))}</h2><span class="dt">${dt}</span>${mid}<span class="pg"><div>${barHTML(x.a,x.o,x.d)}</div><span><span class="pv">${p}</span> %</span></span><span class="msg">${esc(msg)}</span></${tag}>`}
 /* Flache Karte oben in „Packen“ */
 function hcard(t){const x=totalsT(t),p=x.a?Math.round(x.d/x.a*100):0,ph=phase(t),away=ph==='go'||ph==='trip'||ph==='past';
  const st=ph==='go'?'Unterwegs':ph==='trip'?`Tag ${tripDay(t)}`:'';
  const dt=[st,fmtDate(t.date),!st&&ph!=='past'&&t.time?t.time+' Uhr':''].filter(Boolean).join(' · ')||'Kein Datum';
  const em=ph==='go'?'<span class="em fly">✈️</span>':`<span class="em">${ph==='past'?'📸':esc(t.emoji)}</span>`;
- const box=away?routeHTML(t,ph):`<div class="pbox" data-cd="${t.id}"><span class="pt"><b class="cdt">${homeCD(t)}</b><span>${x.a&&x.a===x.d?'Alles gepackt':`<span class="pv">${p}</span> % gepackt`}</span></span><span class="pg"><div><i style="width:${p}%"></i></div></span></div>`;
+ const box=away?routeHTML(t,ph):`<div class="pbox" data-cd="${t.id}"><span class="pt"><b class="cdt">${homeCD(t)}</b><span>${x.a&&x.a===x.d?'Alles gepackt':`<span class="pv">${p}</span> % gepackt`}</span></span><span class="pg"><div>${barHTML(x.a,x.o,x.d)}</div></span></div>`;
  return `<div class="tcard sm${ph==='past'?' past':''}" style="--c:${t.color}">${em}${ph==='past'?'<span class="stamp">Erledigt</span>':''}<h2>${esc(tname(t))}</h2><span class="dt">${esc(dt)}</span>${box}</div>`}
 /* Der große Moment: Countdown erreicht 0 */
 function launch(t,card,cdb){
@@ -967,7 +1017,7 @@ function renderTrips(){
   (rest.length?`<div class="sh">Weitere Reisen</div><ul class="grp">${rest.map(row).join('')}</ul>`:'')+
   (now.length?`<div class="sh">Unterwegs</div><ul class="grp">${now.map(row).join('')}</ul>`:'')+
   (past.length?`<div class="sh">Vergangen</div><ul class="grp">${past.map(row).join('')}</ul>`:'')+
-  `<div class="big"><button class="fbtn gray" data-act="newTrip">${plusIc}Neue Reise</button></div>`;
+  `<div class="big"><button class="fbtn gray" data-act="newTrip">${plusIc}Neue Reise</button></div><div class="big" style="margin-top:6px"><button class="fbtn txt" data-act="importFile">Reise importieren</button></div>`;
  $('tripBody').querySelectorAll('.cdb').forEach(e=>e.dataset.init=1);
 }
 
@@ -1016,9 +1066,9 @@ function renderHome(){
  const x=totals(),cats=sel();
  const open=cats.filter(c=>openOf(c).length),fin=cats.filter(c=>!openOf(c).length);
  const tile=c=>{const o=openOf(c).length,ok=!o;
-  return `<button class="tile ${ok?'ok':''} ${c.virtual?'vt':''}" style="--c:${c.c}" data-push="k-${c.id}"><span class="ci ${c.virtual&&!ok?'emo':''}">${ok?okIc:c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="n" data-cid="${c.id}">${o}</span><span class="nm">${esc(c.name)}</span></button>`};
+  return `<button class="tile ${ok?'ok':''} ${c.virtual?'vt':''}" style="--c:${c.c}" data-push="k-${c.id}"><span class="ci ${c.virtual&&!ok?'emo':''}">${ok?okIc:c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="n" data-cid="${c.id}">${o}</span><span class="nm">${esc(c.name)}</span>${ok?'':`<span class="tp">${barHTML(live(c).length,live(c).filter(i=>stOf(t,i.id)===1).length,live(c).length-o)}</span>`}</button>`};
  const addT=t.extra.length?'':`<button class="tile addt" data-push="k-${VID}"><span class="ci">${plusIc}</span><span class="n"></span><span class="nm">Eigene Sachen nur für diese Reise</span></button>`;
- const allT=cats.length?`<button class="tile allt" data-push="all" data-am="open" style="--c:var(--tint)"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM3 10h18v9H3zM9 13h6"/></svg></span><span class="n" data-cid="__all">${x.a-x.d}</span><span class="nm">Noch offen</span></button><button class="tile allt dnt" data-push="all" data-am="done" style="--c:var(--green)"><span class="ci">${okIc}</span><span class="n" data-cid="__done">${x.d}</span><span class="nm">Eingepackt</span></button>`:'';
+ const g=x.a-x.d-x.o,allT=x.a?`<button class="tile allt full" data-push="all" data-am="seg"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v4H3zM3 10h18v9H3zM9 13h6"/></svg></span><span class="nm">Alle Sachen<small>${g?`Noch ${g} raussuchen`:x.o?'Alles rausgesucht':'Alles im Koffer'}</small></span><span class="n" data-cid="__all">${x.a}</span></button><button class="tile allt out" data-push="all" data-am="out"><span class="ci">${okIc}</span><span class="n" data-cid="__out">${x.o}</span><span class="nm">Rausgesucht</span></button><button class="tile allt in" data-push="all" data-am="in"><span class="ci">${CASE}</span><span class="n" data-cid="__in">${x.d}</span><span class="nm">Im Koffer</span></button>`:'';
  $('homeBody').innerHTML=hcard(t)+
   (!cats.length?`<div class="emp" style="padding:26px 32px 4px"><b>Noch keine Listen</b>Tippe auf „Bearbeiten“, um Listen für diese Reise auszuwählen.</div>`:'')+
   (allT?`<div class="tiles ovw">${allT}</div>`:'')+
@@ -1039,7 +1089,9 @@ function todoCard(t){
   (open.length?`<ul>${open.slice(0,3).map(x=>`<li><i></i>${esc(x.t)}</li>`).join('')}${open.length>3?`<li style="color:var(--sec)">und ${open.length-3} weitere</li>`:''}</ul>`:td.length?'':`<span class="mt" style="display:block">Tippe, um Aufgaben für die Abfahrt anzulegen.</span>`)+`</button>`;
 }
 
-function nextOpen(id){const cats=sel(),k=cats.findIndex(x=>x.id===id);return [...cats.slice(k+1),...cats.slice(0,k)].find(c=>openOf(c).length)}
+function nextOpen(id,rest){const cats=sel(),k=cats.findIndex(x=>x.id===id);return [...cats.slice(k+1),...cats.slice(0,k)].find(c=>rest(c).length)}
+/* Einmaliger Hinweis auf die zwei Stufen, in der Tour steht es schon */
+function tipTwice(){if(S.tip2)return false;S.tip2=1;save();if(coach.steps)return false;toast('🧳','Neu: zweimal abhaken','1× tippen: rausgesucht. 2×: im Koffer. Oder direkt auf den Koffer rechts.',5000);return true}
 function swipeHint(){
  if(S.swHint||reduced()||top()==='k-'+VID)return;
  const li=$('items').querySelector('li[data-i]');if(!li)return;S.swHint=1;save();
@@ -1050,21 +1102,21 @@ function swipeHint(){
 function renderCat(id,anim,tog){
  const c=byId(id);if(!c)return;const t=T(),el=$('v-cat');
  const before=snap(el,anim);
- const l=live(c),o=openOf(c),dn=l.filter(i=>t.done[i.id]),sk=c.items.filter(i=>t.skip[i.id]),ok=!o.length;
+ const l=live(c),o=openOf(c),gt=getOf(c),ou=o.filter(i=>t.out[i.id]),dn=l.filter(i=>t.done[i.id]),sk=c.items.filter(i=>t.skip[i.id]),ok=!o.length;
  el.style.setProperty('--c',c.c);el.classList.toggle('virt',!!c.virtual);
  el.querySelector('[data-act=editCat]').hidden=!!c.virtual;
  el.querySelector('.lt h1').textContent=c.name;
  $('catSub').innerHTML=c.virtual?`<span class="vtag">${esc(t.emoji)} ${esc(tname(t))}</span>`:'';
  if(c.virtual)$('catSub').insertAdjacentHTML('beforeend','<br>');
- $('catSub').insertAdjacentText('beforeend',!l.length?'Noch keine Einträge':ok?'Alles eingepackt':`${o.length} von ${l.length} offen`);
- $('catBar').style.width=(l.length?dn.length/l.length*100:0)+'%';
- const nxt=nextOpen(c.id);
+ $('catSub').insertAdjacentText('beforeend',!l.length?'Noch keine Einträge':ok?'Alles im Koffer':[gt.length&&`${gt.length} raussuchen`,ou.length&&`${ou.length} rausgesucht`,dn.length&&`${dn.length} im Koffer`].filter(Boolean).join(' · '));
+ $('catBar').style.width=(l.length?dn.length/l.length*100:0)+'%';$('catBar2').style.width=(l.length?(l.length-gt.length)/l.length*100:0)+'%';
+ const nxt=nextOpen(c.id,ok?openOf:getOf);
  const addLi=c.virtual?`<li class="addli"><form class="cell" id="vAddF">${plus}<input id="vAdd" placeholder="Neue Sache für diese Reise" autocomplete="off" enterkeyhint="done"></form></li>`:'';
  $('items').innerHTML=!l.length&&!c.virtual?`<li><div class="emp" style="padding:30px 20px;background:var(--cell)">Diese Liste ist leer.<br>Über „Bearbeiten“ fügst du Einträge hinzu.</div></li>`:
-  o.map(i=>itemRow(c,i)).join('')+addLi+(ok&&l.length?`<li><div class="cele"><span class="seal">${okIc}</span><b>Alles eingepackt!</b><span>${l.length} ${l.length===1?'Sache ist':'Sachen sind'} im Koffer.</span></div></li>`:'');
- $('catMore').innerHTML=(ok&&l.length?(nxt?`<div class="sh">Als Nächstes</div><ul class="grp"><li><button class="cell" data-replace="k-${nxt.id}" style="--c:${nxt.c};--sx:57px"><span class="sq">${ico(nxt.ic)}</span><span class="tx"><b>${esc(nxt.name)}</b><small>${openOf(nxt).length} offen</small></span>${chev}</button></li></ul>`:allDone()?`<div class="sh">Geschafft</div><ul class="grp"><li><button class="cell" data-push="done" style="--c:var(--green)"><span class="sq">${okIc}</span><span class="tx"><b>Reise ist fertig gepackt</b></span>${chev}</button></li></ul>`:''):'')+(dn.length?`<div class="sh">Eingepackt (${dn.length})<button data-act="hide">${t.hide?'Einblenden':'Ausblenden'}</button></div>${t.hide?'':`<ul class="items">${dn.map(i=>itemRow(c,i)).join('')}</ul>`}`:'')+
+  gt.map(i=>itemRow(c,i)).join('')+addLi+(!gt.length&&ou.length?`<li class="note"><b>Alles rausgesucht</b><span>Jetzt nur noch in den Koffer damit.</span></li>`:'')+(ok&&l.length?`<li><div class="cele"><span class="seal">${okIc}</span><b>Alles im Koffer!</b><span>${l.length} ${l.length===1?'Sache ist':'Sachen sind'} eingepackt.</span></div></li>`:'');
+ $('catMore').innerHTML=(ou.length?`<div class="sh">Rausgesucht (${ou.length})<button data-act="packOut">Alle in den Koffer</button></div><ul class="items">${ou.map(i=>itemRow(c,i)).join('')}</ul>`:'')+(l.length&&!gt.length&&(ok||nxt)?(nxt?`<div class="sh">Als Nächstes</div><ul class="grp"><li><button class="cell" data-replace="k-${nxt.id}" style="--c:${nxt.c};--sx:57px"><span class="sq">${ico(nxt.ic)}</span><span class="tx"><b>${esc(nxt.name)}</b><small>${ok?`${openOf(nxt).length} noch nicht im Koffer`:`${getOf(nxt).length} raussuchen`}</small></span>${chev}</button></li></ul>`:allDone()?`<div class="sh">Geschafft</div><ul class="grp"><li><button class="cell" data-push="done" style="--c:var(--green)"><span class="sq">${okIc}</span><span class="tx"><b>Reise ist fertig gepackt</b></span>${chev}</button></li></ul>`:''):'')+(dn.length?`<div class="sh">Im Koffer (${dn.length})<button data-act="hide">${t.hide?'Einblenden':'Ausblenden'}</button></div>${t.hide?'':`<ul class="items">${dn.map(i=>itemRow(c,i)).join('')}</ul>`}`:'')+
   (sk.length?`<div class="sh">Nicht dabei (${sk.length})</div><ul class="grp skipl">${sk.map(i=>`<li><div class="cell"><span class="tx"><b>${esc(i.t)}</b></span><button class="nbtn" data-b="${i.id}">Wieder rein</button></div></li>`).join('')}</ul>`:'')+
-  (c.virtual?`<div class="sf" style="margin-top:12px">Diese Sachen gibt es nur in „${esc(tname(t))}“. Wische nach links zum Löschen.</div>`:o.length?`<div class="sf" style="margin-top:12px">Tippe zum Abhaken. Wische nach links, wenn du etwas für diese Reise nicht brauchst.</div>`:'');
+  (c.virtual?`<div class="sf" style="margin-top:12px">Diese Sachen gibt es nur in „${esc(tname(t))}“. Wische nach links zum Löschen.</div>`:o.length?`<div class="sf" style="margin-top:12px">Einmal tippen: rausgesucht. Nochmal tippen: im Koffer. Der Koffer rechts packt direkt ein. Nach links wischen, was du nicht brauchst.</div>`:'');
  glide(el,before,anim,tog);
 }
 /* Abgehakter Eintrag fliegt sichtbar an seinen neuen Platz (sonst würde ihn die gerundete Liste abschneiden) */
@@ -1072,9 +1124,9 @@ function fly(e,b,tog,D){
  const r=e.getBoundingClientRect(),w=document.createElement('ul');
  w.className='items flyw';
  w.style.cssText=`position:fixed;left:${b.left}px;top:${b.top}px;width:${b.width}px;margin:0;z-index:30;pointer-events:none;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.14);--c:${getComputedStyle(e).getPropertyValue('--c')}`;
- const c=e.cloneNode(true);c.classList.toggle('d',!!tog.was);c.classList.remove('pop');w.append(c);document.body.append(w);
+ const c=e.cloneNode(true);setCls(c,tog.a);c.classList.remove('pop');w.append(c);document.body.append(w);
  e.style.visibility='hidden';
- requestAnimationFrame(()=>{c.classList.toggle('d',!tog.was);c.classList.add('pop')});
+ requestAnimationFrame(()=>{setCls(c,tog.b);c.classList.add('pop')});
  const a=w.animate([{transform:'none'},{transform:`translateY(${r.top-b.top}px)`}],{duration:D,easing:EASE,fill:'forwards'});
  a.finished.then(()=>{w.remove();e.style.visibility=''});
 }
@@ -1083,7 +1135,7 @@ function renderDone(){
  $('doneCase').innerHTML=suitcase(OK_MARK);
  const t=T(),x=totals(),n=dayDiff(t.date);
  $('doneTxt').textContent=(t.name.trim()?`Gute Reise nach ${t.name.trim()}!`:'Gute Reise!')+(n>1?` Noch ${n} Tage.`:n===1?' Morgen geht’s los.':'');
- $('doneStats').innerHTML=`<div class="cell"><span class="tx"><b>Eingepackt</b></span><span class="tr">${x.d} Sachen</span></div><div class="cell"><span class="tx"><b>Listen</b></span><span class="tr">${sel().length}</span></div>`;
+ $('doneStats').innerHTML=`<div class="cell"><span class="tx"><b>Im Koffer</b></span><span class="tr">${x.d} Sachen</span></div><div class="cell"><span class="tx"><b>Listen</b></span><span class="tr">${sel().length}</span></div>`;
 }
 
 let query='',pendingHL=null;
@@ -1128,6 +1180,7 @@ function flashItem(){
  setTimeout(()=>{li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');setTimeout(()=>li.classList.remove('flash'),2000)},reduced()?0:380);
 }
 function renderLists(){
+ $('bkInfo').textContent=S.bk?`Zuletzt am ${fmtDate(S.bk)}`:'Reisen, Listen und alle Haken';
  if(query.trim())renderResults();
  $('profList').innerHTML=S.lib.profiles.map(p=>{const cs=p.cats.map(byId).filter(Boolean);
   return `<li><button class="cell" data-push="${p.id}"><span class="tx"><b>${esc(p.name)}</b><span class="dots">${cs.map(c=>`<i style="--c:${c.c}"></i>`).join('')}</span></span><span class="tr">${cs.length}${chev}</span></button></li>`}).join('')+
@@ -1193,16 +1246,16 @@ const ACT={
  showOnb:()=>showOnb(),
  cancelNew:()=>{coachEnd();draft=null;document.activeElement?.blur();pop()},
  editCat:()=>push('l-'+top().slice(2)),
- closeDone:()=>pop(),
+ closeDone:()=>pop(),packOut,shareTrip,shareCat,shareLib,saveAll,importFile:()=>{leave();$('imp').value='';$('imp').click()},
  hide:()=>{T().hide=!T().hide;save();renderCat(top().slice(2))},
- reset:async()=>{const r=await ask('Haken zurücksetzen?','Alle Haken dieser Reise werden entfernt.','Zurücksetzen','Entfernte Einträge zurückholen');if(!r)return;T().done={};if(r.opt)T().skip={};save();renderHome()}
+ reset:async()=>{const r=await ask('Haken zurücksetzen?','Alle Haken dieser Reise werden entfernt.','Zurücksetzen','Entfernte Einträge zurückholen');if(!r)return;T().done={};T().out={};if(r.opt)T().skip={};save();renderHome()}
 };
 document.addEventListener('click',e=>{
  if(e.target.closest('#alert,#ctx,#undo'))return;
  let b;
  if(b=e.target.closest('[data-back]')){pop();return}
  if(b=e.target.closest('[data-tab]')){tab(b.dataset.tab);return}
- if(b=e.target.closest('[data-push]')){if(b.dataset.am){S.allMode=b.dataset.am;allQ='';if($('qa')){$('qa').value='';$('qax').hidden=true}}push(b.dataset.push);return}
+ if(b=e.target.closest('[data-push]')){if(b.dataset.am){S.allMode=b.dataset.am==='seg'?S.segMode||'get':b.dataset.am;allQ='';if($('qa')){$('qa').value='';$('qax').hidden=true}}push(b.dataset.push);return}
  if(b=e.target.closest('[data-replace]')){replaceTop(b.dataset.replace);return}
  if(b=e.target.closest('[data-act]')){ACT[b.dataset.act]?.();return}
  if(b=e.target.closest('[data-trip]')){if(busy)return;const ch=S.cur!==b.dataset.trip;S.cur=b.dataset.trip;if(ch)S.stacks.home=['home'];if(!T().sel.length)push('start');else switchTo('home');return}
@@ -1267,7 +1320,7 @@ $('delTrip').onclick=async()=>{
 
 /* Packen: Abhaken und nach links wischen */
 let undoFn=null,undoT=0;
-function offerUndo(text,fn){undoFn=fn;$('undoTx').textContent=text;$('undo').classList.toggle('hi',$('tabbar').classList.contains('off'));$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,4500)}
+function offerUndo(text,fn,ms=4500){undoFn=fn;$('undoTx').textContent=text;$('undo').classList.toggle('hi',$('tabbar').classList.contains('off'));$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,ms)}
 function hideUndo(){$('undo').classList.remove('on');undoFn=null}
 $('undoBtn').onclick=()=>{const f=undoFn;hideUndo();f&&f()};
 function itemName(id){for(const c of [...(T()?[vcat(T())]:[]),...CATS()]){const i=c.items.find(i=>i.id===id);if(i)return i.t}return ''}
@@ -1277,25 +1330,46 @@ function collapse(li,cb){
  const h=li.offsetHeight;li.style.height=h+'px';li.style.overflow='hidden';
  li.animate([{height:h+'px',opacity:1},{height:'0px',opacity:.4}],{duration:340,easing:EASE,fill:'forwards'}).finished.then(()=>{const p=pageEl(top()),st=p.scrollTop;cb();p.scrollTop=st});
 }
-function toggleItem(li){
+/* Tippen: raussuchen → Koffer → wieder offen. Koffer-Knopf: direkt rein oder wieder raus. */
+function toggleItem(li,kof){
  const t=T(),c=catOfLi(li),id=li.dataset.i,where=top();if(!c)return;
- const was=openOf(c).length,wasAll=allDone(),wasDone=!!t.done[id];
- if(wasDone)delete t.done[id];else t.done[id]=1;
- save();
- const nowDone=!!t.done[id],tid=t.id;
- offerUndo(`„${itemName(id)}“ ${nowDone?'eingepackt':'wieder offen'}`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;if(nowDone)delete t2.done[id];else t2.done[id]=1;save();render(top(),true)});
+ const s=stOf(t,id),n=kof?(s===2?1:2):(s+1)%3;
+ moveItem(li,t,c,id,s,n,where);
+}
+function moveItem(li,t,c,id,s,n,where){
+ if(s===n)return;
+ const was=openOf(c).length,wasGet=getOf(c).length,wasAll=allDone();
+ setSt(t,id,n);save();
+ offerUndo(`„${itemName(id)}“ ${n===2?'im Koffer':n===0?'wieder offen':s===2?'aus dem Koffer':'rausgesucht'}`,()=>{if(!S.trips.includes(t))return;setSt(t,id,s);save();render(top(),true)});
  // sofort an den neuen Platz gleiten, Haken und Streichlinie laufen währenddessen
- if(where==='all'&&((allMode()==='open'&&nowDone)||(allMode()==='done'&&!nowDone))){
-  // in "Offen" verschwindet die Zeile: erst Haken zeigen, dann weich zuklappen
-  li.dataset.gone=1;li.classList.toggle('d',nowDone);li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
-  setTimeout(()=>{if(top()==='all')collapse(li,()=>renderAll(true))},reduced()?0:380);
- }else render(top(),true,{id,was:wasDone});
+ if(where==='all'&&!SHOWS[allMode()](n)){
+  // passt nicht mehr in diese Ansicht: erst Haken zeigen, dann weich zuklappen
+  setCls(li,STC[n]);li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
+  if(!li.dataset.gone)setTimeout(()=>{if(top()==='all')collapse(li,()=>renderAll(true))},reduced()?0:380);
+  li.dataset.gone=1;
+ }else if(!li.dataset.gone)render(top(),true,{id,a:STC[s],b:STC[n]});
  milestones();
+ afterMove(c,was,wasGet,wasAll,where);
+}
+/* Feiern: Liste rausgesucht, Liste im Koffer, ganze Reise im Koffer */
+function afterMove(c,was,wasGet,wasAll,where){
  if(was>0&&!openOf(c).length){
   setTimeout(()=>confetti(innerWidth/2,innerHeight*.3,c.c),300);
-  if(!allDone())toast('✅',`${c.name} ist fertig!`,'Weiter so, das läuft.');
+  if(!allDone())toast('🧳',`${c.name} ist im Koffer!`,'Weiter so, das läuft.');
   if(!wasAll&&allDone())setTimeout(()=>{if(top()===where&&allDone()&&!busy){push('done');setTimeout(()=>confetti(innerWidth/2,innerHeight*.35,'#ffcc00',160),350)}},1400);
+ }else if(wasGet>0&&!getOf(c).length){
+  if(sel().some(x=>getOf(x).length))toast('✅',`${c.name} ist rausgesucht!`,'Fehlt nur noch der Koffer.');
+  else toast('🙌','Alles rausgesucht!','Jetzt ab in den Koffer damit.');
  }
+}
+/* Alles Rausgesuchte einpacken: in einer Liste oder in der ganzen Reise */
+function packOut(){
+ const t=T(),where=top(),cs=where==='all'?sel():[byId(where.slice(2))];if(!t||!cs[0])return;
+ const ids=cs.flatMap(c=>live(c).filter(i=>stOf(t,i.id)===1).map(i=>i.id)),wasAll=allDone();if(!ids.length)return;
+ const undo=setMany(t,ids,2,`${ids.length} ${ids.length===1?'Sache':'Sachen'} im Koffer`);
+ render(where,true);undo();milestones();
+ confetti(innerWidth/2,innerHeight*.35,cs.length===1?cs[0].c:'#34c759',90);
+ if(!wasAll&&allDone())setTimeout(()=>{if(top()===where&&allDone()&&!busy)push('done')},1200);
 }
 function milestones(){
  const t=T();if(!t)return;const x=totals();if(!x.a)return;const p=x.d/x.a*100;
@@ -1306,14 +1380,14 @@ function milestones(){
 function skipItem(li){
  const t=T(),c=catOfLi(li),id=li.dataset.i;if(!c)return;
  if(li.dataset.gone)return;
- const wasDone=!!t.done[id],tid=t.id;
+ const wasSt=stOf(t,id),tid=t.id;
  if(c.virtual){
   const k=t.extra.findIndex(i=>i.id===id);if(k<0)return;const it=t.extra.splice(k,1)[0],q=t.qty[id];
-  delete t.done[id];delete t.qty[id];save();
-  offerUndo(`„${it.t}“ gelöscht`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;t2.extra.splice(Math.min(k,t2.extra.length),0,it);if(wasDone)t2.done[id]=1;if(q)t2.qty[id]=q;save();render(top(),true)});
+  setSt(t,id,0);delete t.qty[id];save();
+  offerUndo(`„${it.t}“ gelöscht`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;t2.extra.splice(Math.min(k,t2.extra.length),0,it);setSt(t2,id,wasSt);if(q)t2.qty[id]=q;save();render(top(),true)});
  }else{
- t.skip[id]=1;delete t.done[id];save();
- offerUndo(`„${itemName(id)}“ nicht dabei`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;delete t2.skip[id];if(wasDone)t2.done[id]=1;save();render(top(),true)});
+ t.skip[id]=1;setSt(t,id,0);save();
+ offerUndo(`„${itemName(id)}“ nicht dabei`,()=>{const t2=S.trips.find(x=>x.id===tid);if(!t2)return;delete t2.skip[id];setSt(t2,id,wasSt);save();render(top(),true)});
  }
  li.dataset.gone=1;
  // Zeile zusammenklappen, nachfolgende Zeilen gleiten mit, dann ohne Sprung neu zeichnen
@@ -1353,39 +1427,50 @@ function swipeable(V,tap,act,extra){
   if(suppress){suppress=false;e.stopPropagation();return}
   const a=e.target.closest('.act');if(a){openLi=null;act(a.closest('li'));e.stopPropagation();return}
   if(extra&&extra(e)){e.stopPropagation();return}
-  const l=e.target.closest('li[data-i]>.cell');if(l){if(openLi){closeOpen();return}tap(l.parentElement)}
+  const l=e.target.closest('li[data-i]>.cell');if(l){if(openLi){closeOpen();return}tap(l.parentElement,!!e.target.closest('.kof'))}
  },true);
+ V.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li[data-i]>div.cell')){e.preventDefault();tap(e.target.parentElement)}});
 }
-swipeable($('v-cat'),li=>toggleItem(li),li=>skipItem(li),e=>{const b=e.target.closest('[data-b]');if(!b)return false;delete T().skip[b.dataset.b];save();renderCat(top().slice(2),true);return true});
+swipeable($('v-cat'),toggleItem,li=>skipItem(li),e=>{const b=e.target.closest('[data-b]');if(!b)return false;delete T().skip[b.dataset.b];save();renderCat(top().slice(2),true);return true});
 
 /* ---------- Alle Sachen der Reise ---------- */
 let allQ='';
-const allMode=()=>S.allMode||'open';
+const allMode=()=>MODES[S.allMode]?S.allMode:'get';
 function renderAll(anim,tog){
  const t=T();if(!t)return;const el=$('v-all'),mode=allMode();
  const before=snap(el,anim);
  const x=totals();
- $('allTitle').textContent=MODES[mode];el.classList.toggle('mdone',mode==='done');
- const nt=el.querySelector('.nt');if(nt)nt.textContent=$('allTitle').textContent;
- $('allSub').textContent=!x.a?'Noch keine Sachen':mode==='done'?`${x.d} von ${x.a} eingepackt`:x.a===x.d?'Alles eingepackt':`${x.a-x.d} von ${x.a} offen`;
- $('seg').dataset.v=mode;$('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
+ const seg=SEGM.includes(mode),g=x.a-x.d-x.o;
+ $('allTitle').textContent=MODES[mode];el.classList.toggle('min',mode==='in');el.classList.toggle('mout',mode==='out');
+ const nt=el.querySelector('.nt');if(nt)nt.textContent=MODES[mode];
+ $('allSub').textContent=!x.a?'Noch keine Sachen':{
+  get:g?`Noch ${g} von ${x.a} raussuchen`:'Alles rausgesucht',
+  todo:x.a>x.d?`${x.a-x.d} von ${x.a} noch nicht im Koffer`:'Alles im Koffer',
+  all:`${x.o} rausgesucht · ${x.d} von ${x.a} im Koffer`,
+  out:x.o?`${x.o} ${x.o===1?'Sache wartet':'Sachen warten'} auf den Koffer`:'Gerade wartet nichts auf den Koffer',
+  in:`${x.d} von ${x.a} im Koffer`}[mode];
+ $('seg').hidden=!seg;$('seg').dataset.v=mode;$('seg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
  const q=allQ.trim(),f=fold(q),hit=i=>!q||fold(i.t).includes(f);
  let html='',fin=[],any=false;
  for(const c of sel()){
-  const l=live(c),o=l.filter(i=>!t.done[i.id]),dn=l.filter(i=>t.done[i.id]);
-  const so=o.filter(hit),sd=dn.filter(hit);
-  if(mode==='open'&&!o.length&&l.length&&!q){fin.push(c);continue}
-  const rows=mode==='open'?so:mode==='done'?sd:[...so,...sd];if(!rows.length)continue;any=true;
-  html+=`<div class="ash" style="--c:${c.c}">${c.virtual?`<span class="emo">${esc(c.emoji)}</span>`:`<span class="sq">${ico(c.ic)}</span>`}<b>${esc(c.name)}</b><span class="c">${mode==='done'?`${dn.length} von ${l.length}`:o.length?o.length+' offen':'fertig'}</span></div><ul class="items" style="--c:${c.c}">${rows.map(i=>itemRow(c,i,q)).join('')}</ul>`;
+  const l=live(c),by=[0,1,2].map(k=>l.filter(i=>stOf(t,i.id)===k)),mine=[0,1,2].filter(SHOWS[mode]).flatMap(k=>by[k]);
+  if((mode==='get'||mode==='todo')&&!mine.length&&l.length&&!q){fin.push([c,by[1].length]);continue}
+  const rows=mine.filter(hit);if(!rows.length)continue;any=true;
+  const left=l.length-by[2].length,cn=mode==='all'?(left?left+' offen':'fertig'):`${mine.length} von ${l.length}`;
+  html+=`<div class="ash" style="--c:${c.c}">${c.virtual?`<span class="emo">${esc(c.emoji)}</span>`:`<span class="sq">${ico(c.ic)}</span>`}<b>${esc(c.name)}</b><span class="c">${cn}</span></div><ul class="items" style="--c:${c.c}">${rows.map(i=>itemRow(c,i,q)).join('')}</ul>`;
  }
- if(!any&&mode==='done'&&!q)html=`<div class="emp" style="padding-top:40px"><b>Noch nichts eingepackt</b>Alles, was du abhakst, siehst du hier nach Listen sortiert.</div>`;
- else if(!any)html=q?`<div class="emp" style="padding-top:40px"><b>Keine Treffer</b>„${esc(q)}“ steht in keiner Liste dieser Reise${mode==='open'?' oder ist schon eingepackt':''}.</div>`:mode==='open'&&x.a?`<div class="emp" style="padding-top:40px"><b>Alles eingepackt 🎉</b>Unter „Alle“ siehst du trotzdem jede Sache.</div>`:'';
- if(fin.length)html+=`<div class="sh">Fertig gepackt</div><ul class="grp" style="--sx:57px">${fin.map(c=>`<li><button class="cell" data-push="k-${c.id}" style="--c:${c.c}"><span class="sq">${c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="tx"><b>${esc(c.name)}</b><small>Alles eingepackt</small></span>${check}</button></li>`).join('')}</ul>`;
- $('allBody').innerHTML=html+(any?`<div class="sf" style="margin-top:14px">${mode==='done'?'Tippe auf eine Sache, um sie wieder auf offen zu setzen.':'Tippe zum Abhaken, gedrückt halten für mehr, nach links wischen wenn du etwas nicht brauchst.'}</div>`:'');
+ const emp=(b,tx)=>`<div class="emp" style="padding-top:40px"><b>${b}</b>${tx}</div>`;
+ if(!any&&q)html=emp('Keine Treffer',`„${esc(q)}“ steht ${mode==='all'?'in keiner Liste dieser Reise.':'nicht in dieser Ansicht. Unter „Alle“ suchst du in der ganzen Reise.'}`);
+ else if(!any&&x.a)html={get:x.o?emp('Alles rausgesucht 🎉','Jetzt nur noch in den Koffer damit.'):emp('Alles im Koffer 🎉','Unter „Alle“ siehst du trotzdem jede Sache.'),todo:emp('Alles im Koffer 🎉','Unter „Alle“ siehst du trotzdem jede Sache.'),
+  out:emp('Hier wartet nichts','Was du rausgesucht, aber noch nicht eingepackt hast, siehst du hier.'),in:emp('Noch nichts im Koffer','Alles, was du einpackst, siehst du hier nach Listen sortiert.'),all:''}[mode];
+ if(mode==='out'&&any&&!q)html=`<div class="big" style="margin-top:12px"><button class="fbtn" data-act="packOut">${CASE}Alle in den Koffer</button></div>`+html;
+ if(fin.length)html+=`<div class="sh">Fertig</div><ul class="grp" style="--sx:57px">${fin.map(([c,o])=>`<li><button class="cell" data-push="k-${c.id}" style="--c:${c.c}"><span class="sq">${c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="tx"><b>${esc(c.name)}</b><small>${o?'Alles rausgesucht':'Alles im Koffer'}</small></span>${check}</button></li>`).join('')}</ul>`;
+ $('allBody').innerHTML=html+(any?`<div class="sf" style="margin-top:14px">${mode==='in'?'Tippen setzt eine Sache wieder auf offen, der Koffer rechts nur auf rausgesucht.':mode==='out'?'Tippe auf eine Sache, sobald sie im Koffer ist.':'Einmal tippen: rausgesucht. Nochmal tippen: im Koffer. Der Koffer rechts packt direkt ein.'}</div>`:'');
  glide(el,before,anim,tog);
 }
-swipeable($('v-all'),li=>toggleItem(li),li=>skipItem(li));
-$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===allMode())return;S.allMode=b.dataset.m;save();
+const SEGM=['get','todo','all'];
+swipeable($('v-all'),toggleItem,li=>skipItem(li));
+$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===allMode())return;S.allMode=S.segMode=b.dataset.m;save();
  const ab=$('allBody');renderAll(false);if(!reduced())ab.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE})});
 $('qa').addEventListener('input',e=>{allQ=e.target.value;$('qax').hidden=!allQ;renderAll(false)});
 $('qax').addEventListener('click',e=>{e.preventDefault();$('qa').value='';allQ='';$('qax').hidden=true;renderAll(false)});
@@ -1420,7 +1505,7 @@ function toggleTodo(li){
  const t=T(),x=t?.todo.find(x=>x.id===li.dataset.i);if(!x)return;
  const was=x.done,openBefore=t.todo.filter(y=>!y.done).length;x.done=!was;save();
  offerUndo(`„${x.t}“ ${x.done?'erledigt':'wieder offen'}`,()=>{x.done=was;save();render(top(),true)});
- renderTodo(true,{id:x.id,was});
+ renderTodo(true,{id:x.id,a:was?'d':'',b:was?'':'d'});
  if(openBefore===1&&x.done){setTimeout(()=>confetti(innerWidth/2,innerHeight*.3,'#5856d6',80),300);toast('🔑','Alles erledigt!','Bereit zur Abfahrt.')}
 }
 function delTodo(li){
@@ -1442,6 +1527,7 @@ $('todoMore').addEventListener('click',e=>{const b=e.target.closest('[data-sg]')
 
 /* Gedrückt halten → Kontextmenü */
 const MI={
+ kof:'<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M8 8v12M16 8v12"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',
  num:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
  hide:'<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.7 3.3M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6a8.6 8.6 0 0 0 4.4-1.2"/>',
@@ -1490,10 +1576,10 @@ longPress($('v-todo'),'.sugg button',b=>{
 
 function itemMenu(cell){
  const li=cell.parentElement,id=li.dataset.i,t=T(),c=catOfLi(li);if(!t||!c)return;
- const it=c.items.find(i=>i.id===id);if(!it)return;const d=!!t.done[id];
+ const it=c.items.find(i=>i.id===id);if(!it)return;const s=stOf(t,id);
  const find=()=>pageEl(top()).querySelector(`li[data-i="${CSS.escape(id)}"]`);
  ctxMenu(cell,[
-  {t:d?'Als offen markieren':'Einpacken',ic:d?'undo':'check',fn:()=>{const l=find();if(l)toggleItem(l)}},
+  ...[[1,s===2?'Aus dem Koffer nehmen':'Rausgesucht',s===2?'undo':'check'],[2,'In den Koffer','kof'],[0,'Wieder offen','undo']].filter(([n])=>n!==s).map(([n,tx,ic])=>({t:tx,ic,fn:()=>{const l=find();if(l)moveItem(l,t,c,id,stOf(t,id),n,top())}})),
   {t:'Menge festlegen',ic:'num',fn:async()=>{const r=await ask('Menge',`Wie viele „${it.t}“ nimmst du mit?`,'Fertig','',{input:1,type:'number',value:t.qty[id]||1,normal:1});if(!r)return;const n=Math.max(0,Math.min(99,parseInt(r.val)||0));if(n>1)t.qty[id]=n;else delete t.qty[id];save();render()}},
   {t:'Umbenennen',ic:'pen',fn:async()=>{const r=await ask('Umbenennen',c.virtual?'Nur in dieser Reise.':'Der neue Name gilt für alle Reisen.','Sichern','',{input:1,value:it.t,normal:1});if(!r||!r.val.trim())return;it.t=r.val.trim();save();render()}},
   {t:c.virtual?'Löschen':'Nicht dabei',ic:'hide',red:1,fn:()=>{const l=find();if(l)skipItem(l)}}
@@ -1503,12 +1589,12 @@ longPress($('v-cat'),'li[data-i]>.cell',itemMenu);
 longPress($('v-all'),'li[data-i]>.cell',itemMenu);
 longPress($('v-home'),'.tile:not(.addt):not(.allt)',tile=>{
  const id=tile.dataset.push.slice(2),c=byId(id),t=T();if(!c||!t)return;
- const l=liveT(t,c),open=l.filter(i=>!t.done[i.id]),dn=l.filter(i=>t.done[i.id]);
+ const ids=f=>liveT(t,c).filter(i=>f(stOf(t,i.id))).map(i=>i.id);
  const items=[{t:'Öffnen',ic:'open',fn:()=>push('k-'+id)}];
- if(open.length)items.push({t:'Alle einpacken',ic:'all',fn:()=>{const ids=open.map(i=>i.id),was=allDone();ids.forEach(x=>t.done[x]=1);save();renderHome();milestones();
-  confetti(innerWidth/2,innerHeight*.35,c.c,70);offerUndo(`${c.name}: ${ids.length} eingepackt`,()=>{ids.forEach(x=>delete t.done[x]);save();render()});
-  if(!was&&allDone())setTimeout(()=>{if(top()==='home'&&allDone()&&!busy)push('done')},900)}});
- if(dn.length)items.push({t:'Alle wieder öffnen',ic:'undo',fn:()=>{const ids=dn.map(i=>i.id);ids.forEach(x=>delete t.done[x]);save();renderHome();offerUndo(`${c.name}: ${ids.length} wieder offen`,()=>{ids.forEach(x=>t.done[x]=1);save();render()})}});
+ const all=(tx,ic,l,n,done)=>l.length&&items.push({t:tx,ic,fn:()=>{const was=openOf(c).length,wasGet=getOf(c).length,wasAll=allDone(),undo=setMany(t,l,n,`${c.name}: ${l.length} ${done}`);renderHome();undo();milestones();afterMove(c,was,wasGet,wasAll,'home')}});
+ all('Alles rausgesucht','all',ids(k=>k===0),1,'rausgesucht');
+ all('Alles in den Koffer','kof',ids(k=>k<2),2,'im Koffer');
+ all('Alles wieder offen','undo',ids(k=>k>0),0,'wieder offen');
  if(!c.virtual)items.push({t:'Liste bearbeiten',ic:'list',fn:()=>push('l-'+id)});
  ctxMenu(tile,items);
 });
@@ -1563,6 +1649,134 @@ $('delProf').onclick=async()=>{
  S.lib.profiles=S.lib.profiles.filter(x=>x!==p);save();pop();
 };
 
+/* ---------- Teilen, Backup, Importieren ---------- */
+const APP='urlaub-check';
+const isoToday=()=>{const n=new Date();return `${n.getFullYear()}-${two(n.getMonth()+1)}-${two(n.getDate())}`};
+/* Teilen-Menü des Geräts; manche Browser nehmen kein .json, dann als .txt, sonst als Download */
+async function sendFile(name,type,data){
+ const text=JSON.stringify({app:APP,v:1,type,from:S.me,date:isoToday(),...data}),base=('Urlaub-Check '+name).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+ for(const [ext,mime] of [['json','application/json'],['txt','text/plain']]){
+  const file=new File([text],`${base}.${ext}`,{type:mime});let ok=false;
+  try{ok=!!navigator.canShare?.({files:[file]})}catch(e){}
+  if(!ok)continue;
+  try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false;break}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=base+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ return true;
+}
+async function shareTrip(){
+ const t=T();if(!t)return;
+ const r=await ask('Reise teilen',`„${tname(t)}“ mit Listen, eigenen Sachen, Mengen und Checkliste.`,'Weiter','Haken mitschicken',{normal:1});if(!r)return;
+ const c={...t};delete c.launched;if(!r.opt){c.done={};c.out={};c.ms={};c.todo=t.todo.map(x=>({...x,done:false}))}
+ sendFile(tname(t),'trip',{trip:c,cats:CATS().filter(x=>t.sel.includes(x.id))});
+}
+function shareCat(){const c=LC();if(c)sendFile('Liste '+c.name,'list',{cats:[c]})}
+function shareLib(){sendFile('Listen','lists',{lib:{...S.lib,todoHist:[]}})}
+async function saveAll(){if(await sendFile('Backup '+isoToday(),'backup',{lib:S.lib,trips:S.trips,cur:S.cur})){S.bk=isoToday();save();if(top()==='lists')renderLists()}}
+
+/* Fremde Dateien: nur Bekanntes übernehmen und jedes Feld prüfen, denn IDs und Farben landen ungeschützt im HTML */
+const str=(x,n=200)=>typeof x==='string'?x.trim().slice(0,n):'';
+const arr=x=>Array.isArray(x)?x.slice(0,2000):[];
+const okId=(x,re)=>typeof x==='string'&&x.length<200&&re.test(x);
+const CID=/^[a-z0-9-]+$/i,IID=/^[a-z0-9_-]+\/[a-z0-9-]+$/i;
+const okCol=x=>/^#[0-9a-f]{6}$/i.test(x)?x:'#007aff';
+const cleanItems=l=>{const seen=new Set();return arr(l).map(i=>({id:okId(i?.id,IID)?i.id:'x/'+uid('i'),t:str(i?.t)})).filter(i=>i.t&&!seen.has(i.id)&&seen.add(i.id))};
+const cleanCats=l=>{const seen=new Set();return arr(l).filter(c=>okId(c?.id,CID)&&!seen.has(c.id)&&seen.add(c.id)).map(c=>({id:c.id,name:str(c.name,80)||'Liste',c:okCol(c.c),ic:Object.hasOwn(ICONS,c.ic)?c.ic:'case',items:cleanItems(c.items)}))};
+const cleanProfs=l=>{const seen=new Set();return arr(l).filter(p=>okId(p?.id,/^p-[a-z0-9-]+$/i)&&!seen.has(p.id)&&seen.add(p.id)).map(p=>({id:p.id,name:str(p.name,80)||'Reiseart',cats:arr(p.cats).filter(x=>okId(x,CID))}))};
+const cleanMap=(m,fn=()=>1)=>{const o={};if(m&&typeof m==='object')for(const k of Object.keys(m))if(okId(k,IID)&&m[k]){const v=fn(m[k]);if(v)o[k]=v}return o};
+function cleanTrip(t){
+ if(!t||typeof t!=='object')return null;
+ return newTripObj({id:okId(t.id,CID)?t.id:uid('t'),name:str(t.name,80)||'Meine Reise',date:/^\d{4}-\d\d-\d\d$/.test(t.date)?t.date:'',time:/^\d\d:\d\d$/.test(t.time)?t.time:'',emoji:str(t.emoji,16)||'🧳',color:okCol(t.color),
+  sel:arr(t.sel).filter(x=>okId(x,CID)),prof:okId(t.prof,/^p-[a-z0-9-]+$/i)?t.prof:null,out:cleanMap(t.out),done:cleanMap(t.done),skip:cleanMap(t.skip),qty:cleanMap(t.qty,n=>Math.max(0,Math.min(99,parseInt(n)||0))),
+  ms:Object.fromEntries([25,50,75].filter(k=>t.ms?.[k]).map(k=>[k,1])),extra:cleanItems(t.extra).map(i=>i.id.startsWith(VID+'/')?i:{...i,id:VID+'/'+uid('e')}),
+  todo:arr(t.todo).map(x=>({id:uid('d'),t:str(x?.t),done:!!x?.done})).filter(x=>x.t),hide:!!t.hide,created:+t.created||Date.now(),...(t.launched?{launched:1}:{})});
+}
+const sameName=(a,b)=>fold(a.trim())===fold(b.trim());
+/* Eigene Datei: über die ID wiederfinden (auch nach dem Umbenennen). Fremde Datei: nur über den Namen. */
+const findCat=(c,own)=>(own&&libCat(c.id))||CATS().find(x=>sameName(x.name,c.name));
+const findItem=(l,i,own)=>(own&&l.items.find(x=>x.id===i.id))||l.items.find(x=>sameName(x.t,i.t));
+/* Neue Liste anlegen. Gibt zurück, welcher Eintrag der Datei jetzt welche ID hat. */
+function addCat(c){
+ const id=libCat(c.id)?uid('x'):c.id,map={},n={...c,id,items:c.items.map(i=>{const k=id===c.id?i.id:id+'/'+uid('i');map[i.id]=k;return{id:k,t:i.t}})};
+ CATS().push(n);return{cat:n,map};
+}
+/* Liste zusammenführen: Fehlendes kommt dazu. Beim Ersetzen gilt die Datei, gleiche Einträge behalten ihre Haken. */
+function mergeCat(c,own,replace){
+ const m=findCat(c,own);if(!m)return addCat(c).cat;
+ if(replace){const used=new Set();m.items=c.items.map(i=>{const x=findItem(m,i,own),id=x&&!used.has(x.id)?x.id:m.id+'/'+uid('i');used.add(id);return{id,t:i.t}});m.name=c.name;m.c=c.c;m.ic=c.ic}
+ else c.items.forEach(i=>{if(!findItem(m,i,own))m.items.push({id:m.id+'/'+uid('i'),t:i.t})});
+ return m;
+}
+/* Reise übernehmen, ohne die eigenen Listen zu verändern: Unbekannte Einträge werden Sachen nur für diese Reise, überzählige eigene sind dort „nicht dabei“ */
+function adoptTrip(t,cats,own){
+ const map={},sel=[],skip={},extra=[];
+ for(const c of cats){
+  if(!t.sel.includes(c.id))continue;
+  const m=findCat(c,own);
+  if(!m){const a=addCat(c);Object.assign(map,a.map);sel.push(a.cat.id);continue}
+  if(sel.includes(m.id))continue;sel.push(m.id);const used=new Set();
+  c.items.forEach(i=>{const x=findItem(m,i,own);
+   if(x&&!used.has(x.id)){map[i.id]=x.id;used.add(x.id)}
+   else if(!t.skip[i.id]){const id=VID+'/'+uid('e');map[i.id]=id;extra.push({id,t:i.t})}});
+  m.items.forEach(i=>{if(!used.has(i.id))skip[i.id]=1});
+ }
+ t.extra.forEach(i=>{const id=VID+'/'+uid('e');map[i.id]=id;extra.push({id,t:i.t})});
+ const mv=o=>Object.fromEntries(Object.entries(o).filter(([k])=>map[k]).map(([k,v])=>[map[k],v]));
+ return {...t,sel:order(sel),skip:{...skip,...mv(t.skip)},qty:mv(t.qty),out:mv(t.out),done:mv(t.done),extra};
+}
+function mergeLib(lib,own){
+ const ids={};lib.cats.forEach(c=>ids[c.id]=mergeCat(c,own).id);
+ lib.profiles.forEach(p=>{if(S.lib.profiles.some(x=>(own&&x.id===p.id)||sameName(x.name,p.name)))return;S.lib.profiles.push({id:prof(p.id)?'p-'+uid('x'):p.id,name:p.name,cats:p.cats.map(x=>ids[x]).filter(Boolean)})});
+ [...lib.hist].reverse().forEach(x=>{if(!S.lib.todoHist.some(y=>sameName(x,y)))remember(x)});
+}
+const num=(n,a,b)=>`${n} ${n===1?a:b}`;
+async function importText(text){
+ let d=null;try{d=JSON.parse(text)}catch(e){}
+ const bad=()=>toast('🤔','Das passt nicht','Die Datei stammt nicht aus Urlaub-Check.',4000);
+ if(!d||d.app!==APP)return bad();
+ if(d.v>1)return toast('🆕','Neuere Datei','Schließ die App und öffne sie neu, dann klappt es.',4000);
+ const own=d.from===S.me,old=JSON.stringify(S),lib=d.lib&&{cats:cleanCats(d.lib.cats),profiles:cleanProfs(d.lib.profiles),hist:arr(d.lib.todoHist).map(x=>str(x)).filter(Boolean).slice(0,60)};
+ /* Alles Übernehmen lässt sich als Ganzes zurücknehmen */
+ const done=(tab,page,em,title,tx)=>{
+  if(!S.trips.some(t=>t.id===S.cur))S.cur=S.trips[0]?.id||'';
+  S.stacks={trips:['trips'],home:['home'],lists:['lists']};S.tab=tab;if(page)S.stacks[tab].push(page);
+  document.querySelectorAll('.pick').forEach(x=>delete x.dataset.sig);busy=false;save();
+  show('fade').then(()=>{toast(em,title,tx);offerUndo('Import übernommen',()=>{S=JSON.parse(old);cleanStacks();save();show('fade')},9000)});
+ };
+ if(d.type==='trip'){
+  const t=cleanTrip(d.trip),cats=cleanCats(d.cats);if(!t)return bad();
+  const have=S.trips.find(x=>x.id===t.id),r=await ask('Reise importieren?',`${t.emoji} ${t.name}${t.date?', '+fmtDate(t.date):''}\n${num(cats.length,'Liste','Listen')}. Deine eigenen Listen bleiben, wie sie sind.`,'Importieren',have?`Vorhandene Reise „${tname(have)}“ ersetzen`:'',{normal:1,off:1});if(!r)return;
+  const n=adoptTrip(t,cats,own);
+  if(have&&r.opt)S.trips[S.trips.indexOf(have)]=n;else{if(have){n.id=uid('t');n.created=Date.now()}S.trips.push(n)}
+  S.cur=n.id;return done('home',null,n.emoji,'Reise importiert',`${n.name} ist startklar.`);
+ }
+ if(d.type==='list'){
+  const c=cleanCats(d.cats)[0];if(!c)return bad();
+  const m=findCat(c,own),neu=m?c.items.filter(i=>!findItem(m,i,own)).length:0;
+  const r=await ask('Liste importieren?',m?`„${m.name}“ hast du schon. ${neu?`${num(neu,'neuer Eintrag kommt','neue Einträge kommen')} dazu.`:'Es gibt keine neuen Einträge.'}`:`„${c.name}“ mit ${num(c.items.length,'Eintrag','Einträgen')}.`,'Importieren',m?'Meine Liste ersetzen':'',{normal:1,off:1});if(!r)return;
+  const x=mergeCat(c,own,m&&r.opt);return done('lists','l-'+x.id,'📋','Liste importiert',m?(r.opt?`${x.name} wurde ersetzt.`:neu?`${num(neu,'Eintrag','Einträge')} neu in ${x.name}.`:'Es gab nichts Neues.'):`${x.name} kannst du jetzt in jeder Reise auswählen.`);
+ }
+ if(d.type==='lists'&&lib?.cats.length){
+  const r=await ask('Listen importieren?',`${num(lib.cats.length,'Liste','Listen')} und ${num(lib.profiles.length,'Reiseart','Reisearten')}. Was dir fehlt, kommt zu deinen dazu.`,'Importieren','Stattdessen meine Listen ersetzen',{normal:1,off:1});if(!r)return;
+  if(r.opt)S.lib={cats:lib.cats,profiles:lib.profiles,todoHist:S.lib.todoHist};else mergeLib(lib,own);
+  return done('lists',null,'📋','Listen importiert',r.opt?'Deine Listen wurden ersetzt.':'Deine Listen sind ergänzt.');
+ }
+ if(d.type==='backup'&&lib?.cats.length){
+  const ts=arr(d.trips).map(cleanTrip).filter(Boolean),neu=ts.filter(t=>!S.trips.some(x=>x.id===t.id));
+  const r=await ask('Backup importieren?',`${/^\d{4}-\d\d-\d\d$/.test(d.date)?`Vom ${fmtDate(d.date)}: `:''}${num(ts.length,'Reise','Reisen')} und ${num(lib.cats.length,'Liste','Listen')}. ${S.trips.length?'Fehlendes kommt zu deinen Sachen dazu.':''}`,'Importieren','Alles durch das Backup ersetzen',{normal:1,off:S.trips.length>0});if(!r)return;
+  if(r.opt){S.lib={cats:lib.cats,profiles:lib.profiles,todoHist:lib.hist};S.trips=ts;S.cur=okId(d.cur,CID)?d.cur:'';if(okId(d.from,CID))S.me=d.from}
+  else{mergeLib(lib,own);neu.forEach(t=>S.trips.push(adoptTrip(t,lib.cats,own)))}
+  return done('trips',null,'💾','Backup importiert',r.opt?`${num(ts.length,'Reise ist','Reisen sind')} wieder da.`:neu.length?`${num(neu.length,'Reise','Reisen')} dazugekommen.`:'Alle Reisen waren schon da.');
+ }
+ bad();
+}
+$('imp').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>5e6)return toast('🤔','Das passt nicht','Die Datei ist zu groß.');
+ let x='';try{x=await f.text()}catch(_){}
+ importText(x);
+});
+
 /* ---------- Einführung beim ersten Start ---------- */
 function showOnb(){
  const O=$('onb');
@@ -1584,15 +1798,15 @@ document.addEventListener('focusin',e=>{if(e.target.matches('input')){setTimeout
 /* ---------- Geführte Tour durch die echte App ---------- */
 const coach={i:-1,steps:null,raf:0};
 const qn=sel=>$('newForm')?.querySelector(sel);
-const GI={tap:'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" opacity=".4"/>',swipe:'<path d="M20 12H5M10 7l-5 5 5 5"/>',hold:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9"/>'};
+const GI={kof:MI.kof,tap:'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" opacity=".4"/>',swipe:'<path d="M20 12H5M10 7l-5 5 5 5"/>',hold:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9"/>'};
 const gl=rows=>`<span class="gl">${rows.map(([ic,b,t])=>`<span><svg class="ic" viewBox="0 0 24 24">${GI[ic]}</svg><span><b>${b}</b> ${t}</span></span>`).join('')}</span>`;
 function coachSteps(){return [
  {free:1,title:'Leg deine Reise an',text:'Name, Abreise und Reiseart. Darunter siehst du, welche Listen mitkommen. Passt alles, tippe oben auf „Hinzufügen“.',on:{added:()=>1100},enter:()=>setTimeout(()=>qn('[data-f=name]')?.focus(),450)},
- {title:'Dein Überblick',text:'„Noch offen“ und „Eingepackt“ zeigen alle Sachen der Reise auf einen Blick, über alle Listen hinweg.',target:()=>$('homeBody').querySelector('.tiles.ovw'),r:16,btn:'Weiter'},
+ {title:'Dein Überblick',text:'Erst raussuchen, dann einpacken: Hier siehst du für die ganze Reise, was wo steht.',target:()=>$('homeBody').querySelector('.tiles.ovw'),r:16,btn:'Weiter'},
  {title:'Deine Packlisten',text:'Darunter liegen die einzelnen Listen. Tippe auf eine.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
- {free:1,title:'Probier’s aus',text:gl([['tap','Tippen:','abhaken'],['swipe','Nach links wischen:','brauch ich nicht'],['hold','Gedrückt halten:','Menge, Umbenennen und mehr']])+'<span style="display:block;margin-top:6px">Wenn du fertig bist, geh oben links zurück.</span>',on:{view:v=>v==='home'&&400}},
+ {free:1,title:'Probier’s aus',text:gl([['tap','Tippen:','rausgesucht, nochmal tippen: im Koffer'],['kof','Koffer rechts:','direkt eingepackt'],['swipe','Nach links wischen:','brauch ich nicht'],['hold','Gedrückt halten:','Menge, Umbenennen und mehr']])+'<span style="display:block;margin-top:6px">Wenn du fertig bist, geh oben links zurück.</span>',on:{view:v=>v==='home'&&400}},
  {title:'Vor der Abfahrt',text:'Deine Checkliste für Herd, Fenster und Müll. Sie zählt nicht zum Packen.',target:()=>$('homeBody').querySelector('.todoc'),btn:'Weiter',enter:()=>{const t=$('homeBody').querySelector('.todoc');t&&t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}},
- {title:'Alles anpassbar',text:'Unter „Listen“ bearbeitest du Packlisten und Reisearten für alle Reisen. Die Reise selbst änderst du in „Packen“ oben rechts mit „Bearbeiten“.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Los geht’s',end:1}
+ {title:'Alles anpassbar',text:'Unter „Listen“ bearbeitest du Packlisten und Reisearten für alle Reisen. Dort findest du auch Backup und Import. Die Reise selbst änderst und teilst du in „Packen“ oben rechts mit „Bearbeiten“.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Los geht’s',end:1}
 ]}
 function coachStart(){coach.steps=coachSteps();coach.i=-1;$('coach').classList.add('on');coachNext();cancelAnimationFrame(coach.raf);coach.raf=requestAnimationFrame(coachLoop)}
 function coachEnd(){if(!coach.steps)return;coach.steps=null;document.body.classList.remove('cfree');cancelAnimationFrame(coach.raf);const C=$('coach');if(reduced())C.classList.remove('on');else C.animate([{opacity:1},{opacity:0}],{duration:250}).finished.then(()=>C.classList.remove('on'))}
