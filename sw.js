@@ -1,5 +1,5 @@
 // Speichert die App für die Offline-Nutzung. Bei neuer Version CACHE hochzählen.
-const CACHE = 'urlaub-check-v26';
+const CACHE = 'urlaub-check-v27';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const WAIT = 3000; // so lange auf das Netz warten, dann die gespeicherte Version zeigen
 

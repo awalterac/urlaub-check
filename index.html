@@ -81,9 +81,10 @@ li:not(:last-child)>.cell::after,.grp>.cell:not(:last-child)::after{content:"";p
 .cell input[type=time]{min-width:90px}
 .cell input::-webkit-date-and-time-value{text-align:right}
 .cell input.sw{flex:none;min-height:0;height:31px;width:51px;padding:0} /* sonst zieht iOS den Schalter in die Breite */
-.sw{position:relative;width:51px;height:31px;flex:none;-webkit-appearance:none;appearance:none;margin:0;border-radius:99px;background:var(--fill);transition:background-color .25s;cursor:pointer}
+.sw{position:relative;width:51px;height:31px;flex:none;-webkit-appearance:none;appearance:none;margin:0;border-radius:99px;background:rgba(120,120,128,.28);transition:background-color .25s;cursor:pointer}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s var(--ease)}
-.sw:checked{background:var(--green)}
+.cell input.sw{background:rgba(120,120,128,.28)}
+.sw:checked,.cell input.sw:checked{background:var(--green)}
 .sw:checked::after{transform:translateX(20px)}
 
 /* Tab-Bar */
@@ -199,7 +200,7 @@ button.tcard:active{transform:scale(.97);transition:none}
 #v-all .lt h1{color:light-dark(#3a3a3c,#e5e5ea)}
 #v-all.min .lt h1{color:light-dark(#248a3d,#30d158)}
 #v-all.mout .lt h1{color:var(--tint)}
-.sh.hid{margin:14px 20px -4px}
+#hidRow{margin-top:12px}
 .ash{display:flex;align-items:center;gap:10px;margin:24px 20px 8px;color:var(--c)}
 .ash .sq{width:26px;height:26px;border-radius:7px}
 .ash .sq .ic{width:16px;height:16px}
@@ -314,13 +315,14 @@ mark{background:none;color:var(--tint);font-weight:600}
 .emos button{font-size:24px;background:var(--fill)}
 .emos button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cell),0 0 0 5px var(--tint)}
 /* Mitteilungs-Banner */
-#toast{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:96;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:24px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.2);transform:translateY(calc(-100% - 60px));transition:transform .55s var(--ease);max-width:520px;margin:0 auto;pointer-events:none}
-#toast.on{transform:none}
+#toast{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:96;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:24px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.2);transform:translateY(calc(-100% - 60px));transition:transform .55s var(--ease);max-width:520px;margin:0 auto;pointer-events:none;touch-action:none}
+#toast.on{transform:none;pointer-events:auto}
 #toast .te{font-size:30px;line-height:1}
 #toast b{display:block;font-size:15px;font-weight:600}
 #toast>div>span{font-size:15px;color:var(--sec)}
 /* Rückgängig-Leiste */
 #undo{position:fixed;left:50%;bottom:calc(var(--tab) + 12px);z-index:45;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px);padding:10px 10px 10px 18px;border-radius:99px;background:light-dark(rgba(28,28,30,.92),rgba(58,58,60,.95));color:#fff;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transform:translate(-50%,calc(100% + 120px));transition:transform .5s var(--ease)}
+#undo{touch-action:none}
 #undo.on{transform:translate(-50%,0)}
 #undo.hi{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #undoTx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -344,10 +346,12 @@ mark{background:none;color:var(--tint);font-weight:600}
 #alert .ain{display:block;width:calc(100% - 32px);margin:-6px 16px 16px;height:36px;border-radius:9px;border:.5px solid var(--sep);background:var(--cell);padding:0 10px;font-size:16px;outline:none}
 #alert p{white-space:pre-line}
 #alert p:empty{display:none}
+#alert .rep{display:block;text-align:left;margin-top:10px;overflow-wrap:anywhere}
+#alert .rep b{display:block;font-weight:600;color:var(--sec);font-size:12px}
 /* Menge */
 .qty{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-size:14px;font-weight:600;vertical-align:1px}
 /* Durchstreichen */
-.st{background:linear-gradient(currentColor,currentColor) 0 55%/0% 1.5px no-repeat;transition:background-size .38s var(--ease)}
+.st{background:linear-gradient(currentColor,currentColor) 0 55%/0% 1.5px no-repeat;transition:background-size .6s var(--ease)}
 li:is(.d,.s2) .st{background-size:100% 1.5px}
 .tile .n.bmp{animation:bmp .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes bmp{30%{transform:scale(1.35);color:var(--c)}}
@@ -375,7 +379,7 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 /* Kategorie */
 #v-cat .lt h1{color:var(--c)}
 .kbar{height:4px;border-radius:9px;background:var(--fill);margin:10px 16px 0;overflow:hidden}
-.kbar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .5s var(--ease)}
+.kbar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .9s var(--ease)}
 .items{list-style:none;margin:0 16px;padding:0;background:var(--cell);border-radius:10px;overflow:hidden}
 .items li{position:relative;overflow:hidden}
 .items li:not(:last-child)::after{content:"";position:absolute;left:52px;right:0;bottom:0;height:1px;transform:scaleY(.5);transform-origin:bottom;background:var(--sep);z-index:3;pointer-events:none}
@@ -386,16 +390,16 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 .items .cell.drag{transition:none}
 /* Zwei Kreise rechts: Hand = rausgesucht, Koffer = im Koffer */
 .items .cell{cursor:pointer}
-.items li[data-c]>.cell{padding-right:9px;gap:0}
+.items li[data-c]>.cell{padding-right:7px;gap:0}
 .items li[data-c]:not(:last-child)::after{left:16px}
 .items li[data-c] .tx{padding-right:8px}
-.kb{width:40px;align-self:stretch;display:grid;place-items:center;flex:none}
-.kb span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ter);box-shadow:inset 0 0 0 1.5px var(--fill);transition:background-color .25s,color .25s,box-shadow .25s,transform .2s var(--ease)}
+.kb{width:35px;align-self:stretch;display:grid;place-items:center;flex:none}
+.kb span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ter);box-shadow:inset 0 0 0 1.5px var(--fill);transition:background-color .45s,color .45s,box-shadow .45s,transform .2s var(--ease)}
 .kb .ic{width:17px;height:17px;stroke-width:2}
 .kb:active span{transform:scale(.86)}
 :is(.s1,.s2) .kb.h span,.s2 .kb.k span{color:#fff;background:var(--c);box-shadow:none}
 .s1 .kb.k span{color:var(--c);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent)}
-li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .4s var(--ease)}
+li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 .items li.note{padding:16px;text-align:center;display:grid;gap:2px}
 .items li.note b{font-weight:600}
 .items li.note span{color:var(--sec);font-size:15px}
@@ -509,6 +513,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .4s var(--ease)}
  <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"></span></div></header>
  <div class="lt"><h1 id="allTitle">Alle</h1><p id="allSub"></p></div>
  <div class="srch"><label class="sbox"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="qa" type="search" placeholder="In dieser Reise suchen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="In dieser Reise suchen"><button id="qax" class="qx" hidden aria-label="Suche löschen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--cell)" stroke-width="2" stroke-linecap="round"/></svg></button></label></div>
+ <div class="grp" id="hidRow" hidden><label class="cell"><span class="tx"><b>Eingepacktes ausblenden</b></span><span class="tr" id="hidN"></span><input type="checkbox" class="sw" id="hidSw"></label></div>
  <div id="allBody"></div>
 </section>
 
@@ -680,7 +685,7 @@ const OK_MARK='<path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-wi
 const PLUS_MARK='<path d="M80 78v20M70 88h20" stroke="#007aff" stroke-width="6" stroke-linecap="round"/>';
 const suitcase=(mark,handle='#8e8e93',wheels='#3a3a3c')=>`<svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="${handle}" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/>${mark}<circle cx="36" cy="160" r="8" fill="${wheels}"/><circle cx="124" cy="160" r="8" fill="${wheels}"/></svg>`;
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const EASE='cubic-bezier(.32,.72,0,1)';
+const EASE='cubic-bezier(.32,.72,0,1)',GLIDE='cubic-bezier(.35,.3,.2,1)';
 
 /* ---------- Speicher ---------- */
 let S;
@@ -778,7 +783,7 @@ let draft=null;
 /* ---------- Hinweisfenster ---------- */
 let aRes=null;
 function ask(title,msg,ok,opt,o={}){
- $('aT').textContent=title;$('aM').textContent=msg;$('aYes').textContent=ok;
+ $('aT').textContent=title;$('aM').textContent=msg;if(o.html)$('aM').innerHTML=o.html;$('aYes').textContent=ok;
  $('aO').hidden=!opt;if(opt){$('aOt').textContent=opt;$('aOc').checked=!o.off}
  $('aC').hidden=!o.btns;$('aYes').parentNode.hidden=!!o.btns;
  if(o.btns)$('aC').innerHTML=o.btns.map(([v,t])=>`<button data-v="${v}">${esc(t)}</button>`).join('');
@@ -941,13 +946,13 @@ function snap(el,anim){
 /* … und danach alle Zeilen von dort an den neuen Platz gleiten lassen */
 function glide(el,before,anim,tog){
  if(!anim||reduced())return;
- const any=Object.keys(before).length||tog?.add,D=650;
+ const any=Object.keys(before).length||tog?.add,D=1050;
  el.querySelectorAll('li[data-i]').forEach(e=>{
   const b=before[e.dataset.i];
   if(!b){if(any)e.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});return}
   if(tog&&e.dataset.i===tog.id){fly(e,b,tog,D);return}
   const dy=b.top-e.getBoundingClientRect().top;
-  if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:D,easing:EASE});
+  if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:D,easing:GLIDE});
  });
 }
 /* Eine Pack-Zeile, gleich in den Listen und in der Übersicht */
@@ -1127,7 +1132,7 @@ function fly(e,b,tog,D){
  const c=e.cloneNode(true);setCls(c,tog.a);c.classList.remove('pop');w.append(c);document.body.append(w);
  e.style.visibility='hidden';
  requestAnimationFrame(()=>{setCls(c,tog.b);c.classList.add('pop')});
- const a=w.animate([{transform:'none'},{transform:`translateY(${r.top-b.top}px)`}],{duration:D,easing:EASE,fill:'forwards'});
+ const a=w.animate([{transform:'none'},{transform:`translateY(${r.top-b.top}px)`}],{duration:D,easing:GLIDE,fill:'forwards'});
  a.finished.then(()=>{w.remove();e.style.visibility=''});
 }
 
@@ -1246,13 +1251,12 @@ const ACT={
  showOnb:()=>showOnb(),
  cancelNew:()=>{coachEnd();draft=null;document.activeElement?.blur();pop()},
  editCat:()=>push('l-'+top().slice(2)),
- allHide:()=>{S.allHide=!S.allHide;save();const ab=$('allBody');renderAll(false);if(!reduced())ab.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE})},
  closeDone:()=>pop(),packOut,shareTrip,shareCat,shareLib,saveAll,importFile:()=>{leave();$('imp').value='';$('imp').click()},
  hide:()=>{T().hide=!T().hide;save();renderCat(top().slice(2))},
  reset:async()=>{const r=await ask('Haken zurücksetzen?','Alle Haken dieser Reise werden entfernt.','Zurücksetzen','Entfernte Einträge zurückholen');if(!r)return;T().done={};T().out={};if(r.opt)T().skip={};save();renderHome()}
 };
 document.addEventListener('click',e=>{
- if(e.target.closest('#alert,#ctx,#undo'))return;
+ if(e.target.closest('#alert,#ctx,#undo,#toast'))return;
  let b;
  if(b=e.target.closest('[data-back]')){pop();return}
  if(b=e.target.closest('[data-tab]')){tab(b.dataset.tab);return}
@@ -1321,15 +1325,41 @@ $('delTrip').onclick=async()=>{
 
 /* Packen: Abhaken und nach links wischen */
 let undoFn=null,undoT=0;
-function offerUndo(text,fn,ms=4500){undoFn=fn;$('undoTx').textContent=text;$('undo').classList.toggle('hi',$('tabbar').classList.contains('off'));$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,ms)}
+function offerUndo(text,fn){undoFn=fn;$('undoTx').textContent=text;$('undo').classList.toggle('hi',$('tabbar').classList.contains('off'));$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,4500)}
 function hideUndo(){$('undo').classList.remove('on');undoFn=null}
 $('undoBtn').onclick=()=>{const f=undoFn;hideUndo();f&&f()};
+/* Banner (nach oben) und Rückgängig-Leiste (nach unten) folgen dem Finger und lassen sich auch zur Seite wegschieben */
+function flingable(el,dir,base,hide){
+ let x0=0,y0=0,t0=0,dx=0,dy=0,on=false,axis='',moved=false;
+ const pos=(x,y)=>`${base} translate(${x}px,${y}px)`;
+ el.addEventListener('pointerdown',e=>{if(!el.classList.contains('on'))return;on=true;moved=false;axis='';dx=dy=0;x0=e.clientX;y0=e.clientY;t0=performance.now()});
+ el.addEventListener('pointermove',e=>{
+  if(!on)return;const mx=e.clientX-x0,my=e.clientY-y0;
+  if(!axis){if(Math.hypot(mx,my)<6)return;axis=Math.abs(mx)>Math.abs(my)?'x':'y';moved=true;el.style.transition='none';try{el.setPointerCapture(e.pointerId)}catch(_){}}
+  if(axis==='x')dx=mx;else dy=my*dir>0?my:my*.2;
+  el.style.transform=pos(dx,dy);
+ });
+ const end=()=>{
+  if(!on)return;on=false;if(!moved)return;
+  const d=axis==='x'?Math.abs(dx):dy*dir,v=d/Math.max(1,performance.now()-t0);
+  const reset=()=>{void el.offsetWidth;el.style.transition=el.style.transform=''};
+  if(d>28||(d>10&&v>.4)){
+   const to=axis==='x'?pos(Math.sign(dx)*innerWidth*1.1,0):pos(0,dir*(el.offsetHeight+160));
+   el.animate([{transform:pos(dx,dy)},{transform:to}],{duration:reduced()?0:240,easing:'ease-out'}).finished.then(()=>{hide();el.style.transform='';reset()});
+  }else reset();
+ };
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ el.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true);
+}
+const hideToast=()=>{clearTimeout(toastT);$('toast').classList.remove('on')};
+flingable($('toast'),-1,'',hideToast);flingable($('undo'),1,'translate(-50%,0)',hideUndo);
+$('toast').addEventListener('click',hideToast);
 function itemName(id){for(const c of [...(T()?[vcat(T())]:[]),...CATS()]){const i=c.items.find(i=>i.id===id);if(i)return i.t}return ''}
 const catOfLi=li=>byId(li.dataset.c||top().slice(2));
-function collapse(li,cb){
+function collapse(li,cb,dur=340){
  if(reduced()){cb();return}
  const h=li.offsetHeight;li.style.height=h+'px';li.style.overflow='hidden';
- li.animate([{height:h+'px',opacity:1},{height:'0px',opacity:.4}],{duration:340,easing:EASE,fill:'forwards'}).finished.then(()=>{const p=pageEl(top()),st=p.scrollTop;cb();p.scrollTop=st});
+ li.animate([{height:h+'px',opacity:1},{height:'0px',opacity:.4}],{duration:dur,easing:EASE,fill:'forwards'}).finished.then(()=>{const p=pageEl(top()),st=p.scrollTop;cb();p.scrollTop=st});
 }
 /* Hand-Kreis: rausgesucht an/aus. Koffer-Kreis: rein oder zurück auf rausgesucht. Sonst auf die Zeile: einen Schritt weiter, aus dem Koffer einen zurück. */
 function toggleItem(li,btn){
@@ -1346,7 +1376,7 @@ function moveItem(li,t,c,id,s,n,where){
  if(where==='all'&&!SHOWS[allMode()](n)){
   // passt nicht mehr in diese Ansicht: erst Haken zeigen, dann weich zuklappen
   setCls(li,STC[n]);li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
-  if(!li.dataset.gone)setTimeout(()=>{if(top()==='all')collapse(li,()=>renderAll(true))},reduced()?0:380);
+  if(!li.dataset.gone)setTimeout(()=>{if(top()==='all')collapse(li,()=>renderAll(true),520)},reduced()?0:750);
   li.dataset.gone=1;
  }else if(!li.dataset.gone)render(top(),true,{id,a:STC[s],b:STC[n]});
  milestones();
@@ -1357,7 +1387,7 @@ function afterMove(c,was,wasGet,wasAll,where){
  if(was>0&&!openOf(c).length){
   setTimeout(()=>confetti(innerWidth/2,innerHeight*.3,c.c),300);
   if(!allDone())toast('🧳',`${c.name} ist im Koffer!`,'Weiter so, das läuft.');
-  if(!wasAll&&allDone())setTimeout(()=>{if(top()===where&&allDone()&&!busy){push('done');setTimeout(()=>confetti(innerWidth/2,innerHeight*.35,'#ffcc00',160),350)}},1400);
+  if(!wasAll&&allDone())setTimeout(()=>{if(top()===where&&allDone()&&!busy){push('done');setTimeout(()=>confetti(innerWidth/2,innerHeight*.35,'#ffcc00',160),350)}},1800);
  }else if(wasGet>0&&!getOf(c).length){
   if(sel().some(x=>getOf(x).length))toast('✅',`${c.name} ist rausgesucht!`,'Fehlt nur noch der Koffer.');
   else toast('🙌','Alles rausgesucht!','Jetzt ab in den Koffer damit.');
@@ -1441,6 +1471,7 @@ function renderAll(anim,tog){
  const t=T();if(!t)return;const el=$('v-all'),mode=allMode();
  const before=snap(el,anim);
  const x=totals();
+ $('hidRow').hidden=mode!=='all'||!x.d;$('hidSw').checked=!!S.allHide;$('hidN').textContent=x.d;
  $('allTitle').textContent=MODES[mode];el.classList.toggle('min',mode==='in');el.classList.toggle('mout',mode==='out');
  const nt=el.querySelector('.nt');if(nt)nt.textContent=MODES[mode];
  $('allSub').textContent=!x.a?'Noch keine Sachen':{
@@ -1460,13 +1491,13 @@ function renderAll(anim,tog){
  if(!any&&q)html=emp('Keine Treffer',`„${esc(q)}“ steht ${mode==='all'&&!S.allHide?'in keiner Liste dieser Reise.':mode==='all'?'in keiner Liste oder ist schon im Koffer.':'nicht in dieser Ansicht. Unter „Alle Sachen“ suchst du in der ganzen Reise.'}`);
  else if(!any&&x.a)html={all:emp('Alles im Koffer 🎉','Du bist bereit für die Reise.'),
   out:emp('Hier wartet nichts','Was du rausgesucht, aber noch nicht eingepackt hast, siehst du hier.'),in:emp('Noch nichts im Koffer','Alles, was du einpackst, siehst du hier nach Listen sortiert.')}[mode];
- if(mode==='all'&&x.d)html=`<div class="sh hid"><span>${S.allHide?`${x.d} ausgeblendet`:'Nach Listen'}</span><button data-act="allHide">${S.allHide?'Eingepacktes zeigen':'Eingepacktes ausblenden'}</button></div>`+html;
  if(mode==='out'&&any&&!q)html=`<div class="big" style="margin-top:12px"><button class="fbtn" data-act="packOut">${CASE}Alle in den Koffer</button></div>`+html;
  if(fin.length)html+=`<div class="sh">Fertig gepackt</div><ul class="grp" style="--sx:57px">${fin.map(c=>`<li><button class="cell" data-push="k-${c.id}" style="--c:${c.c}"><span class="sq">${c.virtual?esc(c.emoji):ico(c.ic)}</span><span class="tx"><b>${esc(c.name)}</b><small>Alles im Koffer</small></span>${check}</button></li>`).join('')}</ul>`;
  $('allBody').innerHTML=html+(any?`<div class="sf" style="margin-top:14px">${mode==='in'?'Tippen holt eine Sache wieder aus dem Koffer, die Hand setzt sie ganz auf offen.':mode==='out'?'Tippe auf eine Sache, sobald sie im Koffer ist.':'Einmal tippen: rausgesucht. Nochmal tippen: im Koffer.'}</div>`:'');
  glide(el,before,anim,tog);
 }
 swipeable($('v-all'),toggleItem,li=>skipItem(li));
+$('hidSw').addEventListener('change',e=>{S.allHide=e.target.checked;save();const ab=$('allBody');renderAll(false);if(!reduced())ab.animate([{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:350,easing:EASE})});
 $('qa').addEventListener('input',e=>{allQ=e.target.value;$('qax').hidden=!allQ;renderAll(false)});
 $('qax').addEventListener('click',e=>{e.preventDefault();$('qa').value='';allQ='';$('qax').hidden=true;renderAll(false)});
 
@@ -1754,17 +1785,25 @@ function applyCats(cats,map,own){
 const num=(n,a,b)=>`${n} ${n===1?a:b}`;
 async function importText(text){
  let d=null;try{d=JSON.parse(text)}catch(e){}
- const bad=()=>toast('🤔','Das passt nicht','Die Datei stammt nicht aus Urlaub-Check.',4000),known=()=>toast('👍','Schon alles da','Das hast du genau so schon in der App.',4000);
+ const say=(title,tx)=>ask(title,tx,'','',{btns:[['ok','OK']]}),bad=()=>say('Das passt nicht','Die Datei stammt nicht aus Urlaub-Check oder ist beschädigt. Es wurde nichts geändert.'),stopped=()=>say('Import abgebrochen','Es wurde nichts geändert.');
+ const known=what=>say('Schon alles da',`${what} Es wurde nichts geändert.`);
  if(!d||d.app!==APP)return bad();
- if(d.v>1)return toast('🆕','Neuere Datei','Schließ die App und öffne sie neu, dann klappt es.',4000);
+ if(d.v>1)return say('Neuere Datei','Schließ die App und öffne sie neu, dann klappt der Import.');
  const own=d.from===S.me,old=JSON.stringify(S),lib=d.lib&&{cats:cleanCats(d.lib.cats),profiles:cleanProfs(d.lib.profiles),hist:arr(d.lib.todoHist).map(x=>str(x)).filter(Boolean).slice(0,60)};
  /* Alles Übernehmen lässt sich als Ganzes zurücknehmen */
- const done=(tab,page,em,title,tx)=>{
+ const done=(tab,page,title,rows)=>{
   if(!S.trips.some(t=>t.id===S.cur))S.cur=S.trips[0]?.id||'';
   S.stacks={trips:['trips'],home:['home'],lists:['lists']};S.tab=tab;if(page)S.stacks[tab].push(page);
   document.querySelectorAll('.pick').forEach(x=>delete x.dataset.sig);busy=false;save();
-  show('fade').then(()=>{toast(em,title,tx);offerUndo('Import übernommen',()=>{S=JSON.parse(old);cleanStacks();save();show('fade')},9000)});
+  show('fade').then(async()=>{
+   const r=await ask(title,'','','',{btns:[['ok','Fertig'],['undo','Rückgängig machen']],html:rows.filter(x=>x[1]).map(([h,tx])=>`<span class="rep"><b>${esc(h)}</b>${esc(tx)}</span>`).join('')});
+   if(r?.v==='undo'){S=JSON.parse(old);cleanStacks();save();show('fade');say('Rückgängig gemacht','Alles ist wieder wie vor dem Import.')}
+  });
  };
+ const some=l=>l.length>4?`${l.slice(0,3).join(', ')} und ${l.length-3} weitere`:l.join(', ');
+ /* Zeilen für das Ergebnis: neu, ersetzt, behalten, unverändert */
+ const result=(l,map)=>{const g={neu:[],rep:[],keep:[]};let same=0;l.forEach(n=>{const x=map.get(n);if(!x)g.neu.push(n.name);else if(x.same)same++;else if(x.v==='both')g.neu.push(x.name);else g[x.v].push(n.name)});
+  return [g.neu.length&&`Neu: ${some(g.neu)}`,g.rep.length&&`Ersetzt: ${some(g.rep)}`,g.keep.length&&`Deine behalten: ${some(g.keep)}`,same&&`${same} schon genau so da`].filter(Boolean).join('\n')};
  const diff=(a,b)=>{const l=a.items.filter(i=>!b.items.some(x=>sameName(x.t,i.t))).map(i=>i.t);return l.slice(0,3).join(', ')+(l.length>3?` und ${l.length-3} weitere`:'')};
  const catInfo=(m,n)=>[['Nur in der neuen',diff(n,m)],['Nur in deiner',diff(m,n)]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n');
  const tripAsk=(m,n,cats)=>`Deine: ${tripInfo(m,CATS()).text}\nNeue: ${tripInfo(n,cats).text}`;
@@ -1777,17 +1816,18 @@ async function importText(text){
  };
  if(d.type==='trip'){
   const t=cleanTrip(d.trip),cats=cleanCats(d.cats);if(!t)return bad();
-  const map=tripMap([t],cats),x=map.get(t);if(x?.same)return known();
-  if(x){if(!await askClashes(map,S.trips.map(o=>o.name),'Reise','Reisen',(m,n)=>tripAsk(m,n,cats),true))return}
+  const map=tripMap([t],cats),x=map.get(t);if(x?.same)return known(`Die Reise „${t.name}“ hast du genau so schon.`);
+  if(x){if(!await askClashes(map,S.trips.map(o=>o.name),'Reise','Reisen',(m,n)=>tripAsk(m,n,cats),true))return stopped()}
   else if(!await ask('Reise importieren?',`${t.emoji} ${t.name}, ${tripInfo(t,cats).text}\nDeine eigenen Listen bleiben, wie sie sind.`,'Importieren','',{normal:1}))return;
-  const n=putTrip(t,x,cats);S.cur=n.id;return done('home',null,n.emoji,'Reise importiert',x?.v==='rep'?`${n.name} wurde ersetzt.`:`${n.name} ist startklar.`);
+  const had=new Set(CATS().map(c=>c.id)),n=putTrip(t,x,cats),neu=CATS().filter(c=>!had.has(c.id)).map(c=>c.name),ex=n.extra.length-t.extra.length;S.cur=n.id;
+  return done('home',null,'Reise importiert',[['Reise',result([t],map)],['Neue Listen',some(neu)],['Nur für diese Reise',ex>0?`${num(ex,'Sache, die','Sachen, die')} in deinen Listen ${ex===1?'fehlt':'fehlen'}`:'']]);
  }
  if(d.type==='list'){
   const c=cleanCats(d.cats)[0];if(!c)return bad();
-  const map=clashes([c],CATS(),sameCat),x=map.get(c);if(x?.same)return known();
-  if(x){if(!await askClashes(map,CATS().map(o=>o.name),'Liste','Listen',catInfo,true))return}
+  const map=clashes([c],CATS(),sameCat),x=map.get(c);if(x?.same)return known(`Die Liste „${c.name}“ hast du genau so schon.`);
+  if(x){if(!await askClashes(map,CATS().map(o=>o.name),'Liste','Listen',catInfo,true))return stopped()}
   else if(!await ask('Liste importieren?',`„${c.name}“ mit ${num(c.items.length,'Eintrag','Einträgen')}.`,'Importieren','',{normal:1}))return;
-  const n=applyCats([c],map,own)[c.id];return done('lists','l-'+n.id,'📋','Liste importiert',x?.v==='rep'?`${n.name} wurde ersetzt.`:`${n.name} kannst du jetzt in jeder Reise auswählen.`);
+  const n=applyCats([c],map,own)[c.id];return done('lists','l-'+n.id,'Liste importiert',[['Liste',result([c],map)],['Einträge',String(n.items.length)]]);
  }
  if((d.type==='lists'||d.type==='backup')&&lib?.cats.length){
   const bk=d.type==='backup',ts=bk?arr(d.trips).map(cleanTrip).filter(Boolean):[];
@@ -1795,29 +1835,30 @@ async function importText(text){
   const add=(l,m)=>l.filter(x=>!m.has(x)).length,ask1=[cm,pm,tm].reduce((a,m)=>a+[...m.values()].filter(c=>!c.same).length,0),neu=add(lib.cats,cm)+add(lib.profiles,pm)+add(ts,tm);
   const what=[bk&&num(ts.length,'Reise','Reisen'),num(lib.cats.length,'Liste','Listen'),num(lib.profiles.length,'Reiseart','Reisearten')].filter(Boolean).join(', ');
   const plan=!neu&&!ask1?'Davon hast du alles schon.':ask1?`${ask1===1?'Ein Name kommt':`${ask1} Namen kommen`} bei dir schon vor, dazu frage ich gleich.`:'Was du schon genau so hast, bleibt unverändert.';
-  if(!neu&&!ask1&&!bk)return known();
+  if(!neu&&!ask1&&!bk)return known('Diese Listen und Reisearten hast du genau so schon.');
   const r=await ask(bk?'Backup importieren?':'Listen importieren?',`${/^\d{4}-\d\d-\d\d$/.test(d.date)?`Vom ${fmtDate(d.date)}: `:''}${what}.\n${plan}`,'Importieren',bk?'Meinen Stand komplett ersetzen':'',{normal:1,off:S.trips.length>0});if(!r)return;
   if(bk&&r.opt){
    S.lib={cats:lib.cats,profiles:lib.profiles,todoHist:lib.hist};S.trips=ts;S.cur=okId(d.cur,CID)?d.cur:'';if(okId(d.from,CID))S.me=d.from;
-   return done('trips',null,'💾','Backup geladen',`${num(ts.length,'Reise ist','Reisen sind')} wieder da.`);
+   return done('trips',null,'Backup geladen',[['Reisen',some(ts.map(t=>t.name))||'Keine im Backup'],['Listen',num(lib.cats.length,'Liste','Listen')],['Reisearten',num(lib.profiles.length,'Reiseart','Reisearten')],['Hinweis','Dein vorheriger Stand wurde komplett ersetzt.']]);
   }
-  if(!neu&&!ask1)return known();
+  if(!neu&&!ask1)return known('Alle Reisen, Listen und Reisearten aus dem Backup hast du genau so schon.');
   // erst alle Fragen, dann alles auf einmal übernehmen
-  if(!await askClashes(cm,CATS().map(o=>o.name),'Liste','Listen',catInfo))return;
-  if(!await askClashes(pm,S.lib.profiles.map(o=>o.name),'Reiseart','Reisearten',(m,n)=>`Deine Reiseart hat ${num(order(m.cats).length,'Liste','Listen')}, die neue ${n.cats.length}.`))return;
-  if(!await askClashes(tm,S.trips.map(o=>o.name),'Reise','Reisen',(m,n)=>tripAsk(m,n,lib.cats)))return;
+  if(!await askClashes(cm,CATS().map(o=>o.name),'Liste','Listen',catInfo))return stopped();
+  if(!await askClashes(pm,S.lib.profiles.map(o=>o.name),'Reiseart','Reisearten',(m,n)=>`Deine Reiseart hat ${num(order(m.cats).length,'Liste','Listen')}, die neue ${n.cats.length}.`))return stopped();
+  if(!await askClashes(tm,S.trips.map(o=>o.name),'Reise','Reisen',(m,n)=>tripAsk(m,n,lib.cats)))return stopped();
   const to=applyCats(lib.cats,cm,own);
   lib.profiles.forEach(p=>{const x=pm.get(p);if(x&&(x.same||x.v==='keep'))return;const cats=order([...new Set(p.cats.map(id=>to[id]?.id).filter(Boolean))]);
    if(x?.v==='rep')x.m.cats=cats;else S.lib.profiles.push({id:prof(p.id)?'p-'+uid('x'):p.id,name:x?x.name:p.name,cats})});
-  const got=ts.map(t=>putTrip(t,tm.get(t),lib.cats,to)).filter(Boolean).length;
+  const rows=[['Reisen',result(ts,tm)],['Listen',result(lib.cats,cm)],['Reisearten',result(lib.profiles,pm)]];
+  ts.forEach(t=>putTrip(t,tm.get(t),lib.cats,to));
   [...lib.hist].reverse().forEach(x=>{if(!S.lib.todoHist.some(y=>sameName(x,y)))remember(x)});
-  return done(bk?'trips':'lists',null,bk?'💾':'📋',bk?'Backup importiert':'Listen importiert',bk?(got?`${num(got,'Reise','Reisen')} übernommen.`:'Deine Listen sind auf dem neuen Stand.'):'Deine Listen sind auf dem neuen Stand.');
+  return done(bk?'trips':'lists',null,bk?'Backup importiert':'Listen importiert',rows);
  }
  bad();
 }
 $('imp').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
- if(f.size>5e6)return toast('🤔','Das passt nicht','Die Datei ist zu groß.');
+ if(f.size>5e6)return ask('Das passt nicht','Die Datei ist zu groß für Urlaub-Check. Es wurde nichts geändert.','','',{btns:[['ok','OK']]});
  let x='';try{x=await f.text()}catch(_){}
  importText(x);
 });
