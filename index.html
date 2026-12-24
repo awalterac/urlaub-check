@@ -38,14 +38,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5;display:none}
 
 /* Navigationsleiste */
-.nb{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);transition:background-color .2s,box-shadow .2s}
-.nb.s{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep)}
+/* Hintergrund (--o) und kleiner Titel (--t) hängen direkt an der Scrollposition. Der Hintergrund liegt immer bereit und ändert nur die Deckkraft, sonst zeichnet iOS ihn verspätet. */
+.nb{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.nb::before{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--o,0);background:light-dark(rgba(249,249,249,.92),rgba(22,22,24,.9));-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep);will-change:opacity;pointer-events:none}
 .nbi{height:44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:0 8px}
 .bk{display:flex;align-items:center;gap:2px;color:var(--tint);height:44px;padding-right:8px;max-width:100%;justify-self:start}
 .bk svg{width:13px;height:21px;flex:none;stroke-width:3;margin:0 4px 0 2px}
 .bk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nt{font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;max-width:56vw}
-.nb.s .nt{opacity:1}
+.nt{font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:var(--t,0);max-width:56vw}
 .nr{justify-self:end;display:flex;gap:4px}
 .nbtn{color:var(--tint);height:44px;padding:0 8px;display:flex;align-items:center;gap:4px}
 .nbtn.b{font-weight:600}
@@ -538,7 +538,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 
 <!-- Neue Reise (Sheet) -->
 <section class="page notab" id="v-new">
- <header class="nb sheetnb s"><div class="nbi"><button class="nbtn" data-act="cancelNew" style="justify-self:start">Abbrechen</button><span class="nt">Neue Reise</span><span class="nr"><button class="nbtn b" id="addTrip" disabled>Hinzufügen</button></span></div></header>
+ <header class="nb sheetnb"><div class="nbi"><button class="nbtn" data-act="cancelNew" style="justify-self:start">Abbrechen</button><span class="nt">Neue Reise</span><span class="nr"><button class="nbtn b" id="addTrip" disabled>Hinzufügen</button></span></div></header>
  <div id="newForm"></div>
  <div class="pick" id="newPick"></div>
 </section>
@@ -826,7 +826,7 @@ function titleOf(v){
 let shown=null,busy=false;
 function animate(from,to,dir){
  const A=$('app'),W=A.clientWidth,dur=reduced()?0:(dir==='fade'?200:440);
- to.classList.add('on');onScroll(to);tickCD();
+ to.classList.add('on');if(dir==='push'||dir==='up')to.scrollTop=0;onScroll(to);tickCD();
  if(!from||from===to||!dur||dir==='none'){if(pendingHL&&top().startsWith('l-'))setTimeout(flashItem,60);if(from&&from!==to)from.classList.remove('on');if(from===to&&dur&&dir!=='none')to.animate([{opacity:.3},{opacity:1}],{duration:220});return Promise.resolve()}
  busy=true;
  const sh=$('shade');let a1;
@@ -892,7 +892,11 @@ function tab(t){
 function switchTo(t){if(busy)return;leave();S.tab=t;S.stacks[t]=[ROOT[t]];show('fade')}
 
 /* Großer Titel wird beim Scrollen zum kleinen Titel */
-function onScroll(el){const nb=el.querySelector('.nb');if(!nb)return;const h=el.querySelector('.lt h1,.fh input');const lim=h?h.offsetTop+h.offsetHeight-nb.offsetHeight:4;nb.classList.toggle('s',el.scrollTop>Math.max(2,lim))}
+function onScroll(el){
+ const nb=el.querySelector('.nb');if(!nb)return;const h=el.querySelector('.lt h1,.fh input'),y=el.scrollTop,k=(a,b)=>Math.min(1,Math.max(0,(y-a)/(b-a))).toFixed(2);
+ const lim=h?h.offsetTop+h.offsetHeight-nb.offsetHeight:20;
+ nb.style.setProperty('--o',k(1,9));nb.style.setProperty('--t',k(lim-16,lim-4));
+}
 document.querySelectorAll('.page').forEach(p=>p.addEventListener('scroll',()=>onScroll(p),{passive:true}));
 
 /* Vom linken Rand zurückwischen */
