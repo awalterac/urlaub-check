@@ -119,6 +119,8 @@ button.tcard:active{transform:scale(.97);transition:none}
 .tcard .pg>div{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
 .tcard .pg i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .6s var(--ease)}
 .flyw{list-style:none;padding:0}
+.flyw .cell{border-radius:12px;animation:settle .95s forwards}
+@keyframes settle{0%,72%{background:color-mix(in srgb,#fff 9%,var(--cell))}}
 /* Abfahrt erreicht / unterwegs / vergangen */
 .tcard .em.fly{animation:flyem 3.2s ease-in-out infinite}
 @keyframes flyem{0%,100%{transform:rotate(-12deg) translate(0,0)}50%{transform:rotate(-6deg) translate(-10px,-12px)}}
@@ -384,6 +386,14 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 .items li{position:relative;overflow:hidden}
 .items li:not(:last-child)::after{content:"";position:absolute;left:52px;right:0;bottom:0;height:1px;transform:scaleY(.5);transform-origin:bottom;background:var(--sep);z-index:3;pointer-events:none}
 .items .cell::after{display:none}
+/* Gerade abgehakt: Zeile hebt sich an, bevor sie losgleitet */
+.items:has(>.lift),.items>li.lift{overflow:visible}
+.items>li.lift{z-index:5}
+.items>li.lift::after{opacity:0}
+.items>li:first-child>.cell{border-top-left-radius:10px;border-top-right-radius:10px}
+.items>li:last-child>.cell{border-bottom-left-radius:10px;border-bottom-right-radius:10px}
+.items>li.lift>.cell{animation:liftup .5s cubic-bezier(.34,1.4,.64,1) forwards}
+@keyframes liftup{to{background:color-mix(in srgb,#fff 9%,var(--cell));transform:scale(1.03);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.2)}}
 .items .act{visibility:hidden}.items li.swp .act{visibility:visible}
 .items .act{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:center;padding-right:18px;color:#fff;font-size:15px;font-weight:500;background:#ff9500}
 .items .cell{--sx:52px;touch-action:pan-y;transition:background-color .3s,transform .35s var(--ease)}
@@ -687,7 +697,7 @@ const OK_MARK='<path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-wi
 const PLUS_MARK='<path d="M80 78v20M70 88h20" stroke="#007aff" stroke-width="6" stroke-linecap="round"/>';
 const suitcase=(mark,handle='#8e8e93',wheels='#3a3a3c')=>`<svg viewBox="0 0 160 170" aria-hidden="true"><rect x="58" y="8" width="44" height="30" rx="12" fill="none" stroke="${handle}" stroke-width="9"/><rect x="14" y="32" width="132" height="122" rx="22" fill="#ff9500"/><rect x="42" y="32" width="12" height="122" fill="#ffcc00"/><rect x="106" y="32" width="12" height="122" fill="#ffcc00"/><circle cx="80" cy="88" r="24" fill="#fff"/>${mark}<circle cx="36" cy="160" r="8" fill="${wheels}"/><circle cx="124" cy="160" r="8" fill="${wheels}"/></svg>`;
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const EASE='cubic-bezier(.32,.72,0,1)',GLIDE='cubic-bezier(.35,.3,.2,1)';
+const EASE='cubic-bezier(.32,.72,0,1)',GLIDE='cubic-bezier(.45,.08,.2,1)';
 
 /* ---------- Speicher ---------- */
 let S;
@@ -935,15 +945,36 @@ document.querySelectorAll('.page').forEach(p=>p.addEventListener('scroll',()=>on
 
 /* ---------- Seiten zeichnen ---------- */
 const PAGES={trips:renderTrips,start:renderStart,home:renderHome,done:renderDone,lists:renderLists,new:renderNew,todo:renderTodo,all:renderAll};
-/* anim: Zeilen gleiten an ihren neuen Platz; tog: der gerade abgehakte Eintrag */
+/* anim: Zeilen gleiten an ihren neuen Platz; tog.add: gerade kam ein Eintrag dazu */
 function render(v=top(),anim,tog){
  if(PAGES[v])PAGES[v](anim,tog);
  else if(v.startsWith('k-'))renderCat(v.slice(2),anim,tog);
  else if(v.startsWith('l-'))renderLEdit(v.slice(2));
  else renderPEdit(v);
 }
+/* Abhaken in zwei Teilen: erst hebt sich die Zeile an Ort und Stelle an und die Kreise füllen sich, dann bewegt sie sich.
+   Wer schnell mehrere abhakt, löst die Bewegung erst nach dem letzten Tipp aus, so rutscht nichts unter dem Finger weg. */
+const HOLD=600,moves=new Map();let moveT=0,flying=new Set(),touching=false;
+/* Solange ein Finger aufliegt (Wischen, Halten), wird nicht neu gezeichnet */
+addEventListener('pointerdown',()=>touching=true,true);
+for(const k of['pointerup','pointercancel'])addEventListener(k,()=>touching=false,true);
+function queueMove(li,cls,gone){
+ const where=top();
+ setCls(li,cls);if(gone)li.dataset.gone=1;else delete li.dataset.gone;
+ li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop','lift');
+ moves.set(li.dataset.i,li);clearTimeout(moveT);
+ const go=()=>{
+  if(top()!==where){moves.clear();return}
+  if(busy||touching||$('ctx').classList.contains('on')){moveT=setTimeout(go,200);return}
+  const g=[...moves.values()].filter(l=>l.dataset.gone&&l.isConnected);
+  if(!g.length){render(where,true);return}
+  g.forEach((l,k)=>{l.classList.remove('lift');l.querySelector('.cell').animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:220,easing:EASE});collapse(l,()=>{if(!k&&top()===where)render(where,true)},520)});
+ };
+ moveT=setTimeout(go,reduced()?0:HOLD);
+}
 /* Positionen vor dem Neuzeichnen merken … */
 function snap(el,anim){
+ flying=new Set(moves.keys());moves.clear();clearTimeout(moveT);
  document.querySelectorAll('.flyw').forEach(w=>w.getAnimations().forEach(a=>a.finish()));
  const before={};
  if(anim&&!reduced())el.querySelectorAll('li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect());
@@ -952,12 +983,12 @@ function snap(el,anim){
 /* … und danach alle Zeilen von dort an den neuen Platz gleiten lassen */
 function glide(el,before,anim,tog){
  if(!anim||reduced())return;
- const any=Object.keys(before).length||tog?.add,D=1050;
+ const any=Object.keys(before).length||tog?.add,D=950;
  el.querySelectorAll('li[data-i]').forEach(e=>{
   const b=before[e.dataset.i];
   if(!b){if(any)e.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:300,easing:EASE});return}
-  if(tog&&e.dataset.i===tog.id){fly(e,b,tog,D);return}
   const dy=b.top-e.getBoundingClientRect().top;
+  if(dy&&flying.has(e.dataset.i)){fly(e,b,D);return}
   if(dy)e.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:D,easing:GLIDE});
  });
 }
@@ -1131,13 +1162,14 @@ function renderCat(id,anim,tog){
  glide(el,before,anim,tog);
 }
 /* Abgehakter Eintrag fliegt sichtbar an seinen neuen Platz (sonst würde ihn die gerundete Liste abschneiden) */
-function fly(e,b,tog,D){
- const r=e.getBoundingClientRect(),w=document.createElement('ul');
+function fly(e,b,D){
+ const r=e.getBoundingClientRect(),w=document.createElement('ul'),up='0 10px 26px rgba(0,0,0,.2)';
  w.className='items flyw';
- w.style.cssText=`position:fixed;left:${b.left}px;top:${b.top}px;width:${b.width}px;margin:0;z-index:30;pointer-events:none;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.14);--c:${getComputedStyle(e).getPropertyValue('--c')}`;
- const c=e.cloneNode(true);setCls(c,tog.a);c.classList.remove('pop');w.append(c);document.body.append(w);
+ w.style.cssText=`position:fixed;left:${b.left}px;top:${b.top}px;width:${b.width}px;margin:0;z-index:30;pointer-events:none;border-radius:12px;--c:${getComputedStyle(e).getPropertyValue('--c')}`;
+ const c=e.cloneNode(true);c.classList.remove('pop');w.append(c);document.body.append(w);
  e.style.visibility='hidden';
- requestAnimationFrame(()=>{setCls(c,tog.b);c.classList.add('pop')});
+ // beginnt genau so angehoben, wie die Zeile gerade dasteht, und setzt sich am Ziel wieder ab
+ w.animate([{boxShadow:up,scale:1.03},{boxShadow:up,scale:1.03,offset:.72},{boxShadow:'0 0 0 rgba(0,0,0,0)',scale:1}],{duration:D,fill:'forwards'});
  const a=w.animate([{transform:'none'},{transform:`translateY(${r.top-b.top}px)`}],{duration:D,easing:GLIDE,fill:'forwards'});
  a.finished.then(()=>{w.remove();e.style.visibility=''});
 }
@@ -1378,13 +1410,7 @@ function moveItem(li,t,c,id,s,n,where){
  const was=openOf(c).length,wasGet=getOf(c).length,wasAll=allDone();
  setSt(t,id,n);save();
  offerUndo(`„${itemName(id)}“ ${n===2?'im Koffer':n===0?'wieder offen':s===2?'aus dem Koffer':'rausgesucht'}`,()=>{if(!S.trips.includes(t))return;setSt(t,id,s);save();render(top(),true)});
- // sofort an den neuen Platz gleiten, Haken und Streichlinie laufen währenddessen
- if(where==='all'&&!SHOWS[allMode()](n)){
-  // passt nicht mehr in diese Ansicht: erst Haken zeigen, dann weich zuklappen
-  setCls(li,STC[n]);li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop');
-  if(!li.dataset.gone)setTimeout(()=>{if(top()==='all')collapse(li,()=>renderAll(true),520)},reduced()?0:750);
-  li.dataset.gone=1;
- }else if(!li.dataset.gone)render(top(),true,{id,a:STC[s],b:STC[n]});
+ queueMove(li,STC[n],where==='all'&&!SHOWS[allMode()](n)); // passt sie nicht mehr in diese Ansicht, klappt sie zu
  milestones();
  afterMove(c,was,wasGet,wasAll,where);
 }
@@ -1537,7 +1563,7 @@ function toggleTodo(li){
  const t=T(),x=t?.todo.find(x=>x.id===li.dataset.i);if(!x)return;
  const was=x.done,openBefore=t.todo.filter(y=>!y.done).length;x.done=!was;save();
  offerUndo(`„${x.t}“ ${x.done?'erledigt':'wieder offen'}`,()=>{x.done=was;save();render(top(),true)});
- renderTodo(true,{id:x.id,a:was?'d':'',b:was?'':'d'});
+ queueMove(li,x.done?'d':'');
  if(openBefore===1&&x.done){setTimeout(()=>confetti(innerWidth/2,innerHeight*.3,'#5856d6',80),300);toast('🔑','Alles erledigt!','Bereit zur Abfahrt.')}
 }
 function delTodo(li){
