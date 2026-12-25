@@ -420,11 +420,17 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 .wk.no{background:var(--fill);color:var(--ter)}
 .sh .wkh{text-transform:none;margin-right:-8px}
 .ver{display:block;margin:22px auto 0;padding:8px 16px;font-size:13px;color:var(--sec)}
-.stp{display:flex;flex:none;border-radius:9px;background:var(--fill);overflow:hidden}
-.stp button{width:47px;height:32px;font-size:22px;line-height:30px;color:var(--label)}
-.stp button+button{box-shadow:-.5px 0 0 var(--sep)}
-.stp button:active{background:var(--hi)}
-.stp button:disabled{color:var(--ter)}
+.mx{padding:11px 16px 14px}
+.mxh{display:flex;align-items:center;gap:12px;min-height:30px}
+.mxh b{flex:1;font-weight:400}
+#mxT{color:var(--tint);font-weight:600;white-space:nowrap}
+/* Auswahl mit Schieber wie in iOS */
+.seg{--n:7;--k:0;position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);margin-top:12px;padding:2px;border-radius:10px;background:var(--fill);touch-action:pan-y}
+.seg i{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/var(--n));border-radius:8px;background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04);transform:translateX(calc(var(--k)*100%));transition:transform .35s cubic-bezier(.3,1.25,.5,1),scale .2s var(--ease)}
+.seg.hold i{scale:.94}
+.seg button{position:relative;height:34px;font-size:16px;font-variant-numeric:tabular-nums;color:var(--label);transition:font-weight .2s}
+.seg [aria-checked=true]{font-weight:600}
+.seg button:last-child{font-size:21px}
 .items .cell{cursor:pointer}
 .items li[data-c]>.cell{padding-right:7px;gap:0}
 .items li[data-c]:not(:last-child)::after{left:16px}
@@ -604,8 +610,9 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
  <div class="sh">Reisearten</div>
  <ul class="grp" id="profList"></ul>
  <div class="sh">Mengen</div>
- <div class="grp"><div class="cell"><span class="tx"><b>Höchstens packen für</b><small id="mxT"></small></span><span class="stp"><button id="mxM" aria-label="Weniger">−</button><button id="mxP" aria-label="Mehr">+</button></span></div></div>
- <div class="sf">Auf längeren Reisen wäschst du zwischendurch, mehr wird nicht berechnet.</div>
+ <div class="grp mx"><div class="mxh"><span class="sq" style="--c:#ff9500"><svg class="ic" viewBox="0 0 24 24"><path d="M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3c-.6 1.5-2 2.5-4 2.5S8.6 5.5 8 4z"/></svg></span><b id="mxL">Höchstens packen für</b><span id="mxT"></span></div>
+  <div class="seg" id="mxS" role="radiogroup" aria-labelledby="mxL"><i></i><button role="radio" data-w="1" aria-label="1 Woche">1</button><button role="radio" data-w="2" aria-label="2 Wochen">2</button><button role="radio" data-w="3" aria-label="3 Wochen">3</button><button role="radio" data-w="4" aria-label="4 Wochen">4</button><button role="radio" data-w="5" aria-label="5 Wochen">5</button><button role="radio" data-w="6" aria-label="6 Wochen">6</button><button role="radio" data-w="99" aria-label="Ohne Grenze">∞</button></div></div>
+ <div class="sf" id="mxN"></div>
  <div class="sh">Teilen und sichern</div>
  <ul class="grp" style="--sx:57px">
   <li><button class="cell" data-act="saveAll"><span class="sq" style="--c:var(--green)"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M7.5 10.5L12 15l4.5-4.5"/></svg></span><span class="tx"><b>Backup erstellen</b><small id="bkInfo"></small></span></button></li>
@@ -758,7 +765,7 @@ function load(){
   try{const o=JSON.parse(localStorage.getItem(KEY1));
    if(o&&o.sel){const t=newTripObj({name:o.name||'',date:o.date||'',sel:o.sel,done:o.done||{},skip:o.skip||{},hide:!!o.hide});s.trips.push(t);s.cur=t.id}}catch(e){}
  }
- s.lib??=defLib();s.me??=uid('m');s.maxW??=3;
+ s.lib??=defLib();s.me??=uid('m');s.maxW=okMax(s.maxW);
  if(!s.w1){s.lib.cats.forEach(c=>c.items.forEach(i=>{if(i.w==null)withW(i)}));s.w1=s.w2=1} // einmalig Startwerte für Mengen eintragen
  if(!s.w2){for(const [re,old] of [[/kleines handtuch/i,2],[/funktionsunterwäsche/i,4]])s.lib.cats.forEach(c=>c.items.forEach(i=>{if(re.test(i.t)&&i.w===old)withW(i)}));s.w2=1} // korrigierte Startwerte, selbst Geändertes bleibt
  if(!s.c1){s.trips=s.trips.filter(t=>t.name.trim()||Object.keys(t.done||{}).length);s.c1=1} // automatisch angelegte leere Reisen entfernen
@@ -793,6 +800,8 @@ const openOf=c=>live(c).filter(i=>!TT().done[i.id]);
 const getOf=c=>live(c).filter(i=>!stOf(TT(),i.id));
 /* Mehrere Sachen auf einmal umstellen, mit Rückgängig */
 function setMany(t,ids,n,text){const old=ids.map(id=>[id,stOf(t,id)]);ids.forEach(id=>setSt(t,id,n));save();return ()=>offerUndo(text,()=>{old.forEach(([id,k])=>setSt(t,id,k));save();render(top(),true)})}
+/* 1 bis 6 Wochen, alles darüber heißt ohne Grenze (99) */
+function okMax(n){n=parseInt(n);return n>6?99:n>=1?n:3}
 /* Menge: selbst festgelegt oder aus „pro Woche“ (i.w) und Reisedauer berechnet, höchstens für S.maxW Wochen */
 const calcQty=(t,i)=>{const k=nights(t);return i.w&&k?Math.max(1,Math.ceil(i.w*Math.min(k,S.maxW*7)/7-1e-9)):0};
 const qtyOf=(t,i)=>t.qty[i.id]||calcQty(t,i);
@@ -1352,7 +1361,7 @@ function renderLists(){
  $('bkInfo').textContent=S.bk?`Zuletzt am ${fmtDate(S.bk)}`:'Reisen, Listen und alle Haken';
  if(query.trim())renderResults();
  $('ver').textContent=`Version ${VERSION} · Nach Update suchen`;
- $('mxT').textContent=S.maxW===1?'1 Woche':S.maxW+' Wochen';$('mxM').disabled=S.maxW<=1;$('mxP').disabled=S.maxW>=12;
+ renderMax();
  $('profList').innerHTML=S.lib.profiles.map(p=>{const cs=p.cats.map(byId).filter(Boolean);
   return `<li><button class="cell" data-push="${p.id}"><span class="tx"><b>${esc(p.name)}</b><span class="dots">${cs.map(c=>`<i style="--c:${c.c}"></i>`).join('')}</span></span><span class="tr">${cs.length}${chev}</span></button></li>`}).join('')+
   `<li><button class="cell tint" data-act="newProf">${plus}<span class="tx"><b>Neue Reiseart</b></span></button></li>`;
@@ -1435,7 +1444,7 @@ document.addEventListener('click',e=>{
 });
 /* Tipp-Hervorhebung wie bei iOS */
 document.addEventListener('pointerdown',e=>{
- const c=e.target.closest('.cell');if(!c||e.target.closest('input,.sw,.minus,.mv,.wk,.stp,.nbtn'))return;
+ const c=e.target.closest('.cell');if(!c||e.target.closest('input,.sw,.minus,.mv,.wk,.seg,.nbtn'))return;
  const t=setTimeout(()=>c.classList.add('pr'),40);
  const off=()=>{clearTimeout(t);c.classList.remove('pr');removeEventListener('pointerup',off);removeEventListener('pointercancel',off);removeEventListener('pointermove',mv)};
  const y0=e.clientY,mv=ev=>{if(Math.abs(ev.clientY-y0)>6)off()};
@@ -1924,7 +1933,27 @@ $('delCat').onclick=async()=>{
  save();const s=stack();s.pop();while(s.length>1&&!valid(s[s.length-1]))s.pop();show('pop');
 };
 
-for(const [id,d] of [['mxM',-1],['mxP',1]])$(id).onclick=()=>{S.maxW=Math.min(12,Math.max(1,S.maxW+d));save();renderLists();const e=$('mxT');if(!reduced()){e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}};
+/* Für wie viele Wochen höchstens gepackt wird, mit Beispiel aus den eigenen Listen */
+function renderMax(){
+ const w=S.maxW,b=[...$('mxS').querySelectorAll('button')],its=CATS().flatMap(c=>c.items).filter(i=>i.w),x=its.find(i=>/socken/i.test(i.t))||its[0];
+ b.forEach((e,k)=>{const on=+e.dataset.w===w;e.setAttribute('aria-checked',on);e.tabIndex=on?0:-1;if(on)$('mxS').style.setProperty('--k',k)});
+ $('mxT').textContent=w>6?'alle Wochen':w===1?'1 Woche':w+' Wochen';
+ $('mxN').textContent=w>6?'Mengen werden immer für die volle Reisedauer berechnet, egal wie lang du weg bist.':`Bist du länger weg, wäschst du zwischendurch.${x?` Von „${x.t}“ kommen also nie mehr als ${x.w*w} mit.`:''}`;
+}
+function setMax(w){
+ if(w===S.maxW)return;S.maxW=w;save();renderMax();updBadge();navigator.vibrate?.(5);
+ const e=$('mxT');if(!reduced()){e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}
+}
+/* Antippen oder den Schieber ziehen */
+(()=>{
+ const G=$('mxS');let on=false,x0=0,y0=0,drag=false;
+ const at=x=>{const b=[...G.querySelectorAll('button')],r=G.getBoundingClientRect();return b[Math.max(0,Math.min(b.length-1,Math.floor((x-r.left)/r.width*b.length)))]};
+ G.addEventListener('pointerdown',e=>{on=true;drag=false;x0=e.clientX;y0=e.clientY;if(at(x0).getAttribute('aria-checked')==='true')G.classList.add('hold')});
+ G.addEventListener('pointermove',e=>{if(!on)return;if(!drag&&(Math.abs(e.clientX-x0)<6||!G.classList.contains('hold')))return;if(!drag){drag=true;try{G.setPointerCapture(e.pointerId)}catch(_){}}setMax(+at(e.clientX).dataset.w)});
+ for(const k of['pointerup','pointercancel'])G.addEventListener(k,()=>{on=false;G.classList.remove('hold')});
+ G.addEventListener('click',e=>{const b=!drag&&e.target.closest('button');drag=false;if(b)setMax(+b.dataset.w)});
+ G.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d)return;e.preventDefault();const b=[...G.querySelectorAll('button')],n=b[b.findIndex(x=>+x.dataset.w===S.maxW)+d];if(n){setMax(+n.dataset.w);n.focus()}});
+})();
 
 /* Reiseart bearbeiten */
 const PC=()=>prof(top());
@@ -1940,7 +1969,7 @@ $('delProf').onclick=async()=>{
 
 /* ---------- Teilen, Backup, Importieren ---------- */
 /* ---------- Updates ---------- */
-const VERSION=37;
+const VERSION=38;
 /* Fragt beim Öffnen und Zurückkehren nach, ob es eine neuere Version gibt, und lädt sie, wenn man gerade nichts eingibt */
 let checking=false;
 async function checkUpdate(say){
@@ -2119,7 +2148,7 @@ async function importText(text){
   if(!neu&&!ask1&&!bk)return known('Diese Listen und Reisearten hast du genau so schon.');
   const r=await ask(bk?'Backup importieren?':'Listen importieren?',`${/^\d{4}-\d\d-\d\d$/.test(d.date)?`Vom ${fmtDate(d.date)}: `:''}${what}.\n${plan}`,'Importieren',bk?'Meinen Stand komplett ersetzen':'',{normal:1,off:S.trips.length>0});if(!r)return;
   if(bk&&r.opt){
-   S.lib={cats:lib.cats,profiles:lib.profiles,todoHist:lib.hist};if(d.maxW>=1)S.maxW=Math.min(12,parseInt(d.maxW));S.trips=ts;S.cur=okId(d.cur,CID)?d.cur:'';if(okId(d.from,CID))S.me=d.from;
+   S.lib={cats:lib.cats,profiles:lib.profiles,todoHist:lib.hist};if(d.maxW>=1)S.maxW=okMax(d.maxW);S.trips=ts;S.cur=okId(d.cur,CID)?d.cur:'';if(okId(d.from,CID))S.me=d.from;
    return done('trips',null,'Backup geladen',[['Reisen',some(ts.map(t=>t.name))||'Keine im Backup'],['Listen',num(lib.cats.length,'Liste','Listen')],['Reisearten',num(lib.profiles.length,'Reiseart','Reisearten')],['Hinweis','Dein vorheriger Stand wurde komplett ersetzt.']]);
   }
   if(!neu&&!ask1)return known('Alle Reisen, Listen und Reisearten aus dem Backup hast du genau so schon.');
