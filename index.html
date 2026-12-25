@@ -482,8 +482,8 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 .ei li.drag::after,.ei.sorting li:has(+.drag)::after{opacity:0}
 
 /* iOS-Hinweisfenster */
-/* --kt / --kb: was oben und unten verdeckt ist, z. B. von der Tastatur; das Fenster sitzt mittig im freien Teil */
-#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.2);box-sizing:border-box;padding:var(--kt,0px) 0 var(--kb,0px);transition:padding .28s var(--ease)}
+/* --kb: Platz für die Tastatur, das Fenster sitzt mittig im freien Teil darüber */
+#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.2);box-sizing:border-box;padding-bottom:var(--kb,0px)}
 #alert.on{display:grid;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 #alert>div{width:270px;max-height:calc(100% - 16px);overflow-y:auto!important;border-radius:14px;background:light-dark(rgba(242,242,242,.9),rgba(37,37,37,.9));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);text-align:center;overflow:hidden;animation:zoom .3s var(--ease)}
@@ -850,14 +850,20 @@ function ask(title,msg,ok,opt,o={}){
  $('aC').hidden=!o.btns;$('aYes').parentNode.hidden=!!o.btns;
  if(o.btns)$('aC').innerHTML=o.btns.map(([v,t])=>`<button data-v="${v}">${esc(t)}</button>`).join('');
  const I=$('aI');I.hidden=!o.input;$('aYes').classList.toggle('dest',!o.normal);
- if(o.input){I.type=o.type||'text';I.inputMode=o.type==='number'?'numeric':'text';I.value=o.value??'';I.placeholder=o.ph||'';setTimeout(()=>{I.focus();I.select()},60)}
- $('alert').classList.add('on');
+ if(o.input){I.inputMode=o.num?'numeric':'text';I.maxLength=o.num?2:200;I.value=o.value??'';I.placeholder=o.ph||''}
+ // Erst Platz für die Tastatur lassen, dann sofort ins Feld: iOS öffnet sie nur, wenn das noch zum Fingertipp gehört
+ roomForKeys(o.input);$('alert').classList.add('on');
+ if(o.input){I.focus({preventScroll:true});I.select()}
  return new Promise(r=>aRes=r);
 }
+/* Platz unten für die Tastatur. Ihre Höhe merken wir uns, so steht das Fenster von Anfang an richtig und wandert nicht. */
+const touch=matchMedia('(pointer:coarse)').matches;
+function roomForKeys(on){$('alert').style.setProperty('--kb',(on&&touch?S.kb||Math.round(innerHeight*.42):0)+'px')}
 function closeA(v){$('alert').classList.remove('on');aRes&&aRes(v);aRes=null}
 $('aNo').onclick=()=>closeA(null);
 $('aC').onclick=e=>{const b=e.target.closest('[data-v]');if(b)closeA({v:b.dataset.v,opt:$('aOc').checked})};
 $('aYes').onclick=()=>{document.activeElement?.blur();closeA({opt:$('aOc').checked,val:$('aI').value})};
+$('aI').addEventListener('input',e=>{if(e.target.inputMode==='numeric'){const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v}});
 $('aI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('aYes').click()}});
 
 /* ---------- Navigation: Tabs mit eigenem Seitenstapel ---------- */
@@ -1687,7 +1693,7 @@ function ctxMenu(src,items){
  let y=below?r.bottom+12:r.top-12-mh;if(y<20)y=Math.max(20,innerHeight-mh-30);
  const left=Math.min(Math.max(12,r.left+(src.classList.contains('tile')?0:16)),innerWidth-262);
  m.style.top=y+'px';m.style.left=left+'px';m.style.transformOrigin=below?'top left':'bottom left';
- C.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-k]');closeCtx();if(b)setTimeout(items[+b.dataset.k].fn,60)};
+ C.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-k]');closeCtx();if(!b)return;const it=items[+b.dataset.k];it.keys?it.fn():setTimeout(it.fn,60)};
 }
 function closeCtx(){const C=$('ctx');if(!C.classList.contains('on'))return;C.classList.add('out');setTimeout(()=>{C.classList.remove('on','out');C.innerHTML=''},180)}
 let lpFired=false;
@@ -1704,7 +1710,7 @@ longPress($('v-todo'),'li[data-i]>.cell',cell=>{
  const find=()=>$('v-todo').querySelector(`li[data-i="${CSS.escape(x.id)}"]`);
  ctxMenu(cell,[
   {t:x.done?'Als offen markieren':'Erledigt',ic:x.done?'undo':'check',fn:()=>{const l=find();if(l)toggleTodo(l)}},
-  {t:'Umbenennen',ic:'pen',fn:async()=>{const r=await ask('Umbenennen','','Sichern','',{input:1,value:x.t,normal:1});if(!r||!r.val.trim())return;x.t=r.val.trim();remember(x.t);save();renderTodo()}},
+  {t:'Umbenennen',ic:'pen',keys:1,fn:async()=>{const r=await ask('Umbenennen','','Sichern','',{input:1,value:x.t,normal:1});if(!r||!r.val.trim())return;x.t=r.val.trim();remember(x.t);save();renderTodo()}},
   {t:'Löschen',ic:'hide',red:1,fn:()=>{const l=find();if(l)delTodo(l)}}
  ]);
 });
@@ -1719,7 +1725,7 @@ longPress($('v-todo'),'.sugg button',b=>{
 const weeks=n=>n===1?'eine Woche':n+' Wochen';
 /* „pro Woche“ gehört zum Eintrag und gilt damit in jeder Reise */
 async function askWeek(it,once){
- const r=await ask('Menge pro Woche',`Wie viele „${it.t}“ brauchst du für eine Woche? Kürzere und längere Reisen rechnet die App um. ${once?'Gilt nur für diese Reise.':'Gilt für alle Reisen.'} Leer lassen heißt: nicht berechnen.`,'Fertig','',{input:1,type:'number',value:it.w||'',normal:1});if(!r)return false;
+ const r=await ask('Menge pro Woche',`Wie viele „${it.t}“ brauchst du für eine Woche? Kürzere und längere Reisen rechnet die App um. ${once?'Gilt nur für diese Reise.':'Gilt für alle Reisen.'} Leer lassen heißt: nicht berechnen.`,'Fertig','',{input:1,num:1,value:it.w||'',normal:1});if(!r)return false;
  const n=Math.max(0,Math.min(99,parseInt(r.val)||0));if(n)it.w=n;else delete it.w;save();return true;
 }
 function itemMenu(cell){
@@ -1728,11 +1734,11 @@ function itemMenu(cell){
  const find=()=>pageEl(top()).querySelector(`li[data-i="${CSS.escape(id)}"]`);
  ctxMenu(cell,[
   ...[[1,s===2?'Aus dem Koffer nehmen':'Rausgesucht',s===2?'undo':'hand'],[2,'In den Koffer','kof'],[0,'Wieder offen','undo']].filter(([n])=>n!==s).map(([n,tx,ic])=>({t:tx,ic,fn:()=>{const l=find();if(l)moveItem(l,t,c,id,stOf(t,id),n,top())}})),
-  {t:'Menge für diese Reise',ic:'num',fn:async()=>{const a=calcQty(t,it),k=nights(t);
-   const r=await ask('Menge',a?`Berechnet: ${a} für ${stay(t)||'einen Tag'}${k>S.maxW*7?`, höchstens für ${weeks(S.maxW)}`:''}. Leer lassen heißt: wieder automatisch.`:`Wie viele „${it.t}“ nimmst du mit?`,'Fertig','',{input:1,type:'number',value:qtyOf(t,it)||1,normal:1});if(!r)return;
+  {t:'Menge für diese Reise',ic:'num',keys:1,fn:async()=>{const a=calcQty(t,it),k=nights(t);
+   const r=await ask('Menge',a?`Berechnet: ${a} für ${stay(t)||'einen Tag'}${k>S.maxW*7?`, höchstens für ${weeks(S.maxW)}`:''}. Leer lassen heißt: wieder automatisch.`:`Wie viele „${it.t}“ nimmst du mit?`,'Fertig','',{input:1,num:1,value:qtyOf(t,it)||1,normal:1});if(!r)return;
    const n=Math.max(0,Math.min(99,parseInt(r.val)||0));if(n&&n!==a&&(a||n>1))t.qty[id]=n;else delete t.qty[id];save();render()}},
-  {t:'Menge pro Woche',ic:'cal',fn:async()=>{if(await askWeek(it,c.virtual)){delete t.qty[id];save();render()}}},
-  {t:'Umbenennen',ic:'pen',fn:async()=>{const r=await ask('Umbenennen',c.virtual?'Nur in dieser Reise.':'Der neue Name gilt für alle Reisen.','Sichern','',{input:1,value:it.t,normal:1});if(!r||!r.val.trim())return;it.t=r.val.trim();save();render()}},
+  {t:'Menge pro Woche',ic:'cal',keys:1,fn:async()=>{if(await askWeek(it,c.virtual)){delete t.qty[id];save();render()}}},
+  {t:'Umbenennen',ic:'pen',keys:1,fn:async()=>{const r=await ask('Umbenennen',c.virtual?'Nur in dieser Reise.':'Der neue Name gilt für alle Reisen.','Sichern','',{input:1,value:it.t,normal:1});if(!r||!r.val.trim())return;it.t=r.val.trim();save();render()}},
   {t:c.virtual?'Löschen':'Nicht dabei',ic:'hide',red:1,fn:()=>{const l=find();if(l)skipItem(l)}}
  ]);
 }
@@ -2040,10 +2046,16 @@ function showOnb(){
 
 /* iOS schiebt beim Tippen die ganze Seite hoch; wir halten sie oben, die Seiten scrollen selbst */
 function keepTop(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0}}
-function fitAlert(){const v=window.visualViewport;if(!v)return;const a=$('alert').style,t=Math.max(0,v.offsetTop),b=Math.max(0,innerHeight-t-v.height);a.setProperty('--kt',t+'px');a.setProperty('--kb',(b>80?b:0)+'px')}
+/* Ist die Tastatur höher als gedacht, rückt das Fenster einmal nach; nach unten wandert es nie */
+let keyT=0;
+function fitAlert(){clearTimeout(keyT);keyT=setTimeout(()=>{
+ const v=window.visualViewport,h=v?Math.round(innerHeight-v.height):0;if(h<150||!document.activeElement?.matches('input'))return;
+ if(h!==S.kb){S.kb=h;save()}
+ const a=$('alert');if(a.classList.contains('on')&&!$('aI').hidden&&h>parseFloat(a.style.getPropertyValue('--kb')||0)+24)roomForKeys(true);
+},120)}
 for(const k of ['scroll','resize'])window.visualViewport?.addEventListener(k,()=>{keepTop();fitAlert()});
 addEventListener('scroll',keepTop,{passive:true});
-document.addEventListener('focusin',e=>{if(e.target.matches('input')){for(const n of [60,400])setTimeout(()=>{keepTop();fitAlert()},n)}});
+document.addEventListener('focusin',e=>{if(e.target.matches('input')){for(const n of [60,400])setTimeout(keepTop,n)}});
 
 /* ---------- Geführte Tour durch die echte App ---------- */
 const coach={i:-1,steps:null,raf:0};
