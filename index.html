@@ -403,6 +403,7 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 @keyframes liftup{to{background:color-mix(in srgb,#fff 9%,var(--cell));transform:scale(1.03);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.2)}}
 .items .act{visibility:hidden}.items li.swp .act{visibility:visible}
 .items .act{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:center;padding-right:18px;color:#fff;font-size:15px;font-weight:500;background:#ff9500}
+.items li.rt .act{justify-content:flex-start;padding:0 0 0 18px}
 .items .cell{--sx:52px;touch-action:pan-y;transition:background-color .3s,transform .35s var(--ease)}
 .items .cell.drag{transition:none}
 /* Zwei Kreise rechts: Hand = rausgesucht, Koffer = im Koffer */
@@ -618,7 +619,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
  <div class="fold"><div><div class="pal cols" id="lcol"></div><div class="pal icns" id="lic"></div></div></div>
  <div class="sh"><span id="lcount">Einträge</span><span class="wkh">pro Woche</span></div>
  <ul class="items ei" id="litems"></ul>
- <div class="sf">Die Zahl ist die Menge für eine Woche, die App rechnet sie auf deine Reisedauer um. Zum Sortieren den Griff links kurz halten und ziehen, zum Löschen nach links wischen. Die Einträge gelten für alle Reisen. Für eine einzelne Reise wischst du einen Eintrag beim Packen nach links.</div>
+ <div class="sf">Die Zahl ist die Menge für eine Woche, die App rechnet sie auf deine Reisedauer um. Zum Sortieren den Griff links kurz halten und ziehen, zum Löschen nach links wischen. Die Einträge gelten für alle Reisen. Für eine einzelne Reise wischst du einen Eintrag beim Packen nach rechts.</div>
  <div class="sh">In diesen Reisearten</div>
  <ul class="grp" id="lprof"></ul>
  <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="shareCat" style="justify-content:center">Liste teilen</button></div>
@@ -647,7 +648,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 </nav>
 
 <!-- iOS-Hinweisfenster -->
-<div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="aT"><div><h3 id="aT"></h3><p id="aM"></p><input id="aI" class="ain" hidden autocomplete="off" enterkeyhint="done"><label class="opt" id="aO"><span id="aOt"></span><input type="checkbox" class="sw" id="aOc" checked></label><div class="ab"><button id="aNo">Abbrechen</button><button id="aYes" class="dest">OK</button></div><div class="ab col" id="aC" hidden></div></div></div>
+<div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="aT"><div id="aBox"><h3 id="aT"></h3><p id="aM"></p><input id="aI" class="ain" hidden autocomplete="off" enterkeyhint="done"><label class="opt" id="aO"><span id="aOt"></span><input type="checkbox" class="sw" id="aOc" checked></label><div class="ab"><button id="aNo">Abbrechen</button><button id="aYes" class="dest">OK</button></div><div class="ab col" id="aC" hidden></div></div></div>
 <input type="file" id="imp" accept=".json,application/json,.txt,text/plain" hidden>
 <canvas id="fx"></canvas>
 <div id="undo" role="status"><span id="undoTx"></span><button id="undoBtn">Rückgängig</button></div>
@@ -865,14 +866,27 @@ function ask(title,msg,ok,opt,o={}){
  if(o.btns)$('aC').innerHTML=o.btns.map(([v,t])=>`<button data-v="${v}">${esc(t)}</button>`).join('');
  const I=$('aI');I.hidden=!o.input;$('aYes').classList.toggle('dest',!o.normal);
  if(o.input){I.inputMode=o.num?'numeric':'text';I.maxLength=o.num?2:200;I.value=o.value??'';I.placeholder=o.ph||''}
- // Erst Platz für die Tastatur lassen, dann sofort ins Feld: iOS öffnet sie nur, wenn das noch zum Fingertipp gehört
- roomForKeys(o.input);$('alert').classList.add('on');
- if(o.input){I.focus({preventScroll:true});I.select()}
+ // Sofort ins Feld: iOS öffnet die Tastatur nur, wenn das noch zum Fingertipp gehört.
+ // Dabei steht das Fenster schon oben, damit iOS nichts verschiebt, und fährt erst danach sichtbar aus der Mitte hoch.
+ const kb=o.input&&touch?keysH():0;setRoom(kb);$('alert').classList.add('on');keysAt=Date.now();
+ if(o.input){I.focus({preventScroll:true});I.select();slideA(kb/2);fitAlert()}
  return new Promise(r=>aRes=r);
 }
-/* Platz unten für die Tastatur. Ihre Höhe merken wir uns, so steht das Fenster von Anfang an richtig und wandert nicht. */
+/* Platz unten für die Tastatur. Wie hoch sie ist, merken wir uns (Zahlen und Text getrennt), so startet das Fenster zugleich mit ihr. */
 const touch=matchMedia('(pointer:coarse)').matches;
-function roomForKeys(on){$('alert').style.setProperty('--kb',(on&&touch?S.kb||Math.round(innerHeight*.42):0)+'px')}
+let room=0,keysAt=0,keyT=0;
+const isNum=()=>document.activeElement?.inputMode==='numeric';
+const keysH=()=>($('aI').inputMode==='numeric'&&S.kn)||S.kb||Math.round(innerHeight*.42);
+function setRoom(h){room=h;$('alert').style.setProperty('--kb',h+'px')}
+/* Das Fenster steht schon richtig und kommt sichtbar von „from“ Pixel weiter unten (oder oben), im Tempo der iOS-Tastatur */
+function slideA(from){if(from&&!reduced())$('aBox').animate([{translate:`0 ${from}px`},{translate:'0 0'}],{duration:400,easing:'cubic-bezier(.32,.72,.1,1)'})}
+function moveA(h){
+ if(h===room)return;const B=$('aBox'),mid=()=>{const r=B.getBoundingClientRect();return r.top+r.height/2},y=mid();
+ B.getAnimations().forEach(a=>{if(!(a instanceof CSSAnimation))a.cancel()});setRoom(h);slideA(y-mid());
+}
+$('aI').addEventListener('focus',()=>{if(touch&&$('alert').classList.contains('on')&&!room){keysAt=Date.now();moveA(keysH());fitAlert()}});
+// Tastatur zu: zurück in die Mitte. Kurz warten, damit ein Tipp auf einen Knopf noch trifft
+$('aI').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('aI')&&$('alert').classList.contains('on'))moveA(0)},40));
 function closeA(v){$('alert').classList.remove('on');aRes&&aRes(v);aRes=null}
 $('aNo').onclick=()=>closeA(null);
 $('aC').onclick=e=>{const b=e.target.closest('[data-v]');if(b)closeA({v:b.dataset.v,opt:$('aOc').checked})};
@@ -1034,8 +1048,9 @@ function queueMove(li,cls,gone){
  li.classList.remove('pop');void li.offsetWidth;li.classList.add('pop','lift');
  moves.set(li.dataset.i,li);clearTimeout(moveT);
  const go=()=>{
-  if(top()!==where){moves.clear();return}
+  if(top()!==where){moves.clear();offerTick();return}
   if(busy||touching||$('ctx').classList.contains('on')){moveT=setTimeout(go,200);return}
+  offerTick();
   const g=[...moves.values()].filter(l=>l.dataset.gone&&l.isConnected);
   if(!g.length){render(where,true);return}
   g.forEach((l,k)=>{l.classList.remove('lift');l.querySelector('.cell').animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:220,easing:EASE});collapse(l,()=>{if(!k&&top()===where)render(where,true)},520)});
@@ -1044,7 +1059,7 @@ function queueMove(li,cls,gone){
 }
 /* Positionen vor dem Neuzeichnen merken … */
 function snap(el,anim){
- flying=new Set(moves.keys());moves.clear();clearTimeout(moveT);
+ flying=new Set(moves.keys());moves.clear();clearTimeout(moveT);offerTick();
  document.querySelectorAll('.flyw').forEach(w=>w.getAnimations().forEach(a=>a.finish()));
  const before={};
  if(anim&&!reduced())el.querySelectorAll('li[data-i]').forEach(l=>before[l.dataset.i]=l.getBoundingClientRect());
@@ -1068,7 +1083,7 @@ const CASE='<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h16v11a1 1 0 0 1-1 
 const STN=['noch raussuchen','rausgesucht','im Koffer'],STC=['','s1','s2'];
 const setCls=(li,c)=>{li.classList.remove('d','s1','s2');if(c)li.classList.add(c)};
 function itemRow(c,i,q,g){const t=T(),k=stOf(t,i.id),n=qtyOf(t,i);
- return `<li data-i="${i.id}" data-c="${c.id}" class="${STC[k]}${g?' g':''}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><div class="cell" role="button" tabindex="0" aria-label="${esc(i.t)}, ${STN[k]}">${g?grip(i.t):''}<span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${n>1||n&&i.w?`<span class="qty">×${n}</span>`:''}</b></span><button class="kb h" data-k="h" aria-label="Rausgesucht" aria-pressed="${k>0}"><span>${HAND}</span></button><button class="kb k" data-k="k" aria-label="Im Koffer" aria-pressed="${k===2}"><span>${CASE}</span></button></div></li>`}
+ return `<li data-i="${i.id}" data-c="${c.id}" class="${STC[k]}${g?' g':''}${c.virtual?'':' rt'}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><div class="cell" role="button" tabindex="0" aria-label="${esc(i.t)}, ${STN[k]}">${g?grip(i.t):''}<span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${n>1||n&&i.w?`<span class="qty">×${n}</span>`:''}</b></span><button class="kb h" data-k="h" aria-label="Rausgesucht" aria-pressed="${k>0}"><span>${HAND}</span></button><button class="kb k" data-k="k" aria-label="Im Koffer" aria-pressed="${k===2}"><span>${CASE}</span></button></div></li>`}
 function emptyTrips(){return `<div class="emp"><div style="width:130px;margin:0 auto">${suitcase(PLUS_MARK)}</div><b style="margin-top:14px">Noch keine Reise</b>Plane deine erste Reise. Dann siehst du hier, wie viele Tage es noch sind.</div><div class="big" style="margin-top:0"><button class="fbtn" data-act="newTrip">${plusIc}Reise planen</button></div><div class="big" style="margin-top:6px"><button class="fbtn txt" data-act="importFile">Reise oder Backup importieren</button></div>`}
 /* nodate → soon → go (Abreisetag) → trip → back (Rückreisetag) → past. Ohne Rückreise gilt sie nach zwei Wochen als vorbei. */
 function phase(t){const n=dayDiff(t.date);if(n==null)return 'nodate';if(n>0)return 'soon';if(!n)return 'go';
@@ -1227,8 +1242,8 @@ function swipeHint(){
  if(S.swHint||reduced()||top()==='k-'+VID)return;
  const li=$('items').querySelector('li[data-i]');if(!li)return;S.swHint=1;save();
  const cell=li.querySelector('.cell');li.classList.add('swp');
- cell.animate([{transform:'none'},{transform:'translateX(-104px)',offset:.35},{transform:'translateX(-104px)',offset:.7},{transform:'none'}],{duration:2200,easing:'cubic-bezier(.45,0,.2,1)'}).finished.then(()=>li.classList.remove('swp'));
- toast('👈','Tipp','Nach links wischen = brauch ich nicht.');
+ cell.animate([{transform:'none'},{transform:'translateX(104px)',offset:.35},{transform:'translateX(104px)',offset:.7},{transform:'none'}],{duration:2200,easing:'cubic-bezier(.45,0,.2,1)'}).finished.then(()=>li.classList.remove('swp'));
+ toast('👉','Tipp','Nach rechts wischen = brauch ich nicht.');
 }
 function renderCat(id,anim,tog){
  const c=byId(id);if(!c)return;const t=T(),el=$('v-cat');
@@ -1247,7 +1262,7 @@ function renderCat(id,anim,tog){
   gt.map(i=>itemRow(c,i,'',1)).join('')+addLi+(!gt.length&&ou.length?`<li class="note"><b>Alles rausgesucht</b><span>Jetzt nur noch in den Koffer damit.</span></li>`:'')+(ok&&l.length?`<li><div class="cele"><span class="seal">${okIc}</span><b>Alles im Koffer!</b><span>${l.length} ${l.length===1?'Sache ist':'Sachen sind'} eingepackt.</span></div></li>`:'');
  $('catMore').innerHTML=(ou.length?`<div class="sh">Rausgesucht (${ou.length})<button data-act="packOut">Alle in den Koffer</button></div><ul class="items">${ou.map(i=>itemRow(c,i,'',1)).join('')}</ul>`:'')+(l.length&&!gt.length&&(ok||nxt)?(nxt?`<div class="sh">Als Nächstes</div><ul class="grp"><li><button class="cell" data-replace="k-${nxt.id}" style="--c:${nxt.c};--sx:57px"><span class="sq">${ico(nxt.ic)}</span><span class="tx"><b>${esc(nxt.name)}</b><small>${ok?`${openOf(nxt).length} noch nicht im Koffer`:`${getOf(nxt).length} raussuchen`}</small></span>${chev}</button></li></ul>`:allDone()?`<div class="sh">Geschafft</div><ul class="grp"><li><button class="cell" data-push="done" style="--c:var(--green)"><span class="sq">${okIc}</span><span class="tx"><b>Reise ist fertig gepackt</b></span>${chev}</button></li></ul>`:''):'')+(dn.length?`<div class="sh">Im Koffer (${dn.length})<button data-act="hide">${t.hide?'Einblenden':'Ausblenden'}</button></div>${t.hide?'':`<ul class="items">${dn.map(i=>itemRow(c,i,'',1)).join('')}</ul>`}`:'')+
   (sk.length?`<div class="sh">Nicht dabei (${sk.length})</div><ul class="grp skipl">${sk.map(i=>`<li><div class="cell"><span class="tx"><b>${esc(i.t)}</b></span><button class="nbtn" data-b="${i.id}">Wieder rein</button></div></li>`).join('')}</ul>`:'')+
-  (c.virtual?`<div class="sf" style="margin-top:12px">Diese Sachen gibt es nur in „${esc(tname(t))}“. Wische nach links zum Löschen.</div>`:o.length?`<div class="sf" style="margin-top:12px">Einmal tippen: rausgesucht. Nochmal tippen: im Koffer. Nach links wischen, was du nicht brauchst. Zum Sortieren den Griff links kurz halten und ziehen, das gilt nur für diese Reise.</div>`:'')+
+  (c.virtual?`<div class="sf" style="margin-top:12px">Diese Sachen gibt es nur in „${esc(tname(t))}“. Wische nach links zum Löschen.</div>`:o.length?`<div class="sf" style="margin-top:12px">Einmal tippen: rausgesucht. Nochmal tippen: im Koffer. Nach rechts wischen, was du nicht brauchst. Zum Sortieren den Griff links kurz halten und ziehen, das gilt nur für diese Reise.</div>`:'')+
   (ownOrder(t,c)?'<button class="ver" data-act="ordReset">Reihenfolge zurücksetzen</button>':'');
  glide(el,before,anim,tog);
 }
@@ -1519,9 +1534,9 @@ function sortable(pg,drop){
  });
 }
 
-/* Packen: Abhaken und nach links wischen */
+/* Packen: Abhaken und wischen */
 let undoFn=null,undoT=0;
-function offerUndo(text,fn){undoFn=fn;$('undoTx').textContent=text;$('undo').classList.toggle('hi',$('tabbar').classList.contains('off'));$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,4500)}
+function offerUndo(text,fn){undoTick=null;was0.clear();undoFn=fn;$('undoTx').textContent=text;$('undo').classList.toggle('hi',$('tabbar').classList.contains('off'));$('undo').classList.add('on');clearTimeout(undoT);undoT=setTimeout(hideUndo,4500)}
 function hideUndo(){$('undo').classList.remove('on');undoFn=null}
 $('undoBtn').onclick=()=>{const f=undoFn;hideUndo();f&&f()};
 /* Banner (nach oben) und Rückgängig-Leiste (nach unten) folgen dem Finger und lassen sich auch zur Seite wegschieben */
@@ -1563,11 +1578,18 @@ function toggleItem(li,btn){
  const s=stOf(t,id),n=btn==='h'?(s?0:1):btn==='k'||s?(s===2?1:2):1;
  moveItem(li,t,c,id,s,n,where);
 }
+/* „Rückgängig“ für Abgehaktes kommt erst, wenn die Zeile sich wirklich bewegt. Zweimal Tippen zählt so als ein Schritt
+   und führt dorthin zurück, wo sie vor dem ersten Tipp stand (was0). */
+const was0=new Map();let undoTick=null;
+function offerTick(){
+ const u=undoTick,s=u&&was0.get(u.id);was0.clear();undoTick=null;if(!u||s===u.n)return;const {t,id,n}=u;
+ offerUndo(`„${itemName(id)}“ ${n===2?'im Koffer':n===0?'wieder offen':s===2?'aus dem Koffer':'rausgesucht'}`,()=>{if(!S.trips.includes(t))return;setSt(t,id,s);save();render(top(),true)});
+}
 function moveItem(li,t,c,id,s,n,where){
  if(s===n)return;
  const was=openOf(c).length,wasGet=getOf(c).length,wasAll=allDone();
  setSt(t,id,n);save();
- offerUndo(`„${itemName(id)}“ ${n===2?'im Koffer':n===0?'wieder offen':s===2?'aus dem Koffer':'rausgesucht'}`,()=>{if(!S.trips.includes(t))return;setSt(t,id,s);save();render(top(),true)});
+ hideUndo();if(!was0.has(id))was0.set(id,s);undoTick={t,id,n};
  queueMove(li,STC[n],where==='all'&&!SHOWS[allMode()](n)); // passt sie nicht mehr in diese Ansicht, klappt sie zu
  milestones();
  afterMove(c,was,wasGet,wasAll,where);
@@ -1614,8 +1636,9 @@ function skipItem(li){
  // Zeile zusammenklappen, nachfolgende Zeilen gleiten mit, dann ohne Sprung neu zeichnen
  collapse(li,()=>{render();const sk=$('catMore').querySelector('.skipl');if(top().startsWith('k-')&&sk)sk.lastElementChild?.animate([{opacity:0},{opacity:1}],{duration:250})});
 }
+/* Löschen liegt links herum, Zeilen mit .rt („Nicht dabei“) gehen nach rechts auf. dir = 1 oder -1, dx zählt immer in diese Richtung. */
 function swipeable(V,tap,act,extra){
- let li=null,cell=null,sx=0,sy=0,dx=0,mode='',base=0,openLi=null,suppress=false;
+ let dir=-1,li=null,cell=null,sx=0,sy=0,dx=0,mode='',base=0,openLi=null,suppress=false;
  const closeOpen=()=>{if(openLi){const l=openLi;l.querySelector('.cell').style.transform='';setTimeout(()=>l.classList.remove('swp'),360);openLi=null}};
  V.addEventListener('pointerdown',e=>{
   suppress=false;
@@ -1623,21 +1646,22 @@ function swipeable(V,tap,act,extra){
   const l=e.target.closest(ROW);
   if(openLi&&l!==openLi){closeOpen();suppress=true;li=null;return}
   if(!l||e.target.closest('.act,[data-drag]')){li=null;return}
-  li=l;cell=l.querySelector('.cell');sx=e.clientX;sy=e.clientY;dx=0;mode='';base=openLi===l?-110:0;
+  dir=l.classList.contains('rt')?1:-1;if(dir>0&&e.clientX<=28){li=null;return} // Rand gehört dem Zurückwischen
+  li=l;cell=l.querySelector('.cell');sx=e.clientX;sy=e.clientY;dx=0;mode='';base=openLi===l?110:0;
  });
  V.addEventListener('pointermove',e=>{
   if(!li||mode==='v'||lpFired||sorting)return; // bei offenem Menü nicht mitwischen
   const mx=e.clientX-sx,my=e.clientY-sy;
   if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;if(Math.abs(my)>Math.abs(mx)){mode='v';return}mode='h';li.classList.add('swp');cell.classList.add('drag');cell.classList.remove('pr')}
-  dx=Math.min(0,base+mx);const W=li.offsetWidth;
-  cell.style.transform=`translateX(${dx<-W*.6?-W*.6+(dx+W*.6)*.3:dx}px)`;
+  dx=Math.max(0,base+mx*dir);const W=li.offsetWidth;
+  cell.style.transform=`translateX(${dir*(dx>W*.6?W*.6+(dx-W*.6)*.3:dx)}px)`;
  },{passive:true});
  V.addEventListener('pointerup',()=>{
   if(!li)return;
   if(mode==='h'){
    cell.classList.remove('drag');const W=li.offsetWidth;
-   if(dx<-W*.5){cell.style.transform=`translateX(${-W}px)`;const l=li;openLi=null;setTimeout(()=>act(l),180)}
-   else if(dx<-50){cell.style.transform='translateX(-110px)';openLi=li}
+   if(dx>W*.5){cell.style.transform=`translateX(${dir*W}px)`;const l=li;openLi=null;setTimeout(()=>act(l),180)}
+   else if(dx>50){cell.style.transform=`translateX(${dir*110}px)`;openLi=li}
    else{cell.style.transform='';const l=li;setTimeout(()=>l.classList.remove('swp'),360);if(openLi===li)openLi=null}
    suppress=true;
   }
@@ -1895,7 +1919,7 @@ $('delProf').onclick=async()=>{
 
 /* ---------- Teilen, Backup, Importieren ---------- */
 /* ---------- Updates ---------- */
-const VERSION=35;
+const VERSION=36;
 /* Fragt beim Öffnen und Zurückkehren nach, ob es eine neuere Version gibt, und lädt sie, wenn man gerade nichts eingibt */
 let checking=false;
 async function checkUpdate(say){
@@ -2113,13 +2137,15 @@ function showOnb(){
 
 /* iOS schiebt beim Tippen die ganze Seite hoch; wir halten sie oben, die Seiten scrollen selbst */
 function keepTop(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0}}
-/* Ist die Tastatur höher als gedacht, rückt das Fenster einmal nach; nach unten wandert es nie */
-let keyT=0;
-function fitAlert(){clearTimeout(keyT);keyT=setTimeout(()=>{
- const v=window.visualViewport,h=v?Math.round(innerHeight-v.height):0;if(h<150||!document.activeElement?.matches('input'))return;
- if(h!==S.kb){S.kb=h;save()}
- const a=$('alert');if(a.classList.contains('on')&&!$('aI').hidden&&h>parseFloat(a.style.getPropertyValue('--kb')||0)+24)roomForKeys(true);
-},120)}
+/* Wirkliche Höhe der Tastatur: merken und das Fenster daran ausrichten, auch wenn sie zugeht, ohne dass das Feld es meldet */
+function fitNow(){
+ const v=window.visualViewport;if(!v||!document.activeElement?.matches('input'))return;
+ const h=Math.round(innerHeight-v.height),up=h>=150,k=isNum()?'kn':'kb';if(up&&h!==S[k]){S[k]=h;save()}
+ if(!touch||document.activeElement!==$('aI')||!$('alert').classList.contains('on'))return;
+ if(up){if(Math.abs(h-room)>24)moveA(h)}
+ else if(Date.now()-keysAt>800)moveA(0);else fitAlert(300); // geht vielleicht gerade erst auf
+}
+function fitAlert(ms=120){clearTimeout(keyT);keyT=setTimeout(fitNow,ms)}
 for(const k of ['scroll','resize'])window.visualViewport?.addEventListener(k,()=>{keepTop();fitAlert()});
 addEventListener('scroll',keepTop,{passive:true});
 document.addEventListener('focusin',e=>{if(e.target.matches('input')){for(const n of [60,400])setTimeout(keepTop,n)}});
@@ -2127,13 +2153,13 @@ document.addEventListener('focusin',e=>{if(e.target.matches('input')){for(const 
 /* ---------- Geführte Tour durch die echte App ---------- */
 const coach={i:-1,steps:null,raf:0};
 const qn=sel=>$('newForm')?.querySelector(sel);
-const GI={num:MI.num,hand:MI.hand,kof:MI.kof,swipe:'<path d="M20 12H5M10 7l-5 5 5 5"/>',hold:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9"/>'};
+const GI={num:MI.num,hand:MI.hand,kof:MI.kof,swipe:'<path d="M4 12h15M14 7l5 5-5 5"/>',hold:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9"/>'};
 const gl=rows=>`<span class="gl">${rows.map(([ic,b,t])=>`<span><svg class="ic" viewBox="0 0 24 24">${GI[ic]}</svg><span><b>${b}</b> ${t}</span></span>`).join('')}</span>`;
 function coachSteps(){return [
  {free:1,title:'Leg deine Reise an',text:'Name, Reisedauer und Reiseart. Darunter siehst du, welche Listen mitkommen. Passt alles, tippe oben auf „Hinzufügen“.',on:{added:()=>1100},enter:()=>setTimeout(()=>qn('[data-f=name]')?.focus(),450)},
  {title:'Dein Überblick',text:'Erst raussuchen, dann einpacken: Hier siehst du für die ganze Reise, was wo steht.',target:()=>$('homeBody').querySelector('.tiles.ovw'),r:16,btn:'Weiter'},
  {title:'Deine Packlisten',text:'Darunter liegen die einzelnen Listen. Tippe auf eine.',target:()=>$('homeBody').querySelector('.tile:not(.allt):not(.addt)'),r:14,on:{view:v=>v.startsWith('k-')&&300}},
- {free:1,title:'Probier’s aus',text:()=>gl([['hand','Einmal tippen:','rausgesucht'],['kof','Nochmal tippen:','im Koffer. Oder direkt auf den Koffer.'],['swipe','Nach links wischen:','brauch ich nicht'],['hold','Gedrückt halten:','Menge, Umbenennen und mehr'],...(nights(T())?[['num','Zahlen wie ×3:','Menge für deine Reisedauer']]:[])])+'<span style="display:block;margin-top:6px">Wenn du fertig bist, geh oben links zurück.</span>',on:{view:v=>v==='home'&&400}},
+ {free:1,title:'Probier’s aus',text:()=>gl([['hand','Einmal tippen:','rausgesucht'],['kof','Nochmal tippen:','im Koffer. Oder direkt auf den Koffer.'],['swipe','Nach rechts wischen:','brauch ich nicht'],['hold','Gedrückt halten:','Menge, Umbenennen und mehr'],...(nights(T())?[['num','Zahlen wie ×3:','Menge für deine Reisedauer']]:[])])+'<span style="display:block;margin-top:6px">Wenn du fertig bist, geh oben links zurück.</span>',on:{view:v=>v==='home'&&400}},
  {title:'Vor der Abfahrt',text:'Deine Checkliste für Herd, Fenster und Müll. Sie zählt nicht zum Packen.',target:()=>$('homeBody').querySelector('.todoc'),btn:'Weiter',enter:()=>{const t=$('homeBody').querySelector('.todoc');t&&t.scrollIntoView({block:'center',behavior:reduced()?'auto':'smooth'})}},
  {title:'Alles anpassbar',text:'In den „Einstellungen“ bearbeitest du Packlisten, Reisearten und wie viel du pro Woche brauchst. Dort findest du auch Backup und Import. Die Reise selbst änderst und teilst du in „Packen“ oben rechts mit „Bearbeiten“.',target:()=>document.querySelector('#tabbar [data-tab=lists]'),r:14,pad:2,btn:'Los geht’s',end:1}
 ]}
