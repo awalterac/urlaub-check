@@ -407,9 +407,10 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 .items .cell.drag{transition:none}
 /* Zwei Kreise rechts: Hand = rausgesucht, Koffer = im Koffer */
 /* Menge pro Woche im Listen-Editor, Plus/Minus in den Einstellungen */
+.items li.g .wk{margin-right:-4px}
 .wk{min-width:36px;height:30px;padding:0 8px;margin-left:8px;border-radius:8px;flex:none;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .wk.no{background:var(--fill);color:var(--ter)}
-.sh .wkh{text-transform:none;margin-right:28px}
+.sh .wkh{text-transform:none;margin-right:-8px}
 .ver{display:block;margin:22px auto 0;padding:8px 16px;font-size:13px;color:var(--sec)}
 .stp{display:flex;flex:none;border-radius:9px;background:var(--fill);overflow:hidden}
 .stp button{width:47px;height:32px;font-size:22px;line-height:30px;color:var(--label)}
@@ -471,16 +472,23 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 .icns button{background:var(--fill);color:var(--sec)}
 .icns button[aria-pressed=true]{background:var(--c);color:#fff}
 .icns .ic{width:20px;height:20px}
-.ei .cell{--sx:52px}
 .minus{width:22px;height:22px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
 .minus i{width:10px;height:2px;border-radius:2px;background:#fff}
-.mv{color:var(--ter);width:40px;height:44px;margin-right:-8px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab}
-.mv .ic{width:22px;height:22px}
-.ei li{position:relative}
-.ei.sorting li{transition:transform .25s var(--ease)}
-.ei li.drag{z-index:5;transition:none}
-.ei li.drag .cell{background:color-mix(in srgb,#fff 9%,var(--cell));box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:10px}
-.ei li.drag::after,.ei.sorting li:has(+.drag)::after{opacity:0}
+.mv{color:var(--ter);width:36px;align-self:stretch;min-height:44px;display:grid;place-items:center;flex:none;touch-action:pan-y;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mv .ic{width:20px;height:20px;transition:transform .2s var(--ease),color .2s}
+.mv.hold .ic{color:var(--c);transform:scale(1.2)}
+.items li.g>.cell{padding-left:5px;gap:0}
+.items li.g:not(:last-child)::after{left:45px}
+.items li.g .tx,.items li.g input{padding-left:4px}
+.items.sorting>li{transition:transform .25s var(--ease)}
+.items:has(>.drag),.items>li.drag{overflow:visible}
+.items>li.drag{z-index:6;transition:none}
+.items>li.drag>.cell{background:color-mix(in srgb,#fff 9%,var(--cell));box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:10px;transform:scale(1.02);transition:transform .2s var(--ease),box-shadow .2s}
+.items>li.dropd>.cell{transform:none;box-shadow:none}
+.items>li.drag::after,.items.sorting>li:has(+.drag)::after{opacity:0}
+#v-ledit .act{background:var(--red)}
+.ei .minus{width:0;margin:0;opacity:0;visibility:hidden;transform:scale(.3);transition:width .3s var(--ease),margin .3s var(--ease),opacity .25s,transform .3s var(--ease),visibility .3s}
+.edit .ei .minus{width:22px;margin:0 8px 0 2px;opacity:1;visibility:visible;transform:none}
 
 /* iOS-Hinweisfenster */
 /* --kb: Platz für die Tastatur, das Fenster sitzt mittig im freien Teil darüber */
@@ -605,12 +613,12 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 
 <!-- Liste bearbeiten -->
 <section class="page" id="v-ledit">
- <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"><button class="nbtn b" data-back>Fertig</button></span></div></header>
+ <header class="nb"><div class="nbi"><button class="bk" data-back><svg viewBox="0 0 13 21"><path d="M11 2L2.5 10.5 11 19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><span class="nt"></span><span class="nr"><button class="nbtn" id="ledEd">Bearbeiten</button></span></div></header>
  <div class="fh"><button class="look" id="lci" data-look aria-label="Symbol und Farbe ändern" aria-expanded="false"></button><input id="lname" aria-label="Name der Liste" autocomplete="off" enterkeyhint="done" style="color:var(--c)"></div>
  <div class="fold"><div><div class="pal cols" id="lcol"></div><div class="pal icns" id="lic"></div></div></div>
  <div class="sh"><span id="lcount">Einträge</span><span class="wkh">pro Woche</span></div>
- <ul class="grp ei" id="litems"></ul>
- <div class="sf">Die Zahl ist die Menge für eine Woche, die App rechnet sie auf deine Reisedauer um. Zum Sortieren am Griff rechts ziehen. Die Einträge gelten für alle Reisen. Für eine einzelne Reise wischst du einen Eintrag beim Packen nach links.</div>
+ <ul class="items ei" id="litems"></ul>
+ <div class="sf">Die Zahl ist die Menge für eine Woche, die App rechnet sie auf deine Reisedauer um. Zum Sortieren den Griff links kurz halten und ziehen, zum Löschen nach links wischen. Die Einträge gelten für alle Reisen. Für eine einzelne Reise wischst du einen Eintrag beim Packen nach links.</div>
  <div class="sh">In diesen Reisearten</div>
  <ul class="grp" id="lprof"></ul>
  <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="shareCat" style="justify-content:center">Liste teilen</button></div>
@@ -707,7 +715,7 @@ const defLib=()=>({
  cats:DATA.map(([n,c,ic,s])=>({id:slug(n),name:n,c,ic,items:s.split('|').map(t=>withW({id:slug(n)+'/'+slug(t),t}))})),
  profiles:DEF_PROFILES.map(([n,cats])=>({id:'p-'+slug(n),name:n,cats}))
 });
-const newTripObj=(o={})=>Object.assign({id:uid('t'),name:'',date:'',ret:'',emoji:'🧳',color:'#007aff',sel:[...BASE],out:{},done:{},skip:{},qty:{},ms:{},extra:[],todo:[],hide:false,created:Date.now()},o);
+const newTripObj=(o={})=>Object.assign({id:uid('t'),name:'',date:'',ret:'',emoji:'🧳',color:'#007aff',sel:[...BASE],out:{},done:{},skip:{},qty:{},ms:{},extra:[],todo:[],ord:[],hide:false,created:Date.now()},o);
 const EMOJIS=['🧳','✈️','🏖️','🏝️','⛷️','🏔️','🏕️','🥾','🚲','⛵','🏙️','🚗','🚆','🎒','🗺️','🌴','❄️','🏰','🏡','🍕','🎡','🎢','🏟️','🎄','🎉'];
 const PEM={'p-staedtetrip':'🏙️','p-skiurlaub':'⛷️','p-wandertour':'🥾','p-camping':'🏕️','p-ferienwohnung':'🏡','p-segeltoern':'⛵','p-radtour':'🚲'};
 const PCOL={'p-staedtetrip':'#5856d6','p-skiurlaub':'#32ade6','p-wandertour':'#34c759','p-camping':'#a2845e','p-ferienwohnung':'#ff2d55','p-segeltoern':'#30b0c7','p-radtour':'#ff9500'};
@@ -720,6 +728,7 @@ const chev='<svg class="chev" viewBox="0 0 8 14"><path d="M1.5 1.5L6.5 7l-5 5.5"
 const check='<svg class="ic ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const plusIc='<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const plus=`<span class="plus">${plusIc}</span>`;
+const grip=t=>`<button class="mv" data-drag aria-label="${esc(t)} verschieben">${gripIc}</button>`;
 const gripIc='<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h16M4 12h16M4 16h16"/></svg>';
 const okIc='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 /* Koffer: mark = Zeichen im weißen Kreis */
@@ -744,7 +753,7 @@ function load(){
  if(!s.w1){s.lib.cats.forEach(c=>c.items.forEach(i=>{if(i.w==null)withW(i)}));s.w1=s.w2=1} // einmalig Startwerte für Mengen eintragen
  if(!s.w2){for(const [re,old] of [[/kleines handtuch/i,2],[/funktionsunterwäsche/i,4]])s.lib.cats.forEach(c=>c.items.forEach(i=>{if(re.test(i.t)&&i.w===old)withW(i)}));s.w2=1} // korrigierte Startwerte, selbst Geändertes bleibt
  if(!s.c1){s.trips=s.trips.filter(t=>t.name.trim()||Object.keys(t.done||{}).length);s.c1=1} // automatisch angelegte leere Reisen entfernen
- s.trips.forEach(t=>{t.emoji??='🧳';t.color??='#007aff';t.ret??='';delete t.time;t.ms??={};t.out??={};t.qty??={};t.extra??=[];t.todo??=[];if(!t.name.trim())t.name='Meine Reise'});
+ s.trips.forEach(t=>{t.emoji??='🧳';t.color??='#007aff';t.ret??='';delete t.time;t.ms??={};t.out??={};t.qty??={};t.extra??=[];t.todo??=[];t.ord??=[];if(!t.name.trim())t.name='Meine Reise'});
  if(!s.lib.todoHist){const seen=new Set();s.lib.todoHist=[];s.trips.forEach(t=>(t.todo||[]).forEach(x=>{const k=x.t.trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);s.lib.todoHist.push(x.t.trim())}}))}
  if(!s.trips.some(t=>t.id===s.cur))s.cur=s.trips[0]?.id||'';
  if(!s.stacks)s.stacks={trips:['trips'],home:['home'],lists:['lists']};
@@ -763,7 +772,10 @@ const byId=id=>id===VID?(T()?vcat(T()):null):libCat(id);
 const prof=id=>S.lib.profiles.find(p=>p.id===id);
 const selOf=t=>[...(t.extra&&t.extra.length?[vcat(t)]:[]),...CATS().filter(c=>t.sel.includes(c.id))];
 const sel=()=>selOf(TT());
-const liveT=(t,c)=>c.items.filter(i=>!t.skip[i.id]);
+/* Eigene Reihenfolge einer Reise (t.ord = IDs). Was dort fehlt, z. B. neue Einträge, kommt ans Ende. */
+function ordered(t,c){if(!t.ord?.length||c.virtual)return c.items;const m=new Map(t.ord.map((id,k)=>[id,k])),p=i=>m.get(i.id)??1e6;return c.items.some(i=>m.has(i.id))?[...c.items].sort((a,b)=>p(a)-p(b)):c.items}
+const ownOrder=(t,c)=>!c.virtual&&ordered(t,c).some((i,k)=>i!==c.items[k]);
+const liveT=(t,c)=>ordered(t,c).filter(i=>!t.skip[i.id]);
 const live=c=>liveT(TT(),c);
 /* Jede Sache hat eine Stufe: 0 noch raussuchen, 1 rausgesucht, 2 im Koffer */
 const stOf=(t,id)=>t.done[id]?2:t.out[id]?1:0;
@@ -922,7 +934,7 @@ function show(dir='none'){
  cleanStacks();
  const v=top(),el=pageEl(v);
  render(v);
- if(dir==='push'||dir==='up'){el.scrollTop=0;lookFold(el,false)}
+ if(dir==='push'||dir==='up'){el.scrollTop=0;lookFold(el,false);if(v.startsWith('l-'))editMode(false)}
  navUI(v,el);
  if(dir!=='none'||!shown)intro(v,el,dir);
  if(dir!=='none')hideUndo();
@@ -981,7 +993,7 @@ document.querySelectorAll('.page').forEach(p=>p.addEventListener('scroll',()=>on
   sx=x;sy=e.touches[0].clientY;dx=0;on=false;t0=performance.now();cur=c;under=u;W=A.clientWidth;
  },{passive:true});
  A.addEventListener('touchmove',e=>{
-  if(!cur)return;const t=e.touches[0];dx=Math.max(0,t.clientX-sx);
+  if(sorting)cur=null;if(!cur)return;const t=e.touches[0];dx=Math.max(0,t.clientX-sx);
   if(!on){if(Math.abs(t.clientY-sy)>dx){cur=null;return}if(dx<8)return;on=true;leave();
    const pv=stack()[stack().length-2];render(pv);under.classList.add('on');navUI(pv,under);under.style.zIndex=1;cur.style.zIndex=10;sh.style.display='block'}
   cur.style.transform=`translateX(${dx}px)`;
@@ -1055,8 +1067,8 @@ const HAND='<svg class="ic" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0M
 const CASE='<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M8 8v12M16 8v12"/></svg>';
 const STN=['noch raussuchen','rausgesucht','im Koffer'],STC=['','s1','s2'];
 const setCls=(li,c)=>{li.classList.remove('d','s1','s2');if(c)li.classList.add(c)};
-function itemRow(c,i,q){const t=T(),k=stOf(t,i.id),n=qtyOf(t,i);
- return `<li data-i="${i.id}" data-c="${c.id}" class="${STC[k]}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><div class="cell" role="button" tabindex="0" aria-label="${esc(i.t)}, ${STN[k]}"><span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${n>1||n&&i.w?`<span class="qty">×${n}</span>`:''}</b></span><button class="kb h" data-k="h" aria-label="Rausgesucht" aria-pressed="${k>0}"><span>${HAND}</span></button><button class="kb k" data-k="k" aria-label="Im Koffer" aria-pressed="${k===2}"><span>${CASE}</span></button></div></li>`}
+function itemRow(c,i,q,g){const t=T(),k=stOf(t,i.id),n=qtyOf(t,i);
+ return `<li data-i="${i.id}" data-c="${c.id}" class="${STC[k]}${g?' g':''}"><div class="act">${c.virtual?'Löschen':'Nicht dabei'}</div><div class="cell" role="button" tabindex="0" aria-label="${esc(i.t)}, ${STN[k]}">${g?grip(i.t):''}<span class="tx"><b><span class="st">${q?hlite(i.t,q):esc(i.t)}</span>${n>1||n&&i.w?`<span class="qty">×${n}</span>`:''}</b></span><button class="kb h" data-k="h" aria-label="Rausgesucht" aria-pressed="${k>0}"><span>${HAND}</span></button><button class="kb k" data-k="k" aria-label="Im Koffer" aria-pressed="${k===2}"><span>${CASE}</span></button></div></li>`}
 function emptyTrips(){return `<div class="emp"><div style="width:130px;margin:0 auto">${suitcase(PLUS_MARK)}</div><b style="margin-top:14px">Noch keine Reise</b>Plane deine erste Reise. Dann siehst du hier, wie viele Tage es noch sind.</div><div class="big" style="margin-top:0"><button class="fbtn" data-act="newTrip">${plusIc}Reise planen</button></div><div class="big" style="margin-top:6px"><button class="fbtn txt" data-act="importFile">Reise oder Backup importieren</button></div>`}
 /* nodate → soon → go (Abreisetag) → trip → back (Rückreisetag) → past. Ohne Rückreise gilt sie nach zwei Wochen als vorbei. */
 function phase(t){const n=dayDiff(t.date);if(n==null)return 'nodate';if(n>0)return 'soon';if(!n)return 'go';
@@ -1232,10 +1244,11 @@ function renderCat(id,anim,tog){
  const nxt=nextOpen(c.id,ok?openOf:getOf);
  const addLi=c.virtual?`<li class="addli"><form class="cell" id="vAddF">${plus}<input id="vAdd" placeholder="Neue Sache für diese Reise" autocomplete="off" enterkeyhint="done"></form></li>`:'';
  $('items').innerHTML=!l.length&&!c.virtual?`<li><div class="emp" style="padding:30px 20px;background:var(--cell)">Diese Liste ist leer.<br>Über „Bearbeiten“ fügst du Einträge hinzu.</div></li>`:
-  gt.map(i=>itemRow(c,i)).join('')+addLi+(!gt.length&&ou.length?`<li class="note"><b>Alles rausgesucht</b><span>Jetzt nur noch in den Koffer damit.</span></li>`:'')+(ok&&l.length?`<li><div class="cele"><span class="seal">${okIc}</span><b>Alles im Koffer!</b><span>${l.length} ${l.length===1?'Sache ist':'Sachen sind'} eingepackt.</span></div></li>`:'');
- $('catMore').innerHTML=(ou.length?`<div class="sh">Rausgesucht (${ou.length})<button data-act="packOut">Alle in den Koffer</button></div><ul class="items">${ou.map(i=>itemRow(c,i)).join('')}</ul>`:'')+(l.length&&!gt.length&&(ok||nxt)?(nxt?`<div class="sh">Als Nächstes</div><ul class="grp"><li><button class="cell" data-replace="k-${nxt.id}" style="--c:${nxt.c};--sx:57px"><span class="sq">${ico(nxt.ic)}</span><span class="tx"><b>${esc(nxt.name)}</b><small>${ok?`${openOf(nxt).length} noch nicht im Koffer`:`${getOf(nxt).length} raussuchen`}</small></span>${chev}</button></li></ul>`:allDone()?`<div class="sh">Geschafft</div><ul class="grp"><li><button class="cell" data-push="done" style="--c:var(--green)"><span class="sq">${okIc}</span><span class="tx"><b>Reise ist fertig gepackt</b></span>${chev}</button></li></ul>`:''):'')+(dn.length?`<div class="sh">Im Koffer (${dn.length})<button data-act="hide">${t.hide?'Einblenden':'Ausblenden'}</button></div>${t.hide?'':`<ul class="items">${dn.map(i=>itemRow(c,i)).join('')}</ul>`}`:'')+
+  gt.map(i=>itemRow(c,i,'',1)).join('')+addLi+(!gt.length&&ou.length?`<li class="note"><b>Alles rausgesucht</b><span>Jetzt nur noch in den Koffer damit.</span></li>`:'')+(ok&&l.length?`<li><div class="cele"><span class="seal">${okIc}</span><b>Alles im Koffer!</b><span>${l.length} ${l.length===1?'Sache ist':'Sachen sind'} eingepackt.</span></div></li>`:'');
+ $('catMore').innerHTML=(ou.length?`<div class="sh">Rausgesucht (${ou.length})<button data-act="packOut">Alle in den Koffer</button></div><ul class="items">${ou.map(i=>itemRow(c,i,'',1)).join('')}</ul>`:'')+(l.length&&!gt.length&&(ok||nxt)?(nxt?`<div class="sh">Als Nächstes</div><ul class="grp"><li><button class="cell" data-replace="k-${nxt.id}" style="--c:${nxt.c};--sx:57px"><span class="sq">${ico(nxt.ic)}</span><span class="tx"><b>${esc(nxt.name)}</b><small>${ok?`${openOf(nxt).length} noch nicht im Koffer`:`${getOf(nxt).length} raussuchen`}</small></span>${chev}</button></li></ul>`:allDone()?`<div class="sh">Geschafft</div><ul class="grp"><li><button class="cell" data-push="done" style="--c:var(--green)"><span class="sq">${okIc}</span><span class="tx"><b>Reise ist fertig gepackt</b></span>${chev}</button></li></ul>`:''):'')+(dn.length?`<div class="sh">Im Koffer (${dn.length})<button data-act="hide">${t.hide?'Einblenden':'Ausblenden'}</button></div>${t.hide?'':`<ul class="items">${dn.map(i=>itemRow(c,i,'',1)).join('')}</ul>`}`:'')+
   (sk.length?`<div class="sh">Nicht dabei (${sk.length})</div><ul class="grp skipl">${sk.map(i=>`<li><div class="cell"><span class="tx"><b>${esc(i.t)}</b></span><button class="nbtn" data-b="${i.id}">Wieder rein</button></div></li>`).join('')}</ul>`:'')+
-  (c.virtual?`<div class="sf" style="margin-top:12px">Diese Sachen gibt es nur in „${esc(tname(t))}“. Wische nach links zum Löschen.</div>`:o.length?`<div class="sf" style="margin-top:12px">Einmal tippen: rausgesucht. Nochmal tippen: im Koffer. Ein gefüllter Kreis geht mit einem Tipp darauf wieder zurück. Nach links wischen, was du nicht brauchst.</div>`:'');
+  (c.virtual?`<div class="sf" style="margin-top:12px">Diese Sachen gibt es nur in „${esc(tname(t))}“. Wische nach links zum Löschen.</div>`:o.length?`<div class="sf" style="margin-top:12px">Einmal tippen: rausgesucht. Nochmal tippen: im Koffer. Nach links wischen, was du nicht brauchst. Zum Sortieren den Griff links kurz halten und ziehen, das gilt nur für diese Reise.</div>`:'')+
+  (ownOrder(t,c)?'<button class="ver" data-act="ordReset">Reihenfolge zurücksetzen</button>':'');
  glide(el,before,anim,tog);
 }
 /* Abgehakter Eintrag fliegt sichtbar an seinen neuen Platz (sonst würde ihn die gerundete Liste abschneiden) */
@@ -1319,8 +1332,8 @@ function renderLEdit(id){
  $('lcol').innerHTML=COLORS.map(k=>`<button style="--s:${k}" data-col="${k}" aria-pressed="${k===c.c}" aria-label="Farbe"></button>`).join('');
  $('lic').innerHTML=Object.keys(ICONS).map(k=>`<button data-ic="${k}" aria-pressed="${k===c.ic}" aria-label="Symbol ${k}">${ico(k)}</button>`).join('');
  $('lcount').textContent=`Einträge (${c.items.length})`;
- $('litems').innerHTML=c.items.map(i=>`<li data-e="${esc(i.id)}"><div class="cell"><button class="minus" data-del aria-label="${esc(i.t)} löschen"><i></i></button><input value="${esc(i.t)}" aria-label="Eintrag" enterkeyhint="done"><button class="wk${i.w?'':' no'}" data-wk aria-label="Menge pro Woche">${i.w||'–'}</button><button class="mv" data-drag aria-label="${esc(i.t)} verschieben">${gripIc}</button></div></li>`).join('')+
-  `<li><form class="cell" id="newItemF">${plus}<input id="newItem" placeholder="Neuer Eintrag" autocomplete="off" enterkeyhint="done"></form></li>`;
+ $('litems').innerHTML=c.items.map(i=>`<li data-e="${esc(i.id)}" class="g"><div class="act">Löschen</div><div class="cell">${grip(i.t)}<button class="minus" data-del aria-label="${esc(i.t)} löschen"><i></i></button><input value="${esc(i.t)}" aria-label="Eintrag" enterkeyhint="done"><button class="wk${i.w?'':' no'}" data-wk aria-label="Menge pro Woche">${i.w||'–'}</button></div></li>`).join('')+
+  `<li class="addli"><form class="cell" id="newItemF">${plus}<input id="newItem" placeholder="Neuer Eintrag" autocomplete="off" enterkeyhint="done"></form></li>`;
  $('lprof').innerHTML=S.lib.profiles.map(p=>`<li><button class="cell" data-lp="${p.id}"><span class="tx"><b>${esc(p.name)}</b></span>${p.cats.includes(c.id)?check:''}</button></li>`).join('')||'<li><div class="cell"><span class="tx"><small>Noch keine Reisearten</small></span></div></li>';
 }
 
@@ -1354,7 +1367,7 @@ function newTrip(from){if(busy)return;const f=S.trips.find(t=>t.id===from);draft
 function addTrip(){
  if(!draft||!draft.name.trim()||busy)return;
  const f=S.trips.find(x=>x.id===draft.from);
- const t=newTripObj({name:draft.name.trim(),date:draft.date,ret:draft.ret,emoji:draft.emoji,color:draft.color,sel:order(draft.sel),prof:draft.prof,skip:f?{...f.skip}:{},qty:{},extra:[],todo:f?(f.todo||[]).map(x=>({id:uid('d'),t:x.t,done:false})):[]});
+ const t=newTripObj({name:draft.name.trim(),date:draft.date,ret:draft.ret,emoji:draft.emoji,color:draft.color,sel:order(draft.sel),prof:draft.prof,skip:f?{...f.skip}:{},ord:f?[...f.ord]:[],qty:{},extra:[],todo:f?(f.todo||[]).map(x=>({id:uid('d'),t:x.t,done:false})):[]});
  if(f){const q=keepQty(f);f.extra.forEach(i=>{const n={...i,id:VID+'/'+uid('e')};t.extra.push(n);if(q[i.id])q[n.id]=q[i.id];delete q[i.id]});t.qty=q}
  S.trips.push(t);S.cur=t.id;draft=null;document.activeElement?.blur();
  stack().pop();S.tab='home';S.stacks.home=['home'];
@@ -1369,6 +1382,7 @@ const ACT={
  showOnb:()=>showOnb(),update:()=>checkUpdate(true),
  cancelNew:()=>{coachEnd();draft=null;document.activeElement?.blur();pop()},
  editCat:()=>push('l-'+top().slice(2)),
+ ordReset:()=>{const t=T(),c=byId(top().slice(2));if(!t||!c)return;const old=t.ord,x=new Set(c.items.map(i=>i.id));t.ord=old.filter(id=>!x.has(id));save();render(top(),true);offerUndo('Reihenfolge zurückgesetzt',()=>{t.ord=old;save();render(top(),true)})},
  closeDone:()=>pop(),packOut,shareTrip,shareCat,shareLib,saveAll,importFile:()=>{leave();$('imp').value='';$('imp').click()},
  hide:()=>{T().hide=!T().hide;save();renderCat(top().slice(2))},
  reset:async()=>{const r=await ask('Haken zurücksetzen?','Alle Haken dieser Reise werden entfernt.','Zurücksetzen','Entfernte Einträge zurückholen');if(!r)return;T().done={};T().out={};if(r.opt)T().skip={};save();renderHome()}
@@ -1451,6 +1465,59 @@ $('delTrip').onclick=async()=>{
  if(!await ask('Reise löschen?',`„${tname(T())}“ und alle Haken werden gelöscht.`,'Löschen'))return;
  S.trips=S.trips.filter(t=>t.id!==S.cur);S.cur=S.trips[0]?.id||'';S.stacks.home=['home'];S.stacks.trips=['trips'];switchTo('trips');
 };
+
+/* Sortieren: Griff kurz halten, dann ziehen. Wer nur scrollt, bewegt sich vorher und löst nichts aus.
+   Die anderen Zeilen machen schon beim Ziehen Platz, am Rand scrollt die Seite mit. drop bekommt die neue Reihenfolge der IDs. */
+const HOLD_SORT=200;let sorting=false;
+const rowId=l=>l.dataset.i||l.dataset.e,ROW='li[data-i],li[data-e]';
+/* Neue Reihenfolge eines Abschnitts in die ganze Liste einsetzen, alle anderen behalten ihren Platz */
+function reorder(all,part){const p=new Set(part);let k=0;return all.map(id=>p.has(id)?part[k++]:id)}
+function sortable(pg,drop){
+ const finish=ids=>{drop(ids);save()};
+ const block=e=>{if(sorting)e.preventDefault()};
+ pg.addEventListener('touchmove',block,{passive:false});
+ pg.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('[data-drag]');if(!h||e.button||sorting||busy)return;
+  const id=rowId(h.closest('li')),x0=e.clientX,y0=e.clientY,on=[window,h]; // h auch einzeln: wird die Zeile neu gezeichnet, meldet sich nur noch das alte Element
+  let y=y0,live=false,raf=0,st=null;
+  h.addEventListener('touchmove',block,{passive:false});h.classList.add('hold');
+  const begin=()=>{
+   leave();const li=[...pg.querySelectorAll(ROW)].find(l=>rowId(l)===id);if(!li||li.dataset.gone){end();return}
+   const ul=li.parentElement,lis=[...ul.children].filter(l=>l.matches(ROW)),k=lis.indexOf(li),pos=lis.map(l=>({t:l.offsetTop,h:l.offsetHeight}));
+   st={li,ul,lis,k,pos,to:k,s0:pg.scrollTop,ys:y};live=sorting=true;ul.classList.add('sorting');li.classList.remove('lift');li.classList.add('drag');
+   navigator.vibrate?.(8);step();
+  };
+  const step=()=>{
+   if(!live)return;raf=requestAnimationFrame(step);
+   const {li,lis,k,pos,s0,ys}=st,me=pos[k],last=pos[pos.length-1],hi=pg.getBoundingClientRect().top+90,lo=innerHeight-120,v=y<hi?(y-hi)/6:y>lo?(y-lo)/6:0;
+   if(v)pg.scrollTop+=Math.max(-14,Math.min(14,v));
+   const dy=Math.max(pos[0].t-me.t,Math.min(last.t+last.h-me.t-me.h,y-ys+pg.scrollTop-s0));
+   li.style.transform=`translateY(${dy}px)`;st.to=k;
+   pos.forEach((p,j)=>{const m=p.t+p.h/2,d=j>k&&me.t+me.h+dy>m?-1:j<k&&me.t+dy<m?1:0; // Nachbar weicht aus, sobald er halb überdeckt ist
+    st.to-=d;if(j!==k)lis[j].style.transform=d?`translateY(${d*me.h}px)`:''});
+  };
+  const end=()=>{clearTimeout(tm);cancelAnimationFrame(raf);h.classList.remove('hold');h.removeEventListener('touchmove',block);
+   for(const o of on){o.removeEventListener('pointermove',move);o.removeEventListener('pointerup',stop);o.removeEventListener('pointercancel',stop)}};
+  const move=ev=>{if(ev.pointerId!==e.pointerId)return;y=ev.clientY;if(!live&&Math.hypot(ev.clientX-x0,y-y0)>8)end()};
+  const stop=ev=>{
+   if(ev.pointerId!==e.pointerId)return;end();if(!live)return;live=false;
+   const {li,ul,lis,k,pos}=st,to=ev.type==='pointercancel'?k:st.to,me=pos[k],goal=to>k?pos[to].t+pos[to].h-me.h-me.t:pos[to].t-me.t,v=top();
+   if(to!==k){const ids=lis.map(rowId);ids.splice(to,0,ids.splice(k,1)[0]);finish(ids)}
+   li.classList.add('dropd');li.animate([{transform:li.style.transform||'none'},{transform:`translateY(${goal}px)`}],{duration:reduced()?0:220,easing:EASE,fill:'forwards'}).finished.then(()=>{sorting=false;ul.classList.remove('sorting');if(top()===v)render(v)});
+  };
+  const tm=setTimeout(begin,HOLD_SORT);
+  for(const o of on){o.addEventListener('pointermove',move);o.addEventListener('pointerup',stop);o.addEventListener('pointercancel',stop)}
+ });
+ // Nur angetippt: kurz erklären
+ let last=0;pg.addEventListener('pointerup',()=>{if(sorting)last=Date.now()},true);
+ pg.addEventListener('click',e=>{if(!e.target.closest('[data-drag]'))return;e.stopImmediatePropagation();e.preventDefault();if(Date.now()-last>500)toast('↕️','Sortieren','Griff kurz gedrückt halten, dann ziehen.')},true);
+ // Mit der Tastatur: Griff auswählen, Pfeil hoch oder runter
+ pg.addEventListener('keydown',e=>{
+  const h=e.target.closest?.('[data-drag]'),d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!h||!d)return;e.preventDefault();
+  const li=h.closest('li'),ids=[...li.parentElement.children].filter(l=>l.matches(ROW)).map(rowId),id=rowId(li),k=ids.indexOf(id),n=k+d;if(n<0||n>=ids.length)return;
+  [ids[k],ids[n]]=[ids[n],ids[k]];finish(ids);render(top(),true);[...pg.querySelectorAll(ROW)].find(l=>rowId(l)===id)?.querySelector('[data-drag]')?.focus();
+ });
+}
 
 /* Packen: Abhaken und nach links wischen */
 let undoFn=null,undoT=0;
@@ -1553,13 +1620,13 @@ function swipeable(V,tap,act,extra){
  V.addEventListener('pointerdown',e=>{
   suppress=false;
   if(openLi&&!openLi.isConnected)openLi=null; // Liste wurde inzwischen neu gezeichnet
-  const l=e.target.closest('li[data-i]');
+  const l=e.target.closest(ROW);
   if(openLi&&l!==openLi){closeOpen();suppress=true;li=null;return}
-  if(!l||e.target.closest('.act')){li=null;return}
+  if(!l||e.target.closest('.act,[data-drag]')){li=null;return}
   li=l;cell=l.querySelector('.cell');sx=e.clientX;sy=e.clientY;dx=0;mode='';base=openLi===l?-110:0;
  });
  V.addEventListener('pointermove',e=>{
-  if(!li||mode==='v'||lpFired)return; // bei offenem Menü nicht mitwischen
+  if(!li||mode==='v'||lpFired||sorting)return; // bei offenem Menü nicht mitwischen
   const mx=e.clientX-sx,my=e.clientY-sy;
   if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;if(Math.abs(my)>Math.abs(mx)){mode='v';return}mode='h';li.classList.add('swp');cell.classList.add('drag');cell.classList.remove('pr')}
   dx=Math.min(0,base+mx);const W=li.offsetWidth;
@@ -1581,10 +1648,16 @@ function swipeable(V,tap,act,extra){
   if(suppress){suppress=false;e.stopPropagation();return}
   const a=e.target.closest('.act');if(a){openLi=null;act(a.closest('li'));e.stopPropagation();return}
   if(extra&&extra(e)){e.stopPropagation();return}
-  const l=e.target.closest('li[data-i]>.cell');if(l){if(openLi){closeOpen();return}tap(l.parentElement,e.target.closest('.kb')?.dataset.k)}
+  const l=e.target.closest('li[data-i]>.cell,li[data-e]>.cell');if(l){if(openLi){closeOpen();e.stopPropagation();return}tap?.(l.parentElement,e.target.closest('.kb')?.dataset.k)}
  },true);
  V.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li[data-i]>div.cell')){e.preventDefault();tap(e.target.parentElement)}});
 }
+/* In der Reise sortieren: gilt nur dort, die Liste in den Einstellungen bleibt, wie sie ist */
+sortable($('v-cat'),ids=>{
+ const t=T(),c=byId(top().slice(2));if(!t||!c)return;const all=reorder(ordered(t,c).map(i=>i.id),ids);
+ if(c.virtual){const m=new Map(t.extra.map(i=>[i.id,i]));t.extra=all.map(id=>m.get(id));return}
+ const x=new Set(all);t.ord=[...t.ord.filter(id=>!x.has(id)),...all];
+});
 swipeable($('v-cat'),toggleItem,li=>skipItem(li),e=>{const b=e.target.closest('[data-b]');if(!b)return false;delete T().skip[b.dataset.b];save();renderCat(top().slice(2),true);return true});
 
 /* ---------- Alle Sachen der Reise ---------- */
@@ -1702,12 +1775,12 @@ function closeCtx(){const C=$('ctx');if(!C.classList.contains('on'))return;C.cla
 let lpFired=false;
 function longPress(root,sel,cb){
  let t=0,x0=0,y0=0,el=null;
- root.addEventListener('pointerdown',e=>{el=e.target.closest(sel);if(!el)return;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>{if(busy)return;lpFired=true;el.classList.remove('pr');cb(el)},460)});
+ root.addEventListener('pointerdown',e=>{el=e.target.closest('[data-drag]')?null:e.target.closest(sel);if(!el)return;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>{if(busy)return;lpFired=true;el.classList.remove('pr');cb(el)},460)});
  root.addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)clearTimeout(t)},{passive:true});
  for(const k of['pointerup','pointercancel'])root.addEventListener(k,()=>{clearTimeout(t);if(lpFired)setTimeout(()=>lpFired=false,400)});
 }
 document.addEventListener('click',e=>{if(lpFired&&!e.target.closest('#ctx')){lpFired=false;e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest('#items,#catMore .items,#homeBody .tile,#todoList,#todoMore,#allBody'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-drag],#items,#catMore .items,#homeBody .tile,#todoList,#todoMore,#allBody'))e.preventDefault()});
 longPress($('v-todo'),'li[data-i]>.cell',cell=>{
  const li=cell.parentElement,t=T(),x=t?.todo.find(y=>y.id===li.dataset.i);if(!x)return;
  const find=()=>$('v-todo').querySelector(`li[data-i="${CSS.escape(x.id)}"]`);
@@ -1770,50 +1843,24 @@ $('litems').addEventListener('change',e=>{const li=e.target.closest('li[data-e]'
 /* Haken und Mengen in den Reisen hängen an der ID, sie sind nach dem Zurückholen also wieder da */
 function undoItem(cid,it,k){offerUndo(`„${it.t}“ gelöscht`,()=>{const c=libCat(cid);if(!c)return;c.items.splice(Math.min(k,c.items.length),0,it);save();render();
  const li=$('litems').querySelector(`li[data-e="${CSS.escape(it.id)}"]`);if(li&&!reduced())li.animate([{height:'0px',opacity:0},{height:li.offsetHeight+'px',opacity:1}],{duration:300,easing:EASE})})}
+function delItem(li){
+ const c=LC(),it=c?.items.find(i=>i.id===li.dataset.e);if(!it||li.dataset.gone)return;leave();const k=c.items.indexOf(it);if(k<0)return;
+ c.items.splice(k,1);save();undoItem(c.id,it,k);li=$('litems').querySelector(`li[data-e="${CSS.escape(it.id)}"]`)||li;li.dataset.gone=1;
+ li.animate([{height:li.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:reduced()?0:260,easing:EASE,fill:'forwards'}).finished.then(()=>{if(top()==='l-'+c.id)renderLEdit(c.id)});
+}
+swipeable($('v-ledit'),null,delItem);
+/* „Bearbeiten“ blendet die Minus-Knöpfe ein, wie in iOS */
+function editMode(on){$('v-ledit').classList.toggle('edit',on);$('ledEd').textContent=on?'Fertig':'Bearbeiten';$('ledEd').classList.toggle('b',on)}
+$('ledEd').onclick=()=>{leave();editMode(!$('v-ledit').classList.contains('edit'))};
 $('litems').addEventListener('click',e=>{
  const li=e.target.closest('li[data-e]'),c=LC();if(!li||!c)return;
  const k=c.items.findIndex(i=>i.id===li.dataset.e);if(k<0)return;
  if(e.target.closest('[data-del]')){
-  const it=c.items[k];leave();if(!c.items.includes(it))return;c.items.splice(k,1);save();undoItem(c.id,it,k);
-  li.animate([{height:li.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:reduced()?0:260,easing:EASE,fill:'forwards'}).finished.then(()=>renderLEdit(c.id));
+  delItem(li);
  }else if(e.target.closest('[data-wk]')){leave();const it=c.items[k];askWeek(it).then(x=>{if(!x)return;renderLEdit(c.id);const b=$('litems').querySelector(`li[data-e="${CSS.escape(it.id)}"] .wk`);if(b&&!reduced())b.classList.add('tk')});
  }
 });
-/* Einträge am Griff ziehen. Die anderen rücken schon beim Ziehen zur Seite, am Rand scrollt die Seite mit. */
-$('litems').addEventListener('pointerdown',e=>{
- const h=e.target.closest('[data-drag]'),c=LC();if(!h||!c||e.button)return;e.preventDefault();
- const id=h.closest('li').dataset.e;leave(); // übernimmt einen angefangenen Text und zeichnet dabei evtl. neu
- const ul=$('litems'),pg=$('v-ledit'),lis=[...ul.querySelectorAll('li[data-e]')],k=lis.findIndex(l=>l.dataset.e===id),li=lis[k];if(!li)return;
- const pos=lis.map(l=>({t:l.offsetTop,h:l.offsetHeight})),me=pos[k],y0=e.clientY,s0=pg.scrollTop,end=pos[pos.length-1];
- let y=y0,to=k,raf=0,live=true;
- ul.classList.add('sorting');li.classList.add('drag');
- const step=()=>{
-  if(!live)return;raf=requestAnimationFrame(step);
-  const top=pg.getBoundingClientRect().top+90,bot=innerHeight-120,v=y<top?(y-top)/6:y>bot?(y-bot)/6:0;
-  if(v)pg.scrollTop+=Math.max(-14,Math.min(14,v));
-  const dy=Math.max(pos[0].t-me.t,Math.min(end.t+end.h-me.t-me.h,y-y0+pg.scrollTop-s0));
-  li.style.transform=`translateY(${dy}px)`;
-  to=k;pos.forEach((p,j)=>{const m=p.t+p.h/2,s=j>k&&me.t+me.h+dy>m?-1:j<k&&me.t+dy<m?1:0; // Nachbar weicht aus, sobald er halb überdeckt ist
-   to-=s;if(j!==k)lis[j].style.transform=s?`translateY(${s*me.h}px)`:''});
- };
- const move=ev=>{if(ev.pointerId===e.pointerId)y=ev.clientY};
- const stop=ev=>{
-  if(ev.pointerId!==e.pointerId||!live)return;live=false;cancelAnimationFrame(raf);
-  for(const [n,f] of [['pointermove',move],['pointerup',stop],['pointercancel',stop]])removeEventListener(n,f);
-  if(ev.type==='pointercancel')to=k;
-  const goal=to>k?pos[to].t+pos[to].h-me.h-me.t:pos[to].t-me.t;
-  if(to!==k){const [it]=c.items.splice(k,1);c.items.splice(to,0,it);save()}
-  li.animate([{transform:li.style.transform||'none'},{transform:`translateY(${goal}px)`}],{duration:reduced()?0:200,easing:EASE,fill:'forwards'}).finished.then(()=>{ul.classList.remove('sorting');if(top()==='l-'+c.id)renderLEdit(c.id)});
- };
- for(const [n,f] of [['pointermove',move],['pointerup',stop],['pointercancel',stop]])addEventListener(n,f);
- step();
-});
-/* Dasselbe mit der Tastatur: Griff auswählen, Pfeil hoch oder runter */
-$('litems').addEventListener('keydown',e=>{
- const h=e.target.closest('[data-drag]'),c=LC(),d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!h||!c||!d)return;e.preventDefault();
- const id=h.closest('li').dataset.e,k=c.items.findIndex(i=>i.id===id),n=k+d;if(k<0||n<0||n>=c.items.length)return;
- [c.items[k],c.items[n]]=[c.items[n],c.items[k]];save();renderLEdit(c.id);$('litems').querySelectorAll('[data-drag]')[n].focus();
-});
+sortable($('v-ledit'),ids=>{const c=LC();if(!c)return;const m=new Map(c.items.map(i=>[i.id,i]));c.items=reorder(c.items.map(i=>i.id),ids).map(id=>m.get(id))});
 function addItem(refocus){
  const c=LC(),inp=$('newItem'),v=inp?.value.trim();if(!c||!v)return;
  inp.value='';c.items.push(withW({id:c.id+'/'+uid('i'),t:v}));save();renderLEdit(c.id);
@@ -1848,7 +1895,7 @@ $('delProf').onclick=async()=>{
 
 /* ---------- Teilen, Backup, Importieren ---------- */
 /* ---------- Updates ---------- */
-const VERSION=34;
+const VERSION=35;
 /* Fragt beim Öffnen und Zurückkehren nach, ob es eine neuere Version gibt, und lädt sie, wenn man gerade nichts eingibt */
 let checking=false;
 async function checkUpdate(say){
@@ -1902,7 +1949,7 @@ function cleanTrip(t){
  return newTripObj({id:okId(t.id,CID)?t.id:uid('t'),name:str(t.name,80)||'Meine Reise',date:/^\d{4}-\d\d-\d\d$/.test(t.date)?t.date:'',ret:/^\d{4}-\d\d-\d\d$/.test(t.ret)&&t.ret>=t.date?t.ret:'',emoji:str(t.emoji,16)||'🧳',color:okCol(t.color),
   sel:arr(t.sel).filter(x=>okId(x,CID)),prof:okId(t.prof,/^p-[a-z0-9-]+$/i)?t.prof:null,out:cleanMap(t.out),done:cleanMap(t.done),skip:cleanMap(t.skip),qty:cleanMap(t.qty,n=>Math.max(0,Math.min(99,parseInt(n)||0))),
   ms:Object.fromEntries([25,50,75].filter(k=>t.ms?.[k]).map(k=>[k,1])),extra:cleanItems(t.extra).map(i=>i.id.startsWith(VID+'/')?i:{...i,id:VID+'/'+uid('e')}),
-  todo:arr(t.todo).map(x=>({id:uid('d'),t:str(x?.t),done:!!x?.done})).filter(x=>x.t),hide:!!t.hide,created:+t.created||Date.now(),...(t.launched?{launched:1}:{}),...(t.landed?{landed:1}:{})});
+  todo:arr(t.todo).map(x=>({id:uid('d'),t:str(x?.t),done:!!x?.done})).filter(x=>x.t),ord:arr(t.ord).filter(x=>okId(x,IID)),hide:!!t.hide,created:+t.created||Date.now(),...(t.launched?{launched:1}:{}),...(t.landed?{landed:1}:{})});
 }
 const sameName=(a,b)=>fold(a.trim())===fold(b.trim());
 /* Eigene Datei: über die ID wiederfinden (auch nach dem Umbenennen). Fremde Datei: nur über den Namen. */
@@ -1932,7 +1979,7 @@ function adoptTrip(t,cats,own,to={}){
  }
  t.extra.forEach(i=>{const id=VID+'/'+uid('e');map[i.id]=id;extra.push({...i,id})});
  const mv=o=>Object.fromEntries(Object.entries(o).filter(([k])=>map[k]).map(([k,v])=>[map[k],v]));
- return {...t,sel:order(sel),skip:{...skip,...mv(t.skip)},qty:mv(t.qty),out:mv(t.out),done:mv(t.done),extra};
+ return {...t,sel:order(sel),skip:{...skip,...mv(t.skip)},qty:mv(t.qty),out:mv(t.out),done:mv(t.done),ord:t.ord.map(id=>map[id]).filter(Boolean),extra};
 }
 /* „Riga“ → „Riga 2“, „Riga 2“ → „Riga 3“ (Jahreszahlen bleiben Teil des Namens) */
 function nextName(name,taken){
