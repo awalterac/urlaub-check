@@ -409,7 +409,7 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 /* Menge pro Woche im Listen-Editor, Plus/Minus in den Einstellungen */
 .wk{min-width:36px;height:30px;padding:0 8px;margin-left:8px;border-radius:8px;flex:none;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .wk.no{background:var(--fill);color:var(--ter)}
-.sh .wkh{text-transform:none;margin-right:30px}
+.sh .wkh{text-transform:none;margin-right:28px}
 .stp{display:flex;flex:none;border-radius:9px;background:var(--fill);overflow:hidden}
 .stp button{width:47px;height:32px;font-size:22px;line-height:30px;color:var(--label)}
 .stp button+button{box-shadow:-.5px 0 0 var(--sep)}
@@ -473,15 +473,20 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 .ei .cell{--sx:52px}
 .minus{width:22px;height:22px;border-radius:50%;background:var(--red);display:grid;place-items:center;flex:none}
 .minus i{width:10px;height:2px;border-radius:2px;background:#fff}
-.mv{color:var(--ter);width:32px;height:44px;display:grid;place-items:center;flex:none}
-.mv:disabled{opacity:.3}
-.mv .ic{width:18px;height:18px}
+.mv{color:var(--ter);width:40px;height:44px;margin-right:-8px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab}
+.mv .ic{width:22px;height:22px}
+.ei li{position:relative}
+.ei.sorting li{transition:transform .25s var(--ease)}
+.ei li.drag{z-index:5;transition:none}
+.ei li.drag .cell{background:color-mix(in srgb,#fff 9%,var(--cell));box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:10px}
+.ei li.drag::after,.ei.sorting li:has(+.drag)::after{opacity:0}
 
 /* iOS-Hinweisfenster */
-#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.2)}
+/* --kt / --kb: was oben und unten verdeckt ist, z. B. von der Tastatur; das Fenster sitzt mittig im freien Teil */
+#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.2);box-sizing:border-box;padding:var(--kt,0px) 0 var(--kb,0px);transition:padding .28s var(--ease)}
 #alert.on{display:grid;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-#alert>div{width:270px;border-radius:14px;background:light-dark(rgba(242,242,242,.9),rgba(37,37,37,.9));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);text-align:center;overflow:hidden;animation:zoom .3s var(--ease)}
+#alert>div{width:270px;max-height:calc(100% - 16px);overflow-y:auto!important;border-radius:14px;background:light-dark(rgba(242,242,242,.9),rgba(37,37,37,.9));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);text-align:center;overflow:hidden;animation:zoom .3s var(--ease)}
 @keyframes zoom{from{transform:scale(1.15);opacity:0}}
 #alert h3{margin:19px 16px 2px;font-size:17px;font-weight:600}
 #alert p{margin:0 16px 18px;font-size:13px;line-height:18px;letter-spacing:-.08px}
@@ -603,7 +608,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
  <div class="fold"><div><div class="pal cols" id="lcol"></div><div class="pal icns" id="lic"></div></div></div>
  <div class="sh"><span id="lcount">Einträge</span><span class="wkh">pro Woche</span></div>
  <ul class="grp ei" id="litems"></ul>
- <div class="sf">Die Zahl ist die Menge für eine Woche, die App rechnet sie auf deine Reisedauer um. Die Einträge gelten für alle Reisen. Für eine einzelne Reise wischst du einen Eintrag beim Packen nach links.</div>
+ <div class="sf">Die Zahl ist die Menge für eine Woche, die App rechnet sie auf deine Reisedauer um. Zum Sortieren am Griff rechts ziehen. Die Einträge gelten für alle Reisen. Für eine einzelne Reise wischst du einen Eintrag beim Packen nach links.</div>
  <div class="sh">In diesen Reisearten</div>
  <ul class="grp" id="lprof"></ul>
  <div class="grp" style="margin-top:35px"><button class="cell tint" data-act="shareCat" style="justify-content:center">Liste teilen</button></div>
@@ -693,7 +698,7 @@ const DEF_PROFILES=[
  ["Camping",[...BASE,'zubehoer','zelten']],["Ferienwohnung",[...BASE,'ferienwohnung-hotel','on-top']],["Segeltörn",[...BASE,'segeln']],["Radtour",[...BASE,'zubehoer','fahrrad']]
 ];
 /* Startwerte: So viel braucht man für eine Woche. Erster Treffer zählt, 0 = nicht berechnen. */
-const WEEK=[[/^lange unterhose/,2],[/unterhose|boxershort|^slips?\b/,9],[/unterhemd/,6],[/funktionsunterwäsche/,4],[/dicke socken/,0],[/(wander|ski|sport)-?socken/,4],[/socken|strümpfe/,8],[/(wander|ski|sport)-?shirt/,4],[/sweatshirt/,1],[/t-?shirt/,6],[/hemd, kurze/,2],[/hemd/,1],[/pullover|pulli/,1],[/^bade/,0],[/^shorts/,2],[/^(lange )?(hosen?|jeans)\b|wanderhose/,2],[/sportkleidung/,2],[/schlafanzug|pyjama/,1],[/^bhs?\b/,3],[/taschentücher|kleines handtuch|geschirrtuch/,2],[/großes handtuch|^bücher$/,1],[/spültabs/,7]];
+const WEEK=[[/^lange unterhose/,2],[/unterhose|boxershort|^slips?\b/,9],[/unterhemd/,6],[/funktionsunterwäsche/,2],[/dicke socken/,0],[/(wander|ski|sport)-?socken/,4],[/socken|strümpfe/,8],[/(wander|ski|sport)-?shirt/,4],[/sweatshirt/,1],[/t-?shirt/,6],[/hemd, kurze/,2],[/hemd/,1],[/pullover|pulli/,1],[/^bade/,0],[/^shorts/,2],[/^(lange )?(hosen?|jeans)\b|wanderhose/,2],[/sportkleidung/,2],[/schlafanzug|pyjama/,1],[/^bhs?\b/,3],[/taschentücher|geschirrtuch/,2],[/handtuch|^bücher$/,1],[/spültabs/,7]];
 const guessW=(name,id)=>id==='ski/unterhosen-kurz-lang'?4:(WEEK.find(([re])=>re.test(name.trim().toLowerCase()))||[])[1]||0;
 const withW=i=>{const w=guessW(i.t,i.id);if(w)i.w=w;return i};
 const defLib=()=>({
@@ -713,7 +718,7 @@ const chev='<svg class="chev" viewBox="0 0 8 14"><path d="M1.5 1.5L6.5 7l-5 5.5"
 const check='<svg class="ic ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const plusIc='<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const plus=`<span class="plus">${plusIc}</span>`;
-const upIc='<svg class="ic" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';
+const gripIc='<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h16M4 12h16M4 16h16"/></svg>';
 const okIc='<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 /* Koffer: mark = Zeichen im weißen Kreis */
 const OK_MARK='<path d="M68 88l8 8 16-17" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -734,7 +739,8 @@ function load(){
    if(o&&o.sel){const t=newTripObj({name:o.name||'',date:o.date||'',sel:o.sel,done:o.done||{},skip:o.skip||{},hide:!!o.hide});s.trips.push(t);s.cur=t.id}}catch(e){}
  }
  s.lib??=defLib();s.me??=uid('m');s.maxW??=3;
- if(!s.w1){s.lib.cats.forEach(c=>c.items.forEach(i=>{if(i.w==null)withW(i)}));s.w1=1} // einmalig Startwerte für Mengen eintragen
+ if(!s.w1){s.lib.cats.forEach(c=>c.items.forEach(i=>{if(i.w==null)withW(i)}));s.w1=s.w2=1} // einmalig Startwerte für Mengen eintragen
+ if(!s.w2){for(const [re,old] of [[/kleines handtuch/i,2],[/funktionsunterwäsche/i,4]])s.lib.cats.forEach(c=>c.items.forEach(i=>{if(re.test(i.t)&&i.w===old)withW(i)}));s.w2=1} // korrigierte Startwerte, selbst Geändertes bleibt
  if(!s.c1){s.trips=s.trips.filter(t=>t.name.trim()||Object.keys(t.done||{}).length);s.c1=1} // automatisch angelegte leere Reisen entfernen
  s.trips.forEach(t=>{t.emoji??='🧳';t.color??='#007aff';t.ret??='';delete t.time;t.ms??={};t.out??={};t.qty??={};t.extra??=[];t.todo??=[];if(!t.name.trim())t.name='Meine Reise'});
  if(!s.lib.todoHist){const seen=new Set();s.lib.todoHist=[];s.trips.forEach(t=>(t.todo||[]).forEach(x=>{const k=x.t.trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);s.lib.todoHist.push(x.t.trim())}}))}
@@ -1304,7 +1310,7 @@ function renderLEdit(id){
  $('lcol').innerHTML=COLORS.map(k=>`<button style="--s:${k}" data-col="${k}" aria-pressed="${k===c.c}" aria-label="Farbe"></button>`).join('');
  $('lic').innerHTML=Object.keys(ICONS).map(k=>`<button data-ic="${k}" aria-pressed="${k===c.ic}" aria-label="Symbol ${k}">${ico(k)}</button>`).join('');
  $('lcount').textContent=`Einträge (${c.items.length})`;
- $('litems').innerHTML=c.items.map((i,k)=>`<li data-e="${esc(i.id)}"><div class="cell"><button class="minus" data-del aria-label="${esc(i.t)} löschen"><i></i></button><input value="${esc(i.t)}" aria-label="Eintrag" enterkeyhint="done"><button class="wk${i.w?'':' no'}" data-wk aria-label="Menge pro Woche">${i.w||'–'}</button><button class="mv" data-up ${k?'':'disabled'} aria-label="Nach oben">${upIc}</button></div></li>`).join('')+
+ $('litems').innerHTML=c.items.map(i=>`<li data-e="${esc(i.id)}"><div class="cell"><button class="minus" data-del aria-label="${esc(i.t)} löschen"><i></i></button><input value="${esc(i.t)}" aria-label="Eintrag" enterkeyhint="done"><button class="wk${i.w?'':' no'}" data-wk aria-label="Menge pro Woche">${i.w||'–'}</button><button class="mv" data-drag aria-label="${esc(i.t)} verschieben">${gripIc}</button></div></li>`).join('')+
   `<li><form class="cell" id="newItemF">${plus}<input id="newItem" placeholder="Neuer Eintrag" autocomplete="off" enterkeyhint="done"></form></li>`;
  $('lprof').innerHTML=S.lib.profiles.map(p=>`<li><button class="cell" data-lp="${p.id}"><span class="tx"><b>${esc(p.name)}</b></span>${p.cats.includes(c.id)?check:''}</button></li>`).join('')||'<li><div class="cell"><span class="tx"><small>Noch keine Reisearten</small></span></div></li>';
 }
@@ -1762,11 +1768,42 @@ $('litems').addEventListener('click',e=>{
   const it=c.items[k];leave();if(!c.items.includes(it))return;c.items.splice(k,1);save();undoItem(c.id,it,k);
   li.animate([{height:li.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:reduced()?0:260,easing:EASE,fill:'forwards'}).finished.then(()=>renderLEdit(c.id));
  }else if(e.target.closest('[data-wk]')){leave();const it=c.items[k];askWeek(it).then(x=>{if(!x)return;renderLEdit(c.id);const b=$('litems').querySelector(`li[data-e="${CSS.escape(it.id)}"] .wk`);if(b&&!reduced())b.classList.add('tk')});
- }else if(e.target.closest('[data-up]')&&k>0){
-  [c.items[k-1],c.items[k]]=[c.items[k],c.items[k-1]];save();
-  const h=li.offsetHeight;renderLEdit(c.id);
-  if(!reduced()){const r=$('litems').children;r[k-1].animate([{transform:`translateY(${h}px)`},{transform:'none'}],{duration:320,easing:EASE});r[k].animate([{transform:`translateY(${-h}px)`},{transform:'none'}],{duration:320,easing:EASE})}
  }
+});
+/* Einträge am Griff ziehen. Die anderen rücken schon beim Ziehen zur Seite, am Rand scrollt die Seite mit. */
+$('litems').addEventListener('pointerdown',e=>{
+ const h=e.target.closest('[data-drag]'),c=LC();if(!h||!c||e.button)return;e.preventDefault();
+ const id=h.closest('li').dataset.e;leave(); // übernimmt einen angefangenen Text und zeichnet dabei evtl. neu
+ const ul=$('litems'),pg=$('v-ledit'),lis=[...ul.querySelectorAll('li[data-e]')],k=lis.findIndex(l=>l.dataset.e===id),li=lis[k];if(!li)return;
+ const pos=lis.map(l=>({t:l.offsetTop,h:l.offsetHeight})),me=pos[k],y0=e.clientY,s0=pg.scrollTop,end=pos[pos.length-1];
+ let y=y0,to=k,raf=0,live=true;
+ ul.classList.add('sorting');li.classList.add('drag');
+ const step=()=>{
+  if(!live)return;raf=requestAnimationFrame(step);
+  const top=pg.getBoundingClientRect().top+90,bot=innerHeight-120,v=y<top?(y-top)/6:y>bot?(y-bot)/6:0;
+  if(v)pg.scrollTop+=Math.max(-14,Math.min(14,v));
+  const dy=Math.max(pos[0].t-me.t,Math.min(end.t+end.h-me.t-me.h,y-y0+pg.scrollTop-s0));
+  li.style.transform=`translateY(${dy}px)`;
+  to=k;pos.forEach((p,j)=>{const m=p.t+p.h/2,s=j>k&&me.t+me.h+dy>m?-1:j<k&&me.t+dy<m?1:0; // Nachbar weicht aus, sobald er halb überdeckt ist
+   to-=s;if(j!==k)lis[j].style.transform=s?`translateY(${s*me.h}px)`:''});
+ };
+ const move=ev=>{if(ev.pointerId===e.pointerId)y=ev.clientY};
+ const stop=ev=>{
+  if(ev.pointerId!==e.pointerId||!live)return;live=false;cancelAnimationFrame(raf);
+  for(const [n,f] of [['pointermove',move],['pointerup',stop],['pointercancel',stop]])removeEventListener(n,f);
+  if(ev.type==='pointercancel')to=k;
+  const goal=to>k?pos[to].t+pos[to].h-me.h-me.t:pos[to].t-me.t;
+  if(to!==k){const [it]=c.items.splice(k,1);c.items.splice(to,0,it);save()}
+  li.animate([{transform:li.style.transform||'none'},{transform:`translateY(${goal}px)`}],{duration:reduced()?0:200,easing:EASE,fill:'forwards'}).finished.then(()=>{ul.classList.remove('sorting');if(top()==='l-'+c.id)renderLEdit(c.id)});
+ };
+ for(const [n,f] of [['pointermove',move],['pointerup',stop],['pointercancel',stop]])addEventListener(n,f);
+ step();
+});
+/* Dasselbe mit der Tastatur: Griff auswählen, Pfeil hoch oder runter */
+$('litems').addEventListener('keydown',e=>{
+ const h=e.target.closest('[data-drag]'),c=LC(),d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!h||!c||!d)return;e.preventDefault();
+ const id=h.closest('li').dataset.e,k=c.items.findIndex(i=>i.id===id),n=k+d;if(k<0||n<0||n>=c.items.length)return;
+ [c.items[k],c.items[n]]=[c.items[n],c.items[k]];save();renderLEdit(c.id);$('litems').querySelectorAll('[data-drag]')[n].focus();
 });
 function addItem(refocus){
  const c=LC(),inp=$('newItem'),v=inp?.value.trim();if(!c||!v)return;
@@ -2003,9 +2040,10 @@ function showOnb(){
 
 /* iOS schiebt beim Tippen die ganze Seite hoch; wir halten sie oben, die Seiten scrollen selbst */
 function keepTop(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.body.scrollTop=0}}
-window.visualViewport?.addEventListener('scroll',keepTop);window.visualViewport?.addEventListener('resize',keepTop);
+function fitAlert(){const v=window.visualViewport;if(!v)return;const a=$('alert').style,t=Math.max(0,v.offsetTop),b=Math.max(0,innerHeight-t-v.height);a.setProperty('--kt',t+'px');a.setProperty('--kb',(b>80?b:0)+'px')}
+for(const k of ['scroll','resize'])window.visualViewport?.addEventListener(k,()=>{keepTop();fitAlert()});
 addEventListener('scroll',keepTop,{passive:true});
-document.addEventListener('focusin',e=>{if(e.target.matches('input')){setTimeout(keepTop,60);setTimeout(keepTop,400)}});
+document.addEventListener('focusin',e=>{if(e.target.matches('input')){for(const n of [60,400])setTimeout(()=>{keepTop();fitAlert()},n)}});
 
 /* ---------- Geführte Tour durch die echte App ---------- */
 const coach={i:-1,steps:null,raf:0};
