@@ -352,7 +352,14 @@ mark{background:none;color:var(--tint);font-weight:600}
 .ctxm button.red{color:var(--red)}
 .ctxm .ic{width:20px;height:20px}
 /* Hinweisfenster mit Eingabe */
-#alert .ain{display:block;width:calc(100% - 32px);margin:-6px 16px 16px;height:36px;border-radius:9px;border:.5px solid var(--sep);background:var(--cell);padding:0 10px;font-size:16px;outline:none}
+#alert .ain{position:relative;margin:-6px 16px 16px;height:36px;border-radius:9px;border:.5px solid var(--sep);background:var(--cell);overflow:hidden}
+#aI,#aG{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;margin:0;border:0;border-radius:0;padding:0 10px;background:none;font:16px/35px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;letter-spacing:-.3px;text-align:left;color:var(--label);outline:none}
+#aG{visibility:hidden;white-space:pre;overflow:hidden;pointer-events:none}
+#aG.ph{color:var(--ter)}
+#aI::placeholder{color:var(--ter);opacity:1}
+/* Solange das Fenster fährt, ist das echte Feld unsichtbar und ein Abbild steht da: iOS schiebt sonst die Seite und malt den Cursor an die alte Stelle */
+.ghost #aI{opacity:0;caret-color:transparent}
+.ghost #aG{visibility:visible}
 #alert p{white-space:pre-line}
 #alert p:empty{display:none}
 #alert .rep{display:block;text-align:left;margin-top:10px;overflow-wrap:anywhere}
@@ -493,11 +500,12 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 
 /* iOS-Hinweisfenster */
 /* --kb: Platz für die Tastatur, das Fenster sitzt mittig im freien Teil darüber */
-#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(0,0,0,.2);box-sizing:border-box;padding-bottom:var(--kb,0px)}
+#alert{position:fixed;inset:0;z-index:90;display:none;place-items:center;box-sizing:border-box;padding-bottom:var(--kb,0px)}
+#alert::before{content:"";position:absolute;inset:-60vh 0;background:rgba(0,0,0,.2)}
 #alert.on{display:grid;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-#alert>div{width:270px;max-height:calc(100% - 16px);overflow-y:auto!important;border-radius:14px;background:light-dark(rgba(242,242,242,.9),rgba(37,37,37,.9));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);text-align:center;overflow:hidden;animation:zoom .3s var(--ease)}
-@keyframes zoom{from{transform:scale(1.15);opacity:0}}
+#alert>div{position:relative;width:270px;max-height:calc(100% - 16px);overflow-y:auto!important;border-radius:14px;background:light-dark(#f2f2f3,#262628);text-align:center;overflow:hidden;animation:zoom .3s var(--ease)}
+@keyframes zoom{from{transform:scale(1.08);opacity:0}25%{opacity:1}} /* schnell deckend, sonst scheint die Liste durch */
 #alert h3{margin:19px 16px 2px;font-size:17px;font-weight:600}
 #alert p{margin:0 16px 18px;font-size:13px;line-height:18px;letter-spacing:-.08px}
 #alert .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 16px 16px;font-size:13px;text-align:left}
@@ -648,7 +656,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
 </nav>
 
 <!-- iOS-Hinweisfenster -->
-<div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="aT"><div id="aBox"><h3 id="aT"></h3><p id="aM"></p><input id="aI" class="ain" hidden autocomplete="off" enterkeyhint="done"><label class="opt" id="aO"><span id="aOt"></span><input type="checkbox" class="sw" id="aOc" checked></label><div class="ab"><button id="aNo">Abbrechen</button><button id="aYes" class="dest">OK</button></div><div class="ab col" id="aC" hidden></div></div></div>
+<div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="aT"><div id="aBox"><h3 id="aT"></h3><p id="aM"></p><div class="ain" id="aF" hidden><input id="aI" aria-labelledby="aT" autocomplete="off" enterkeyhint="done"><span id="aG" aria-hidden="true"></span></div><label class="opt" id="aO"><span id="aOt"></span><input type="checkbox" class="sw" id="aOc" checked></label><div class="ab"><button id="aNo">Abbrechen</button><button id="aYes" class="dest">OK</button></div><div class="ab col" id="aC" hidden></div></div></div>
 <input type="file" id="imp" accept=".json,application/json,.txt,text/plain" hidden>
 <canvas id="fx"></canvas>
 <div id="undo" role="status"><span id="undoTx"></span><button id="undoBtn">Rückgängig</button></div>
@@ -864,12 +872,12 @@ function ask(title,msg,ok,opt,o={}){
  $('aO').hidden=!opt;if(opt){$('aOt').textContent=opt;$('aOc').checked=!o.off}
  $('aC').hidden=!o.btns;$('aYes').parentNode.hidden=!!o.btns;
  if(o.btns)$('aC').innerHTML=o.btns.map(([v,t])=>`<button data-v="${v}">${esc(t)}</button>`).join('');
- const I=$('aI');I.hidden=!o.input;$('aYes').classList.toggle('dest',!o.normal);
+ const I=$('aI');$('aF').hidden=!o.input;$('aYes').classList.toggle('dest',!o.normal);
  if(o.input){I.inputMode=o.num?'numeric':'text';I.maxLength=o.num?2:200;I.value=o.value??'';I.placeholder=o.ph||''}
  // Sofort ins Feld: iOS öffnet die Tastatur nur, wenn das noch zum Fingertipp gehört.
  // Dabei steht das Fenster schon oben, damit iOS nichts verschiebt, und fährt erst danach sichtbar aus der Mitte hoch.
  const kb=o.input&&touch?keysH():0;setRoom(kb);$('alert').classList.add('on');keysAt=Date.now();
- if(o.input){I.focus({preventScroll:true});I.select();slideA(kb/2);fitAlert()}
+ if(o.input){ghost(true);I.focus({preventScroll:true});slideA(kb/2);fitAlert()}
  return new Promise(r=>aRes=r);
 }
 /* Platz unten für die Tastatur. Wie hoch sie ist, merken wir uns (Zahlen und Text getrennt), so startet das Fenster zugleich mit ihr. */
@@ -879,15 +887,28 @@ const isNum=()=>document.activeElement?.inputMode==='numeric';
 const keysH=()=>($('aI').inputMode==='numeric'&&S.kn)||S.kb||Math.round(innerHeight*.42);
 function setRoom(h){room=h;$('alert').style.setProperty('--kb',h+'px')}
 /* Das Fenster steht schon richtig und kommt sichtbar von „from“ Pixel weiter unten (oder oben), im Tempo der iOS-Tastatur */
-function slideA(from){if(from&&!reduced())$('aBox').animate([{translate:`0 ${from}px`},{translate:'0 0'}],{duration:400,easing:'cubic-bezier(.32,.72,.1,1)'})}
+let slideN=0,ghostAll=false;
+function slideA(from){
+ const n=++slideN,done=()=>{if(n===slideN)unghost()};if(!from||reduced()){done();return}
+ if(document.activeElement===$('aI'))ghost();
+ $('aBox').animate([{translate:`0 ${from}px`},{translate:'0 0'}],{duration:400,easing:'cubic-bezier(.32,.72,.1,1)'});
+ setTimeout(done,460);
+}
+/* all: danach den ganzen Text markieren */
+function ghost(all){const I=$('aI'),G=$('aG');G.textContent=I.value||I.placeholder;G.classList.toggle('ph',!I.value);if(all)ghostAll=true;$('aF').classList.add('ghost')}
+function unghost(){
+ const I=$('aI'),F=$('aF');if(!F.classList.contains('ghost'))return;F.classList.remove('ghost');const all=ghostAll;ghostAll=false;
+ if(document.activeElement===I&&all)I.select();
+}
 function moveA(h){
  if(h===room)return;const B=$('aBox'),mid=()=>{const r=B.getBoundingClientRect();return r.top+r.height/2},y=mid();
  B.getAnimations().forEach(a=>{if(!(a instanceof CSSAnimation))a.cancel()});setRoom(h);slideA(y-mid());
 }
-$('aI').addEventListener('focus',()=>{if(touch&&$('alert').classList.contains('on')&&!room){keysAt=Date.now();moveA(keysH());fitAlert()}});
+$('aI').addEventListener('focus',()=>{if(touch&&$('alert').classList.contains('on')&&!room){ghost();keysAt=Date.now();moveA(keysH());fitAlert()}});
+$('aI').addEventListener('beforeinput',unghost); // wer schneller tippt, als das Fenster fährt
 // Tastatur zu: zurück in die Mitte. Kurz warten, damit ein Tipp auf einen Knopf noch trifft
 $('aI').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('aI')&&$('alert').classList.contains('on'))moveA(0)},40));
-function closeA(v){$('alert').classList.remove('on');aRes&&aRes(v);aRes=null}
+function closeA(v){$('alert').classList.remove('on');slideN++;unghost();aRes&&aRes(v);aRes=null}
 $('aNo').onclick=()=>closeA(null);
 $('aC').onclick=e=>{const b=e.target.closest('[data-v]');if(b)closeA({v:b.dataset.v,opt:$('aOc').checked})};
 $('aYes').onclick=()=>{document.activeElement?.blur();closeA({opt:$('aOc').checked,val:$('aI').value})};
@@ -1919,7 +1940,7 @@ $('delProf').onclick=async()=>{
 
 /* ---------- Teilen, Backup, Importieren ---------- */
 /* ---------- Updates ---------- */
-const VERSION=36;
+const VERSION=37;
 /* Fragt beim Öffnen und Zurückkehren nach, ob es eine neuere Version gibt, und lädt sie, wenn man gerade nichts eingibt */
 let checking=false;
 async function checkUpdate(say){
