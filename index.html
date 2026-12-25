@@ -410,6 +410,7 @@ li:is(.d,.s2) .st{background-size:100% 1.5px}
 .wk{min-width:36px;height:30px;padding:0 8px;margin-left:8px;border-radius:8px;flex:none;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .wk.no{background:var(--fill);color:var(--ter)}
 .sh .wkh{text-transform:none;margin-right:28px}
+.ver{display:block;margin:22px auto 0;padding:8px 16px;font-size:13px;color:var(--sec)}
 .stp{display:flex;flex:none;border-radius:9px;background:var(--fill);overflow:hidden}
 .stp button{width:47px;height:32px;font-size:22px;line-height:30px;color:var(--label)}
 .stp button+button{box-shadow:-.5px 0 0 var(--sep)}
@@ -597,6 +598,7 @@ li.pop.s1 .kb.h span,li.pop.s2 .kb.k span{animation:pop .6s var(--ease)}
  <div class="sf">Einzelne Reisen teilst du unter „Bearbeiten“, einzelne Listen auf ihrer Seite.</div>
  <div class="sh">Hilfe</div>
  <div class="grp"><button class="cell" data-act="showOnb"><span class="sq" style="--c:#5856d6"><svg class="ic" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.01"/></svg></span><span class="tx"><b>Einführung starten</b><small>Neue Reise mit Anleitung anlegen</small></span></button></div>
+ <button class="ver" data-act="update" id="ver"></button>
  </div>
  <div id="results" hidden></div>
 </section>
@@ -1300,6 +1302,7 @@ function flashItem(){
 function renderLists(){
  $('bkInfo').textContent=S.bk?`Zuletzt am ${fmtDate(S.bk)}`:'Reisen, Listen und alle Haken';
  if(query.trim())renderResults();
+ $('ver').textContent=`Version ${VERSION} · Nach Update suchen`;
  $('mxT').textContent=S.maxW===1?'1 Woche':S.maxW+' Wochen';$('mxM').disabled=S.maxW<=1;$('mxP').disabled=S.maxW>=12;
  $('profList').innerHTML=S.lib.profiles.map(p=>{const cs=p.cats.map(byId).filter(Boolean);
   return `<li><button class="cell" data-push="${p.id}"><span class="tx"><b>${esc(p.name)}</b><span class="dots">${cs.map(c=>`<i style="--c:${c.c}"></i>`).join('')}</span></span><span class="tr">${cs.length}${chev}</span></button></li>`}).join('')+
@@ -1363,7 +1366,7 @@ const ACT={
  newTrip,newCat,newProf,
  editTrip:()=>{if(T())push('start')},
  dupTrip:()=>newTrip(S.cur),
- showOnb:()=>showOnb(),
+ showOnb:()=>showOnb(),update:()=>checkUpdate(true),
  cancelNew:()=>{coachEnd();draft=null;document.activeElement?.blur();pop()},
  editCat:()=>push('l-'+top().slice(2)),
  closeDone:()=>pop(),packOut,shareTrip,shareCat,shareLib,saveAll,importFile:()=>{leave();$('imp').value='';$('imp').click()},
@@ -1844,6 +1847,23 @@ $('delProf').onclick=async()=>{
 };
 
 /* ---------- Teilen, Backup, Importieren ---------- */
+/* ---------- Updates ---------- */
+const VERSION=34;
+/* Fragt beim Öffnen und Zurückkehren nach, ob es eine neuere Version gibt, und lädt sie, wenn man gerade nichts eingibt */
+let checking=false;
+async function checkUpdate(say){
+ if(checking||!location.protocol.startsWith('http'))return;checking=true;let n=0;
+ try{n=+((await (await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text()).match(/urlaub-check-v(\d+)/)||[])[1]||0}catch(e){}
+ checking=false;
+ if(n<=VERSION){if(say)toast(n?'✅':'📡',n?'Alles aktuell':'Kein Internet',n?`Du hast die neueste Version ${VERSION}.`:'Die Suche nach Updates braucht eine Verbindung.');return}
+ let tried=0;try{const x=JSON.parse(sessionStorage.getItem('upd')||'{}');if(x.n===n)tried=x.t}catch(e){}
+ if(!say&&(Date.now()-tried<60000||draft||coach.steps||busy||document.querySelector('#alert.on,#ctx.on,#onb.on')||document.activeElement?.matches('input')))return;
+ try{sessionStorage.setItem('upd',JSON.stringify({n,t:Date.now()}))}catch(e){}
+ save();location.reload();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setTimeout(checkUpdate,1500);
+
 const APP='urlaub-check';
 /* Teilen-Menü des Geräts; manche Browser nehmen kein .json, dann als .txt, sonst als Download */
 async function sendFile(name,type,data){
